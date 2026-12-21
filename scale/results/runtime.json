@@ -1,0 +1,29 @@
+{
+  "release": "toolplan-v3.zip",
+  "zip_sha256": "3d4de32810a36b5759f37bf2209906c4f35f003b55fccdbab273d4d326d37797",
+  "modules": {
+    "toolplan/__init__.py": "86dd8290ef1ae64bd7e33f1a0b2ab0d9e446ad2f80ac86212101c218a907a2f8",
+    "toolplan/__main__.py": "8fccb1d3fbc01a09425c789b194e77202818be93e27985bbef740e3fbc34284d",
+    "toolplan/benchmark.py": "631c91f68a79e89d2c2c5876cb3c95a7bdcdfe7beba6770d18ec6137581eed49",
+    "toolplan/bindings.py": "2cdbddce0897d493d9ca14c75dd4552b725b7d265ab57fc4c50396f857324afc",
+    "toolplan/bridge.py": "dd3cd4e911eb9cd60f4b9471cba4d47a4a234850391b2262688d919306ca9be0",
+    "toolplan/datasets.py": "b2442e9be21be3674152e4b0ceda839eb9829eb1c6a89dc09feed7fd9661c667",
+    "toolplan/demo.py": "c513e3b5347dfd8e21e3759d0b279e297aecba508cd75ed49ec0d25a021d5f19",
+    "toolplan/evaluate.py": "18b2b4ed0bfa206e0607eaf6f420baf2dc4911a5f1e8fe00c8f052b240c5117b",
+    "toolplan/fixtures.py": "91ae1d9f40b19e781a3ae11a9d75a766e63fa2429e679f0ff1e811976ce023cf",
+    "toolplan/live.py": "4925fd3f52479e00ee76c848b95b11ee93af06609e262649e3f7c40d54f5f900",
+    "toolplan/network.py": "76ad6354be8e842c17c8c2ac4ee1fefd260aebff5c0972da3a4fa3d6be56a2cc",
+    "toolplan/optimizer.py": "cfa365790708a9f13cd948b2d718e5d610160a9d190518c10005d332bfa09c31",
+    "toolplan/provider.py": "f6ea2f714d331916a227ff422729f896f122d8bc15630d4f93bf63ba36dbc952",
+    "toolplan/report_v3.py": "17c50d494d0e59af1eaa7f21c353b89d85fd46dd877e0ca4824afc8997c58e53",
+    "toolplan/resilience.py": "9463257d476d634f467ec3ba8f2bd722e5dff4bccbac60a62964b283388f2aa2",
+    "toolplan/routing.py": "dbc6d6cc25739edf0ae225c91b4854c1449b99468f715086d846c1db71e85bd4",
+    "toolplan/runtime.py": "a209e35198254d164d393df0dbebfdb01a120dfb815c9c1542eee42ecf8154dd",
+    "toolplan/scans.py": "ddc04ef58da9006ebed9eb038ab055964a02063acb4f03fb76dcf9e5adf2375d",
+    "toolplan/server.py": "10dacc35d829c1d747a47f8a62e4f23aaf8bacc3099eba7441552d6afec95859",
+    "toolplan/source.py": "12b19332f1f8bbebf1350c46aea90182430089e3a4f39208af64a50765db39c2",
+    "toolplan/tokens.py": "d3cfe48bd9e2636fb1f21f60ff1fd95489897791cb87f23dae359afc23eb996b",
+    "toolplan/trace.py": "b5ac233029a9995bfa02b24775a86ff03540322d1194c8413a22a11c8cf0f7ec",
+    "toolplan/v3.py": "04fb0c6802018ee895b7fd830687e415f652c6bc680f7c55c6bc30b399342757"
+  }
+}

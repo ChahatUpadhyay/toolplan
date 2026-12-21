@@ -1,0 +1,1196 @@
+{
+  "source": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+  "dataset": "NYC Taxi and Limousine Commission yellow taxi trip records",
+  "rows": 100000000,
+  "duckdb": "2.0.1",
+  "schema": "CREATE TABLE trips (\n    id INTEGER NOT NULL, pickup INTEGER, dropoff INTEGER,\n    payment INTEGER, fare BIGINT, distance BIGINT\n)",
+  "insert": "INSERT INTO trips\nSELECT file_row_number + ? + 1, PULocationID, DOLocationID, payment_type,\n       round(fare_amount * 100), round(trip_distance * 100)\nFROM read_parquet(?, file_row_number=true)\nWHERE file_row_number < ?\nORDER BY file_row_number",
+  "description": "First 100 million source records in month then Parquet row order. No sampling, deduplication, outlier removal or imputation. Preserve SQL NULLs. Fare is cents, distance hundredths of a mile. IDs are 1-based source ordinals.",
+  "verification": "For each monthly source file, ranges store SHA-256 for the header, all consumed Parquet column pages and footer. The file-level sha256 field hashes the JSON list of these ranges with sort_keys=True, not omitted Parquet columns. The local .columns cache contains only those ranges and cannot serve other fields.",
+  "fingerprint_sql": "bit_xor(hash(id,pickup,dropoff,payment,fare,distance))",
+  "prefix_fingerprints": {
+    "10000000": 2116103713974217894,
+    "50000000": 18218990299136081646,
+    "100000000": 13167070379011590467
+  },
+  "summary": {
+    "id": {
+      "min": 1,
+      "max": 100000000,
+      "nulls": 0
+    },
+    "pickup": {
+      "min": 1,
+      "max": 265,
+      "nulls": 0
+    },
+    "dropoff": {
+      "min": 1,
+      "max": 265,
+      "nulls": 0
+    },
+    "payment": {
+      "min": 0,
+      "max": 5,
+      "nulls": 0
+    },
+    "fare": {
+      "min": -226120,
+      "max": 86337212,
+      "nulls": 0
+    },
+    "distance": {
+      "min": 0,
+      "max": 39860862,
+      "nulls": 0
+    }
+  },
+  "database_sha256": "4545d9b74a367a901e5543d93d7766adf131436f0e13167e02d31fe070a00e5d",
+  "files": [
+    {
+      "month": "2023-01",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-01.parquet",
+      "source_bytes": 47673370,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 24103715,
+          "end_exclusive": 37493902,
+          "sha256": "bfa269537b1b9980fe4cbafff319ca6bccd86a393ecd31da70da7c7105725835"
+        },
+        {
+          "start": 47607834,
+          "end_exclusive": 47673370,
+          "sha256": "30fa76a337384724787e476992d93226fcd9d88d26f8b4272d00b03fa18c52f9"
+        }
+      ],
+      "sha256": "1c07d70a65189f854427b2f97ac8620e430fe151d5eb514c20c01f9141d09114",
+      "full_file_sha256": "32df6f67578fa86c484a6b5ef23a5281992ff085521082340b0f9e5889e9a572",
+      "source_rows": 3066766,
+      "selected_rows": 3066766,
+      "first_id": 1,
+      "last_id": 3066766
+    },
+    {
+      "month": "2023-02",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-02.parquet",
+      "source_bytes": 47748012,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 24698780,
+          "end_exclusive": 37887697,
+          "sha256": "5e1de9aab846297f354141f5035351b3682a515ed49acb9e33c8d4a102e2067e"
+        },
+        {
+          "start": 47682476,
+          "end_exclusive": 47748012,
+          "sha256": "7f867a1c93891c13c3224a7d1e2dbc24f10432a7c1721aec8655d9b9c59c0fa4"
+        }
+      ],
+      "sha256": "23bea3ce5080684d5c4a81c473e6af509f9f57b8f99a09e524a5f997154deba6",
+      "full_file_sha256": "4809e6aaac64f05a62d16a25d55713be1537ad64fc261e895eaf2d2120fe750a",
+      "source_rows": 2913955,
+      "selected_rows": 2913955,
+      "first_id": 3066767,
+      "last_id": 5980721
+    },
+    {
+      "month": "2023-03",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-03.parquet",
+      "source_bytes": 56127762,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 28555527,
+          "end_exclusive": 44371321,
+          "sha256": "526c4417ca4154d14a6a2c24f442ca0808b15800a68e7cc93c3a0baf4341d78c"
+        },
+        {
+          "start": 56062226,
+          "end_exclusive": 56127762,
+          "sha256": "a8c9a5773ffe6467654255c8bdf3a94c3e3dd2286aef5eded1b8cdf32ba7da20"
+        }
+      ],
+      "sha256": "dbf8ef321a71ceb2688369f41a07270c075fe3f60d231ef76f03c4f88398534c",
+      "full_file_sha256": "e7d44943111b007bf0e7084863511886e0db29f862f9a96239383a1f86c6c26e",
+      "source_rows": 3403766,
+      "selected_rows": 3403766,
+      "first_id": 5980722,
+      "last_id": 9384487
+    },
+    {
+      "month": "2023-04",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-04.parquet",
+      "source_bytes": 54222699,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 27722619,
+          "end_exclusive": 42532271,
+          "sha256": "71c4b1f7221b7bb790662f980f50b2c9b53f41c8e6fafe97626286adea5c8ebb"
+        },
+        {
+          "start": 54157163,
+          "end_exclusive": 54222699,
+          "sha256": "03b1274d2d2ffc12286a71b3753f3438755bc10c6a1833393ccc86f14d6843f6"
+        }
+      ],
+      "sha256": "e34e29a3a2e358164c1744c3309a04d242ad5cc219fe9ff1df736365e6724453",
+      "full_file_sha256": "95c01c53c865e06489179bdecce3a59603697a1557c4d5d183c20ae13a144dc6",
+      "source_rows": 3288250,
+      "selected_rows": 3288250,
+      "first_id": 9384488,
+      "last_id": 12672737
+    },
+    {
+      "month": "2023-05",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-05.parquet",
+      "source_bytes": 58654627,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 29476372,
+          "end_exclusive": 34638294,
+          "sha256": "7a0729efc5a63f845bf4add844df4471148cf882a06215be215df27cf456418a"
+        },
+        {
+          "start": 34949524,
+          "end_exclusive": 45874720,
+          "sha256": "509e5615c78386c0d6e49d7c2c53faf1647e89b51e5c9edbf2af0f3cdd5dc257"
+        },
+        {
+          "start": 58589091,
+          "end_exclusive": 58654627,
+          "sha256": "be0dc63998f8f692fff02662f122833182954785fd89bde866027ae74e04d6c9"
+        }
+      ],
+      "sha256": "08313f2ee06e4637898a43b47c29f5002eb61c6ef7983979af65fba4186f8074",
+      "full_file_sha256": "9bd7d1c557bb9d0413619ba296b4828b884852a70bd07f2230b83f080d9a8591",
+      "source_rows": 3513649,
+      "selected_rows": 3513649,
+      "first_id": 12672738,
+      "last_id": 16186386
+    },
+    {
+      "month": "2023-06",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-06.parquet",
+      "source_bytes": 54999465,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 27879708,
+          "end_exclusive": 43193157,
+          "sha256": "919f36d33b30f2bacd7e8d92f67de5f21f64f34dd3628d3c7718cedb3ed1c33f"
+        },
+        {
+          "start": 54933929,
+          "end_exclusive": 54999465,
+          "sha256": "6e355e1a39c1848c94098e6586c2e7ca216c1f9ea9f7910ae8c33d3b483a8e4a"
+        }
+      ],
+      "sha256": "108fd2f7101fa7eb624ff6f6c7514d3917f64d49f1f381693f2dc6fe12580d5a",
+      "source_rows": 3307234,
+      "selected_rows": 3307234,
+      "first_id": 16186387,
+      "last_id": 19493620
+    },
+    {
+      "month": "2023-07",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-07.parquet",
+      "source_bytes": 48361828,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 25022162,
+          "end_exclusive": 37933071,
+          "sha256": "a1ba7848d9749534380515e210b82fe32198f134b98d61496ef22901110fe6d7"
+        },
+        {
+          "start": 48296292,
+          "end_exclusive": 48361828,
+          "sha256": "7171e76c5a196a5bf0ef5a9787e1346a52a885fe533df6036780abc2eece997c"
+        }
+      ],
+      "sha256": "96c6acc5e4c720ca658b6fe4a6e849553f788d21b84e3e7abd67c0e86495e7a5",
+      "source_rows": 2907108,
+      "selected_rows": 2907108,
+      "first_id": 19493621,
+      "last_id": 22400728
+    },
+    {
+      "month": "2023-08",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-08.parquet",
+      "source_bytes": 48152353,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9332228,
+          "end_exclusive": 14002747,
+          "sha256": "559653291312bc4f66902697346b9915d7831e512bf97b1571ca5932831448cc"
+        },
+        {
+          "start": 27137128,
+          "end_exclusive": 31742896,
+          "sha256": "0f5b06a2d080a37cd755fb310d0a1198d8f9496b33e358b449e7d23652e7f367"
+        },
+        {
+          "start": 42359130,
+          "end_exclusive": 45606262,
+          "sha256": "87b7c5ad31e35e1b02d13f74088263a6e4c2d9ebd4e4ad48d3595051650ca9cc"
+        },
+        {
+          "start": 48086817,
+          "end_exclusive": 48152353,
+          "sha256": "63aef76e81a961e768761767ed69efa38146947b7877b123b5ed945b44e5da25"
+        }
+      ],
+      "sha256": "2f224cf98328f419b2dfd23b9df45eab6e57fd8f6890e7e1abd794dafbc4a14d",
+      "source_rows": 2824209,
+      "selected_rows": 2824209,
+      "first_id": 22400729,
+      "last_id": 25224937
+    },
+    {
+      "month": "2023-09",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-09.parquet",
+      "source_bytes": 47895515,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9303418,
+          "end_exclusive": 13937635,
+          "sha256": "6478a101b4abc2493d4b52c757c365afd1592184bfb8e679f04237f797447f6a"
+        },
+        {
+          "start": 26731226,
+          "end_exclusive": 31298225,
+          "sha256": "3977655aed3beda2ae58296291acdb186eec3273e09ec2711555b62b297aaa9c"
+        },
+        {
+          "start": 41992573,
+          "end_exclusive": 45363046,
+          "sha256": "b5638d1882453068403c48bb8a41b881fd486b3345e63c8f99bdceed468e6812"
+        },
+        {
+          "start": 47829979,
+          "end_exclusive": 47895515,
+          "sha256": "f688071a1af0ce8bb54d19f219dc5909cdfb1eccdbee128e36f3598fc75af9a8"
+        }
+      ],
+      "sha256": "fa77611cb6c09864c0245b6a40de85c83b35a134fb444c955110636f5be24eed",
+      "source_rows": 2846722,
+      "selected_rows": 2846722,
+      "first_id": 25224938,
+      "last_id": 28071659
+    },
+    {
+      "month": "2023-10",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-10.parquet",
+      "source_bytes": 59009059,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9122577,
+          "end_exclusive": 13706961,
+          "sha256": "c1687e49319f4d1fcc31610b7d43e4a2b110b3df16334e8bb926e9553feb10ce"
+        },
+        {
+          "start": 26429352,
+          "end_exclusive": 30917344,
+          "sha256": "d0692aed795fc3998e5020f664e6ee6947f5c399b0c52fc548fc44c2dedfbb1f"
+        },
+        {
+          "start": 43635793,
+          "end_exclusive": 48284880,
+          "sha256": "1c1a8997e46700b1088f321e1a7aa754a2384743be782fbabf1089a6866b10b1"
+        },
+        {
+          "start": 56025409,
+          "end_exclusive": 57735952,
+          "sha256": "e72de3eccac864a59257ec39fbbbdbd9840b036c0307d35102e77d253e5013e3"
+        },
+        {
+          "start": 58943523,
+          "end_exclusive": 59009059,
+          "sha256": "6f8c3b82f2d42c9acdf73ec23d4cbbf9802e1935ba4ea1fa10edcbc395a0c3a4"
+        }
+      ],
+      "sha256": "bef07f6ea0f5ae5c8c822168f5aa42b69a322865ee03eb9d53aa0ff2d5e9873a",
+      "source_rows": 3522285,
+      "selected_rows": 3522285,
+      "first_id": 28071660,
+      "last_id": 31593944
+    },
+    {
+      "month": "2023-11",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-11.parquet",
+      "source_bytes": 56094653,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9014567,
+          "end_exclusive": 13609373,
+          "sha256": "9dd7195ac7f1ccb5ea9b071ee9494ca9232f296ede04b8ae1a7a9cc89099a1bd"
+        },
+        {
+          "start": 26283287,
+          "end_exclusive": 30919597,
+          "sha256": "0e54837d1661f51bc8b542d7713b83e85dd938de28a81e75ece11082649e26a4"
+        },
+        {
+          "start": 43760087,
+          "end_exclusive": 48423878,
+          "sha256": "dd9333e00023a87cb03fcd6d099e41feb920de1fb30c137e9bbd71a968e33bf2"
+        },
+        {
+          "start": 54589695,
+          "end_exclusive": 55443925,
+          "sha256": "4800e0ce9d4f3fe5a765841d8b95d444729c46f15e76c803a4c733980b96a14d"
+        },
+        {
+          "start": 56029117,
+          "end_exclusive": 56094653,
+          "sha256": "7fae4eb06c8018c29cbbdde2f73edfc0f2ace88a6fe605bef6b1d693a8f2700f"
+        }
+      ],
+      "sha256": "e48d2bc8335b484f0d490f175e4739f2f96dce4d63068b8e7305fa9ca6450ce3",
+      "source_rows": 3339715,
+      "selected_rows": 3339715,
+      "first_id": 31593945,
+      "last_id": 34933659
+    },
+    {
+      "month": "2023-12",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-12.parquet",
+      "source_bytes": 56804275,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9010203,
+          "end_exclusive": 13527318,
+          "sha256": "8a4eb813ff7d13acc58e44ec02f126069cc95f17920b003a36995ac9d30c6f93"
+        },
+        {
+          "start": 26237385,
+          "end_exclusive": 30776520,
+          "sha256": "1f5d5162437731b3df2be699551d2a03e7ee8cf6ef025138ebe01ab98f4fd3cf"
+        },
+        {
+          "start": 43746413,
+          "end_exclusive": 48308051,
+          "sha256": "a39f098eaa8fef073c23e16dda68bd08958eeed742e53111c8ba1ccc00921e05"
+        },
+        {
+          "start": 55008839,
+          "end_exclusive": 56093399,
+          "sha256": "3ca4ca9637010a591d7ad3621cdd79fafe126e972a9e6ddcd9c3cd7606c3a6ab"
+        },
+        {
+          "start": 56738739,
+          "end_exclusive": 56804275,
+          "sha256": "858df5c2b2445b47b0a01d2cb965cd5b53f48e199ad8fb86cc2f52825254ab89"
+        }
+      ],
+      "sha256": "af3155132aeee62592561f6d5bb358b97c3854c94d7aec85b426618012bce0d5",
+      "source_rows": 3376567,
+      "selected_rows": 3376567,
+      "first_id": 34933660,
+      "last_id": 38310226
+    },
+    {
+      "month": "2024-01",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet",
+      "source_bytes": 49961641,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9361236,
+          "end_exclusive": 13975062,
+          "sha256": "b466c0ee19d7da024379d5d4f4b021cca7772243a0fb65f52133d464a121415a"
+        },
+        {
+          "start": 26886177,
+          "end_exclusive": 31484482,
+          "sha256": "e1d41f89ab0f49f7d22b57f3ed1cd38c7baf52484147503130af75e379109e11"
+        },
+        {
+          "start": 43177109,
+          "end_exclusive": 47057279,
+          "sha256": "02b544d71d4efb36c01b954447b073fb76b80560bd79f70be4125c0921de7e97"
+        },
+        {
+          "start": 49896105,
+          "end_exclusive": 49961641,
+          "sha256": "abac2efbdf0a5dd329b6a4bdc53e3483cb08d46e0aadb3bcf3fab7f011cfed40"
+        }
+      ],
+      "sha256": "7394fcb7bd635250f3f2444f134f4da2e0fd9dd6e41a00168da84f2594c9d4e3",
+      "source_rows": 2964624,
+      "selected_rows": 2964624,
+      "first_id": 38310227,
+      "last_id": 41274850
+    },
+    {
+      "month": "2024-02",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-02.parquet",
+      "source_bytes": 50349284,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9185154,
+          "end_exclusive": 13742803,
+          "sha256": "c4c70bc7b335657581d7f25e4392d47519d9dd38e3f1fd896c0f4297ab6095c7"
+        },
+        {
+          "start": 26621102,
+          "end_exclusive": 31156294,
+          "sha256": "4d458b6661d55a617a5f9a8ffd08e6887cff4cba902ff2db01ae07bf86710960"
+        },
+        {
+          "start": 43242144,
+          "end_exclusive": 47328136,
+          "sha256": "786fa3d45155f1840a545652b2bb4adeba7e0513e7b5c468faa0bd324ea61d91"
+        },
+        {
+          "start": 50283748,
+          "end_exclusive": 50349284,
+          "sha256": "a55805d494dbac845a0b37a1000682aaf34dc963ca24a2050b53c71a0014d26a"
+        }
+      ],
+      "sha256": "2d7f46edfcc3255be479fd980e84fe4d73ecf03303b96bdf69e368bbac1bf034",
+      "source_rows": 3007526,
+      "selected_rows": 3007526,
+      "first_id": 41274851,
+      "last_id": 44282376
+    },
+    {
+      "month": "2024-03",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-03.parquet",
+      "source_bytes": 60078280,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9184672,
+          "end_exclusive": 13730203,
+          "sha256": "e94ca5455f72a1d70e83d38f47e12d0f08e1ee66e187612ed4edef9d8ebe80e9"
+        },
+        {
+          "start": 26518232,
+          "end_exclusive": 31056285,
+          "sha256": "41b458a4bc85c5c79c35975b939d2ee075e75d69996c9981f50f72c726389a58"
+        },
+        {
+          "start": 43847869,
+          "end_exclusive": 48385623,
+          "sha256": "6be9c0fec9e707356dd70d30d2055e6894cb4b08f5cfe7e815a72aa489634b89"
+        },
+        {
+          "start": 56979277,
+          "end_exclusive": 59038820,
+          "sha256": "3b8a0799c102d55ec4ce81a2a14d7b97a04d49f1f143ad4a5de2d7bc99143e70"
+        },
+        {
+          "start": 60012744,
+          "end_exclusive": 60078280,
+          "sha256": "93449e2d62a1864cc11722312f39c66de7bf5264613cf1e5f42bb0e7749f5cfc"
+        }
+      ],
+      "sha256": "c0466c19e5975d6e3109451114e86c20347a32cf40c90637057f590ef2663d1e",
+      "source_rows": 3582628,
+      "selected_rows": 3582628,
+      "first_id": 44282377,
+      "last_id": 47865004
+    },
+    {
+      "month": "2024-04",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-04.parquet",
+      "source_bytes": 59133625,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9142651,
+          "end_exclusive": 13792398,
+          "sha256": "611e25c4194c1c3993d7c3c9171a4bc0dcceac2b8da5090465401697e97fb6c8"
+        },
+        {
+          "start": 26589583,
+          "end_exclusive": 31166064,
+          "sha256": "355d3b8c6827c2ee6be6b58f5a5b0084a49e5624da23fb2016b1e7aeac528516"
+        },
+        {
+          "start": 44009920,
+          "end_exclusive": 48614189,
+          "sha256": "cb2706b9f5b3fd68a82bd31a944b2ae74d2e4b909ce98e3e94bf102aeeb887e6"
+        },
+        {
+          "start": 56533546,
+          "end_exclusive": 58284498,
+          "sha256": "43a3ea144690b7b783e94eb1d86c5c8c93d41a1c885bc183ebc3309fa2191e95"
+        },
+        {
+          "start": 59068089,
+          "end_exclusive": 59133625,
+          "sha256": "77be3eaf3b6d80795ee6132a37677effdf340cb78e5e9713e8dd35d58b171604"
+        }
+      ],
+      "sha256": "2f3f6ee37cc985c743579306335b1c872148f520c3ba2650055ac3ab3e906609",
+      "source_rows": 3514289,
+      "selected_rows": 3514289,
+      "first_id": 47865005,
+      "last_id": 51379293
+    },
+    {
+      "month": "2024-05",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-05.parquet",
+      "source_bytes": 62553128,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9021583,
+          "end_exclusive": 13690776,
+          "sha256": "d75ee6c14ff28fee3be85a067c492fe6a105f222061438f2af95f0695320788a"
+        },
+        {
+          "start": 26506421,
+          "end_exclusive": 31018245,
+          "sha256": "64cd4b56a654ebca73af5a9301ff6a80476974420300802c3a02d6c749e76aa2"
+        },
+        {
+          "start": 43869638,
+          "end_exclusive": 48415168,
+          "sha256": "11185d87f6eea63d6b974fd9de194ad896c4b4578e2dcfa1ad140d6896762034"
+        },
+        {
+          "start": 58151894,
+          "end_exclusive": 60947997,
+          "sha256": "adb77c6f235ad9d7d745a8bc59008ec6297cec7318bf7478c6499899c5f9971e"
+        },
+        {
+          "start": 62487592,
+          "end_exclusive": 62553128,
+          "sha256": "12c248cc2e0ac38e601ccfce7fac66118d89a69cad23232f3267627f533ad8b2"
+        }
+      ],
+      "sha256": "61716ee6032f1b730f9249f8c7143227db308da38de6b767b34c785dbc0d29f3",
+      "source_rows": 3723833,
+      "selected_rows": 3723833,
+      "first_id": 51379294,
+      "last_id": 55103126
+    },
+    {
+      "month": "2024-06",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-06.parquet",
+      "source_bytes": 59859922,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9139805,
+          "end_exclusive": 13724467,
+          "sha256": "bea53f01f0e85123877874db552774966d9c9169857efaeac2f2adb2a9e9adb7"
+        },
+        {
+          "start": 26566955,
+          "end_exclusive": 31078612,
+          "sha256": "ca1a1c1d7a90a2f1bdcf9d86abf5f015ff22da3303e5113a121794bd6250cc16"
+        },
+        {
+          "start": 44036946,
+          "end_exclusive": 48703447,
+          "sha256": "20b6ab75de9631adebfa23274d768892e99a51d9e0a030e35449993796658828"
+        },
+        {
+          "start": 57069595,
+          "end_exclusive": 58948828,
+          "sha256": "d75324e0cafc4db47d55e1b467c6e139f8e7881f0563db0d9f3eb6e123cada90"
+        },
+        {
+          "start": 59794386,
+          "end_exclusive": 59859922,
+          "sha256": "fbd92e89f80ca3cc5ba926187cd43067dfb0d4d796643b1fcc3b8e6b4869b725"
+        }
+      ],
+      "sha256": "595c83e17946d14e44bf8a3e04aa1dcd15090eb702f59b8f7b0d2d5112fc07d0",
+      "source_rows": 3539193,
+      "selected_rows": 3539193,
+      "first_id": 55103127,
+      "last_id": 58642319
+    },
+    {
+      "month": "2024-07",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-07.parquet",
+      "source_bytes": 52299432,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9419841,
+          "end_exclusive": 14060953,
+          "sha256": "f084b487e817ee924ff506132ec272ad33e7439442da18c67c3b14976d19f72c"
+        },
+        {
+          "start": 27129020,
+          "end_exclusive": 31748596,
+          "sha256": "56f228e047db71925b4654fddd031765a73a065ca756899c274242cbd96d2188"
+        },
+        {
+          "start": 44635921,
+          "end_exclusive": 49106629,
+          "sha256": "5a1126b5bf59fdaeaf1f4246a371009213328dc3390a1b89a0d6ac8a7ad92818"
+        },
+        {
+          "start": 52233896,
+          "end_exclusive": 52299432,
+          "sha256": "70d9e2deaaa24ceeabf47c9fa444ab902d03fca422d182d681475d316219c528"
+        }
+      ],
+      "sha256": "bb521e163c79169d4654afcdf421655461ebc6e0caca6c5d87ec96320f7b2916",
+      "source_rows": 3076903,
+      "selected_rows": 3076903,
+      "first_id": 58642320,
+      "last_id": 61719222
+    },
+    {
+      "month": "2024-08",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-08.parquet",
+      "source_bytes": 51067350,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9311828,
+          "end_exclusive": 13984432,
+          "sha256": "bf6c32d2698d6f481007474d4ad67240b1782360caa1a5e114fd30a487e4e7eb"
+        },
+        {
+          "start": 27140801,
+          "end_exclusive": 31853116,
+          "sha256": "880a4af8978335988a8e1dfa97e85f0194a46c949df4c9a2a78bf5a5bb6c50ed"
+        },
+        {
+          "start": 44106778,
+          "end_exclusive": 48223545,
+          "sha256": "120edbe0e4f4bfd68334b95cc940eed22be27ee251a20d2cbc71e9c24c2713dd"
+        },
+        {
+          "start": 51001814,
+          "end_exclusive": 51067350,
+          "sha256": "751cea6fa5c48237ff2d48d6f3b6932aa960d256bf6045d8ecb366a6730bcc55"
+        }
+      ],
+      "sha256": "1961a4c8fd8c350d9602e21ef5f00f7097909abc2690f7b7aeecbe53ce5b43a8",
+      "source_rows": 2979183,
+      "selected_rows": 2979183,
+      "first_id": 61719223,
+      "last_id": 64698405
+    },
+    {
+      "month": "2024-09",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-09.parquet",
+      "source_bytes": 61170186,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9229981,
+          "end_exclusive": 13869225,
+          "sha256": "eae6167bdd2a0f523f2400985aaa50a1293dd5337b99211481c8d66730179246"
+        },
+        {
+          "start": 26673708,
+          "end_exclusive": 31178909,
+          "sha256": "6b70344c428e1140580ea1fa184001685089ee9120adc7507225c749b2d6ad4f"
+        },
+        {
+          "start": 44035502,
+          "end_exclusive": 48594345,
+          "sha256": "e5fb929578825e5bf1292e2f6700f7bbe17be3b9551aeaba8273b8c6e039c440"
+        },
+        {
+          "start": 57627182,
+          "end_exclusive": 60052295,
+          "sha256": "c1bd5f2d704c2c91f03a4b7727a8d33f54d8ec472b20c5a62c9251fc61a260f1"
+        },
+        {
+          "start": 61104650,
+          "end_exclusive": 61170186,
+          "sha256": "29e39e5d301fc92e23348ef552ce0008f04323a6c36cd1467f78422c581609f2"
+        }
+      ],
+      "sha256": "4c4bb06317175036a092a30939ffefc8093994e2a5ceaa82b77ae26870c33e9e",
+      "source_rows": 3633030,
+      "selected_rows": 3633030,
+      "first_id": 64698406,
+      "last_id": 68331435
+    },
+    {
+      "month": "2024-10",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-10.parquet",
+      "source_bytes": 64346071,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9061304,
+          "end_exclusive": 13633952,
+          "sha256": "c6d18d25dfbdfff315dfb490e800cf7611116848a9f5ca338c1be09ffe094fa3"
+        },
+        {
+          "start": 26403416,
+          "end_exclusive": 30942178,
+          "sha256": "d884d49338e0d8c4886e817bacd0857447dbeeb31e6cb3ac0e28ec69f23fc6cf"
+        },
+        {
+          "start": 43775931,
+          "end_exclusive": 48368145,
+          "sha256": "a54cd1889c588fd53b13b3d5b8053b867dc732ba1c87f4ab42edc443a1dcac3e"
+        },
+        {
+          "start": 58885398,
+          "end_exclusive": 62333500,
+          "sha256": "1976ad3a8a644c9c5a826e6eb97adf4d06b676cbdd541e0fb9d57d0d67f36fe2"
+        },
+        {
+          "start": 64280535,
+          "end_exclusive": 64346071,
+          "sha256": "cbc9af991e20c3ebf72322ac19d120ceb07c7e56ac209962194239fc42d05b2d"
+        }
+      ],
+      "sha256": "f28666baaebbb85096e6041d0c87f253362796691adcb4302c87207ef4345c9a",
+      "source_rows": 3833771,
+      "selected_rows": 3833771,
+      "first_id": 68331436,
+      "last_id": 72165206
+    },
+    {
+      "month": "2024-11",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-11.parquet",
+      "source_bytes": 60658709,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9033379,
+          "end_exclusive": 13610297,
+          "sha256": "6e3557991215691a8d001661ca073aaa8f8f58bffe5339c2b779d849d1131fd6"
+        },
+        {
+          "start": 26194021,
+          "end_exclusive": 30682643,
+          "sha256": "65ae6da4c22f054e7c0fc57f340342a3d7816eb90db138821b9d75a775c38b8d"
+        },
+        {
+          "start": 43324536,
+          "end_exclusive": 47842770,
+          "sha256": "cb8fb9aae7d37a87d6631fe00937b1fefe4be79d370c016bfcc2c414a2844e5c"
+        },
+        {
+          "start": 56918449,
+          "end_exclusive": 59272365,
+          "sha256": "b9e63ef2aae9fe9729f829960e0ad703de4237112b1d91246ada2869c014af7b"
+        },
+        {
+          "start": 60593173,
+          "end_exclusive": 60658709,
+          "sha256": "08d0fb3034d1b6cfdbf50bc43e0d8b3ea5689842930ddefd9959baae787fcf99"
+        }
+      ],
+      "sha256": "310491e16348191cbd6b5cc30964039b47dafdd20141deb83461319ac630bc0e",
+      "source_rows": 3646369,
+      "selected_rows": 3646369,
+      "first_id": 72165207,
+      "last_id": 75811575
+    },
+    {
+      "month": "2024-12",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-12.parquet",
+      "source_bytes": 61524085,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 8992905,
+          "end_exclusive": 13592698,
+          "sha256": "b6b7b8de214bff797c193cfc36928c47ce31428d520c7fbc25d6464d7b0a6405"
+        },
+        {
+          "start": 26232053,
+          "end_exclusive": 30755264,
+          "sha256": "4fdd62830c63ae1761636d7eade6cfa1d025ab06ea864852806fefadd51f3bde"
+        },
+        {
+          "start": 43578812,
+          "end_exclusive": 48202902,
+          "sha256": "0a34a6ff626b59f76d3c084734f9631e991f160590b1ee68c3d0e0eecc79a989"
+        },
+        {
+          "start": 57375359,
+          "end_exclusive": 59948678,
+          "sha256": "ee1bc819bfb70708f146527599c14c2630e6425e974c8996b1a7e723f240f2d2"
+        },
+        {
+          "start": 61458549,
+          "end_exclusive": 61524085,
+          "sha256": "2506fa893cbae93548c8555524cd99fad15abd45d23ef883e576c3ea5bbf7122"
+        }
+      ],
+      "sha256": "7eaf109137fcbecf186f18bf25718592f42e18e08d4c0301b8e6542dd41200b0",
+      "source_rows": 3668371,
+      "selected_rows": 3668371,
+      "first_id": 75811576,
+      "last_id": 79479946
+    },
+    {
+      "month": "2025-01",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-01.parquet",
+      "source_bytes": 59158238,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9292341,
+          "end_exclusive": 13872369,
+          "sha256": "8537bd886fbaf4bf5d89121b56fdc8dbff256a4b8b51fae65e29558e4d363156"
+        },
+        {
+          "start": 26962828,
+          "end_exclusive": 31474174,
+          "sha256": "70121a3b7695aaa5bd034ec1cfb39dfdf435f87a0393626a8fe7f5b37081ef05"
+        },
+        {
+          "start": 44772108,
+          "end_exclusive": 49504085,
+          "sha256": "d39f04e3df3c2ee7f3372c9d82886c70bc134fd8adc90744140bec97a4e21cc9"
+        },
+        {
+          "start": 56926398,
+          "end_exclusive": 58428263,
+          "sha256": "2bec44ff94285a2e8e10eb9478e2c2575365a3d394ef6519323d98a27ff8877b"
+        },
+        {
+          "start": 59092702,
+          "end_exclusive": 59158238,
+          "sha256": "506b448e3b45c4bcaff047b292026db179f22f60a950862486efe0ccea63a32d"
+        }
+      ],
+      "sha256": "16b1ed5d1be16162b805551f281d5b292fb210b6a41e2c23240d59bd38a9e036",
+      "source_rows": 3475226,
+      "selected_rows": 3475226,
+      "first_id": 79479947,
+      "last_id": 82955172
+    },
+    {
+      "month": "2025-02",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-02.parquet",
+      "source_bytes": 60343086,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9145559,
+          "end_exclusive": 13653275,
+          "sha256": "623234b074a4f130a001a67f2b3a6782b3b1588573975942e78e66c796698d43"
+        },
+        {
+          "start": 26669276,
+          "end_exclusive": 31217082,
+          "sha256": "0f094b882eb0772fa4372b9270dc7318d200961e9a7c6a73a84d75644a743c95"
+        },
+        {
+          "start": 44663978,
+          "end_exclusive": 49394730,
+          "sha256": "61d10c99318b95e377a5aa4046ddfa94d71035ec9d414b8839bf334b944061d2"
+        },
+        {
+          "start": 57377843,
+          "end_exclusive": 59380354,
+          "sha256": "0e96f011281b213e33cb0739254fa71477cc08642304cf2be49f8676fdf24d68"
+        },
+        {
+          "start": 60277550,
+          "end_exclusive": 60343086,
+          "sha256": "6f46a0fb12848de21bbb9aa67e0466d37133ac07b15ccca322da63717ae5c255"
+        }
+      ],
+      "sha256": "c51967bb1d84f0c58eec212da1f06265c9f2f499f623542eb499f706f2d4e99e",
+      "source_rows": 3577543,
+      "selected_rows": 3577543,
+      "first_id": 82955173,
+      "last_id": 86532715
+    },
+    {
+      "month": "2025-03",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-03.parquet",
+      "source_bytes": 69964745,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9106961,
+          "end_exclusive": 13597808,
+          "sha256": "5d3afecf85c65d1566b10aefb3ccab5844a06740433bb2b0a18ff6355a7596ae"
+        },
+        {
+          "start": 26560802,
+          "end_exclusive": 31047473,
+          "sha256": "aa817610f0a9d9c176b867ab83db96763e8965e21996150d193dea19637b768b"
+        },
+        {
+          "start": 44077504,
+          "end_exclusive": 48693600,
+          "sha256": "bc1414d04ae1b709d2d3bf72b4cf4ea077b20a10ee60e4413b5d8900bf98751f"
+        },
+        {
+          "start": 62410111,
+          "end_exclusive": 67496002,
+          "sha256": "6b717f72f2e2080c0f385529064aa01b8d384303c018d2047330876094fa039a"
+        },
+        {
+          "start": 69899209,
+          "end_exclusive": 69964745,
+          "sha256": "cfac9dcc89eac847c927f4b29daff990c718a42c3fd75b33ca5d57f7608d5bb4"
+        }
+      ],
+      "sha256": "ea047c977664cd92e388300ca50b61c28ca638cffb69bb40746868395a3cc91d",
+      "source_rows": 4145257,
+      "selected_rows": 4145257,
+      "first_id": 86532716,
+      "last_id": 90677972
+    },
+    {
+      "month": "2025-04",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-04.parquet",
+      "source_bytes": 67352824,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 8996993,
+          "end_exclusive": 13606649,
+          "sha256": "3c962321404138cd6ff2531d93c03695a13fc3ea197ddf21e329721ea87a7016"
+        },
+        {
+          "start": 26638099,
+          "end_exclusive": 31180004,
+          "sha256": "8e5397157ab1d8f22dea6636bf19ed5280af0298ae75a9e1c31ca489d0356252"
+        },
+        {
+          "start": 44246121,
+          "end_exclusive": 48825349,
+          "sha256": "92967ebeb308cfdffa43025044f9630c474ceb85ac1c15968e20025bccef47d7"
+        },
+        {
+          "start": 61064115,
+          "end_exclusive": 65299615,
+          "sha256": "c1b5fc91cae314eab73fa5301af720a3167e38507b6102b3087db3bffcb985b0"
+        },
+        {
+          "start": 67287288,
+          "end_exclusive": 67352824,
+          "sha256": "34f86c5e1f9ab3db6d3115588f1535d5795c65812f04aa027471798182c3e100"
+        }
+      ],
+      "sha256": "f08adcd50fa6dbe208550f8a5e7d9bb856013d656c062c07a7bb1365c0111e28",
+      "source_rows": 3970553,
+      "selected_rows": 3970553,
+      "first_id": 90677973,
+      "last_id": 94648525
+    },
+    {
+      "month": "2025-05",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-05.parquet",
+      "source_bytes": 77837865,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 8957369,
+          "end_exclusive": 13512984,
+          "sha256": "daf9d1917ff43c3b4555e2459d2253fa65185aaab9b606a8dfae08dda6d27bf6"
+        },
+        {
+          "start": 26574130,
+          "end_exclusive": 31188824,
+          "sha256": "30bc9c421dbaaf7b6244249702bd54e4f4bda46ebf169035397dcfa84551ea23"
+        },
+        {
+          "start": 44261302,
+          "end_exclusive": 48785805,
+          "sha256": "70f12e250fcaea5d99f10f0d89a6f1666b3475fc6724618d734d1600666d292b"
+        },
+        {
+          "start": 62582105,
+          "end_exclusive": 67847908,
+          "sha256": "718e2db068ccdb60f06859f7baa9e4b547e43976dd2b27ac9f0d1a5b083f8e66"
+        },
+        {
+          "start": 74944945,
+          "end_exclusive": 76903365,
+          "sha256": "0c7572aa63eb992f2fa31bf130c58bcf6052a9b01d7cbe9d17083e4ac5bfbada"
+        },
+        {
+          "start": 77772329,
+          "end_exclusive": 77837865,
+          "sha256": "060e6ed799fa4d8e316020864c8abb554e62bbd4baa1caf6f0fa24ce03ce15ee"
+        }
+      ],
+      "sha256": "d285cc5d008971411acf20ee045928ddbc314b004d6074b9df7c4721ff3ce971",
+      "source_rows": 4591845,
+      "selected_rows": 4591845,
+      "first_id": 94648526,
+      "last_id": 99240370
+    },
+    {
+      "month": "2025-06",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-06.parquet",
+      "source_bytes": 73542954,
+      "ranges": [
+        {
+          "start": 0,
+          "end_exclusive": 4,
+          "sha256": "fbc62d3b511368ee275ddc74117d8689b430e1427220e25d30816201d89ca7b6"
+        },
+        {
+          "start": 9069617,
+          "end_exclusive": 13629816,
+          "sha256": "87349c4b4a8969b59295be83482182af1a4713091877c52a1e830c8e3ff32b6b"
+        },
+        {
+          "start": 26739468,
+          "end_exclusive": 31363451,
+          "sha256": "fed494cc9c7c75fd69d77a48d04fb068b976939dab0c5ed17904285ea7449ecf"
+        },
+        {
+          "start": 44618126,
+          "end_exclusive": 49318942,
+          "sha256": "1126b5a9d610f4095fc8b98003de97c059565914e6c68a1c43fe00175205632f"
+        },
+        {
+          "start": 63418175,
+          "end_exclusive": 68627139,
+          "sha256": "4f248cba6883803e8715f1771eb8fcacabaa030a12d87884e433915a076a08c1"
+        },
+        {
+          "start": 72607683,
+          "end_exclusive": 73236212,
+          "sha256": "b82780782ef1fb108ed338f25dbd25535aac2f83226abcc9868f58a1d86531fe"
+        },
+        {
+          "start": 73477418,
+          "end_exclusive": 73542954,
+          "sha256": "5f7499d766c26963d10145f309cf473660e90b7d02cafa01d3ec2046e2e269e5"
+        }
+      ],
+      "sha256": "a2fd46598bd12a53d33c31446bd852d815ca7a82a1780bfd386ecb36e26c6dcc",
+      "source_rows": 4322960,
+      "selected_rows": 759630,
+      "first_id": 99240371,
+      "last_id": 100000000
+    }
+  ]
+}

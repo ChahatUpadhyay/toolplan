@@ -1,0 +1,10 @@
+mcp==2.3.0
+uvicorn==0.58.0
+starlette==1.11.0
+httpx2==2.18.1
+pydantic==2.14.3
+jsonschema==4.26.0
+tiktoken==0.14.0
+pytest==9.2.0
+duckdb==2.0.1
+certifi==2026.11.20

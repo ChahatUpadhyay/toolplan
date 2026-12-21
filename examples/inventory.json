@@ -1,0 +1,10 @@
+{
+  "steps": [
+    {
+      "id": "stock", "tool": "inventory_get", "args": {"sku": "$item"},
+      "each": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+    }
+  ],
+  "concurrency": 8,
+  "output": {"source": "stock", "where": {"field": "units", "op": "lt", "value": 5}, "select": "sku"}
+}

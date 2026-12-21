@@ -1,0 +1,8 @@
+{
+  "steps": [
+    {"id": "first", "tool": "inventory_get", "args": {"sku": 5}},
+    {"id": "same", "tool": "inventory_get", "args": {"sku": "$first.sku"}},
+    {"id": "stock", "tool": "inventory_get", "args": {"sku": "$item"}, "each": [5, 9, 9, 18, 5, 21]}
+  ],
+  "output": {"source": "stock", "where": {"field": "units", "op": "lt", "value": 5}, "select": "sku"}
+}

@@ -1,0 +1,2953 @@
+{
+  "size": 100000000,
+  "runs": 9,
+  "seed": 842,
+  "protocol": "2026-07-28",
+  "setup": {
+    "server/discover": 1,
+    "tools/list": 1
+  },
+  "observations": {
+    "one": [
+      {
+        "task": {
+          "parts": [
+            1
+          ],
+          "metric": "fare",
+          "threshold": 1800
+        },
+        "trial": 0,
+        "order": [
+          "v3",
+          "v2_project",
+          "mcp",
+          "v2_tuned",
+          "mcp_query"
+        ],
+        "answer": [
+          1480811
+        ],
+        "v3": {
+          "ns": 42460700,
+          "route": "scalar",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "v2_project": {
+          "ns": 15315800,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "mcp": {
+          "ns": 38480600,
+          "route": "mcp",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 450
+        },
+        "v2_tuned": {
+          "ns": 37126000,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "mcp_query": {
+          "ns": 19416800,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 431
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            2
+          ],
+          "metric": "fare",
+          "threshold": 1850
+        },
+        "trial": 1,
+        "order": [
+          "mcp",
+          "v2_tuned",
+          "v3",
+          "v2_project",
+          "mcp_query"
+        ],
+        "answer": [
+          1478793
+        ],
+        "mcp": {
+          "ns": 44886400,
+          "route": "mcp",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 450
+        },
+        "v2_tuned": {
+          "ns": 39336700,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "v3": {
+          "ns": 45127300,
+          "route": "mcp",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "v2_project": {
+          "ns": 13388700,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "mcp_query": {
+          "ns": 17778400,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 431
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            3
+          ],
+          "metric": "fare",
+          "threshold": 1900
+        },
+        "trial": 2,
+        "order": [
+          "mcp_query",
+          "v2_tuned",
+          "v3",
+          "v2_project",
+          "mcp"
+        ],
+        "answer": [
+          1588187
+        ],
+        "mcp_query": {
+          "ns": 19672900,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 431
+        },
+        "v2_tuned": {
+          "ns": 38827500,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "v3": {
+          "ns": 14545200,
+          "route": "push",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "v2_project": {
+          "ns": 16326900,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "mcp": {
+          "ns": 43621900,
+          "route": "mcp",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 450
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            4
+          ],
+          "metric": "fare",
+          "threshold": 1950
+        },
+        "trial": 3,
+        "order": [
+          "mcp",
+          "v2_tuned",
+          "v2_project",
+          "mcp_query",
+          "v3"
+        ],
+        "answer": [
+          1542078
+        ],
+        "mcp": {
+          "ns": 44918800,
+          "route": "mcp",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 450
+        },
+        "v2_tuned": {
+          "ns": 39611500,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "v2_project": {
+          "ns": 16186500,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "mcp_query": {
+          "ns": 18290600,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 431
+        },
+        "v3": {
+          "ns": 13257500,
+          "route": "push",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            5
+          ],
+          "metric": "fare",
+          "threshold": 2000
+        },
+        "trial": 4,
+        "order": [
+          "v3",
+          "v2_tuned",
+          "mcp_query",
+          "mcp",
+          "v2_project"
+        ],
+        "answer": [
+          1427694
+        ],
+        "v3": {
+          "ns": 16226300,
+          "route": "push",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "v2_tuned": {
+          "ns": 41142000,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "mcp_query": {
+          "ns": 17613000,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 431
+        },
+        "mcp": {
+          "ns": 40373300,
+          "route": "mcp",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 450
+        },
+        "v2_project": {
+          "ns": 14724000,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            6
+          ],
+          "metric": "fare",
+          "threshold": 2050
+        },
+        "trial": 5,
+        "order": [
+          "v3",
+          "v2_project",
+          "v2_tuned",
+          "mcp",
+          "mcp_query"
+        ],
+        "answer": [
+          1565770
+        ],
+        "v3": {
+          "ns": 15266800,
+          "route": "push",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "v2_project": {
+          "ns": 15594800,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "v2_tuned": {
+          "ns": 40989300,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "mcp": {
+          "ns": 39631400,
+          "route": "mcp",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 450
+        },
+        "mcp_query": {
+          "ns": 16046200,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 431
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            7
+          ],
+          "metric": "fare",
+          "threshold": 2100
+        },
+        "trial": 6,
+        "order": [
+          "mcp",
+          "v2_tuned",
+          "v3",
+          "v2_project",
+          "mcp_query"
+        ],
+        "answer": [
+          1434160
+        ],
+        "mcp": {
+          "ns": 38246400,
+          "route": "mcp",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 450
+        },
+        "v2_tuned": {
+          "ns": 35914300,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "v3": {
+          "ns": 13303900,
+          "route": "push",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "v2_project": {
+          "ns": 14589800,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "mcp_query": {
+          "ns": 17607400,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 431
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            8
+          ],
+          "metric": "fare",
+          "threshold": 2150
+        },
+        "trial": 7,
+        "order": [
+          "v3",
+          "mcp_query",
+          "mcp",
+          "v2_tuned",
+          "v2_project"
+        ],
+        "answer": [
+          1295199
+        ],
+        "v3": {
+          "ns": 15271500,
+          "route": "push",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "mcp_query": {
+          "ns": 15642700,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 431
+        },
+        "mcp": {
+          "ns": 37255400,
+          "route": "mcp",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 450
+        },
+        "v2_tuned": {
+          "ns": 40450200,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "v2_project": {
+          "ns": 14188700,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            9
+          ],
+          "metric": "fare",
+          "threshold": 2200
+        },
+        "trial": 8,
+        "order": [
+          "mcp",
+          "v2_tuned",
+          "v3",
+          "v2_project",
+          "mcp_query"
+        ],
+        "answer": [
+          1087093
+        ],
+        "mcp": {
+          "ns": 39290100,
+          "route": "mcp",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 450
+        },
+        "v2_tuned": {
+          "ns": 36759100,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "v3": {
+          "ns": 14540200,
+          "route": "push",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "v2_project": {
+          "ns": 12499300,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 886
+        },
+        "mcp_query": {
+          "ns": 16235000,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 1,
+          "ranges": 1,
+          "tokens": 431
+        }
+      }
+    ],
+    "full": [
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "metric": "fare",
+          "threshold": 2000
+        },
+        "trial": 0,
+        "order": [
+          "mcp_query",
+          "mcp",
+          "v2_tuned",
+          "v2_project",
+          "v3"
+        ],
+        "answer": [
+          1245920,
+          1323481,
+          1428381,
+          1466994,
+          1427694,
+          1570022,
+          1513389,
+          1430329,
+          1270740,
+          1395539,
+          1525698,
+          1498820,
+          1504375,
+          1547294,
+          1487302,
+          1589054,
+          1151295,
+          1322005,
+          1450769,
+          1530311
+        ],
+        "mcp_query": {
+          "ns": 266127700,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 773
+        },
+        "mcp": {
+          "ns": 840352400,
+          "route": "mcp",
+          "mcp": 20,
+          "sql": 20,
+          "ranges": 20,
+          "tokens": 2179
+        },
+        "v2_tuned": {
+          "ns": 788570500,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1228
+        },
+        "v2_project": {
+          "ns": 261846600,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1228
+        },
+        "v3": {
+          "ns": 810326300,
+          "route": "batch",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1228
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "metric": "fare",
+          "threshold": 2050
+        },
+        "trial": 1,
+        "order": [
+          "mcp",
+          "mcp_query",
+          "v2_project",
+          "v2_tuned",
+          "v3"
+        ],
+        "answer": [
+          1243835,
+          1320354,
+          1426130,
+          1463307,
+          1425445,
+          1565770,
+          1508235,
+          1426741,
+          1265142,
+          1387807,
+          1512672,
+          1489045,
+          1494181,
+          1537568,
+          1479873,
+          1576457,
+          1142944,
+          1305569,
+          1428461,
+          1513294
+        ],
+        "mcp": {
+          "ns": 870158400,
+          "route": "mcp",
+          "mcp": 20,
+          "sql": 20,
+          "ranges": 20,
+          "tokens": 2179
+        },
+        "mcp_query": {
+          "ns": 275025700,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 773
+        },
+        "v2_project": {
+          "ns": 261477500,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1228
+        },
+        "v2_tuned": {
+          "ns": 744054000,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1228
+        },
+        "v3": {
+          "ns": 266854200,
+          "route": "push",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1228
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "metric": "fare",
+          "threshold": 2100
+        },
+        "trial": 2,
+        "order": [
+          "v2_project",
+          "v2_tuned",
+          "v3",
+          "mcp_query",
+          "mcp"
+        ],
+        "answer": [
+          1179553,
+          1254612,
+          1356348,
+          1394405,
+          1357709,
+          1492697,
+          1434160,
+          1357195,
+          1199693,
+          1319139,
+          1440071,
+          1418932,
+          1425157,
+          1463355,
+          1405536,
+          1502740,
+          1081704,
+          1240169,
+          1359041,
+          1443831
+        ],
+        "v2_project": {
+          "ns": 274775500,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1228
+        },
+        "v2_tuned": {
+          "ns": 789188700,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1228
+        },
+        "v3": {
+          "ns": 252712200,
+          "route": "push",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1228
+        },
+        "mcp_query": {
+          "ns": 252959700,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 773
+        },
+        "mcp": {
+          "ns": 767399900,
+          "route": "mcp",
+          "mcp": 20,
+          "sql": 20,
+          "ranges": 20,
+          "tokens": 2179
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "metric": "fare",
+          "threshold": 2150
+        },
+        "trial": 3,
+        "order": [
+          "mcp_query",
+          "v2_project",
+          "v2_tuned",
+          "v3",
+          "mcp"
+        ],
+        "answer": [
+          1122184,
+          1195805,
+          1292873,
+          1332293,
+          1297107,
+          1426105,
+          1367318,
+          1295199,
+          1141616,
+          1258223,
+          1374419,
+          1356527,
+          1363486,
+          1396907,
+          1339659,
+          1436578,
+          1028347,
+          1182064,
+          1296399,
+          1381671
+        ],
+        "mcp_query": {
+          "ns": 241643800,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 773
+        },
+        "v2_project": {
+          "ns": 240607900,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1228
+        },
+        "v2_tuned": {
+          "ns": 754388400,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1228
+        },
+        "v3": {
+          "ns": 267845400,
+          "route": "push",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1228
+        },
+        "mcp": {
+          "ns": 828249200,
+          "route": "mcp",
+          "mcp": 20,
+          "sql": 20,
+          "ranges": 20,
+          "tokens": 2179
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "metric": "fare",
+          "threshold": 2200
+        },
+        "trial": 4,
+        "order": [
+          "mcp",
+          "mcp_query",
+          "v2_tuned",
+          "v2_project",
+          "v3"
+        ],
+        "answer": [
+          1069914,
+          1141441,
+          1234536,
+          1274969,
+          1240677,
+          1363942,
+          1304519,
+          1236849,
+          1087093,
+          1200751,
+          1313035,
+          1296952,
+          1304426,
+          1333632,
+          1276504,
+          1372329,
+          977876,
+          1126808,
+          1237206,
+          1322050
+        ],
+        "mcp": {
+          "ns": 908321700,
+          "route": "mcp",
+          "mcp": 20,
+          "sql": 20,
+          "ranges": 20,
+          "tokens": 2177
+        },
+        "mcp_query": {
+          "ns": 258712500,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 771
+        },
+        "v2_tuned": {
+          "ns": 795168400,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1226
+        },
+        "v2_project": {
+          "ns": 249522100,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1226
+        },
+        "v3": {
+          "ns": 261115800,
+          "route": "push",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1226
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "metric": "fare",
+          "threshold": 2250
+        },
+        "trial": 5,
+        "order": [
+          "mcp",
+          "v2_tuned",
+          "v3",
+          "v2_project",
+          "mcp_query"
+        ],
+        "answer": [
+          1068420,
+          1138983,
+          1232969,
+          1271948,
+          1239199,
+          1360538,
+          1300192,
+          1234190,
+          1082811,
+          1194583,
+          1302131,
+          1288832,
+          1296678,
+          1326080,
+          1270610,
+          1361962,
+          971593,
+          1113384,
+          1218625,
+          1307481
+        ],
+        "mcp": {
+          "ns": 831235000,
+          "route": "mcp",
+          "mcp": 20,
+          "sql": 20,
+          "ranges": 20,
+          "tokens": 2177
+        },
+        "v2_tuned": {
+          "ns": 744745800,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1226
+        },
+        "v3": {
+          "ns": 250994900,
+          "route": "push",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1226
+        },
+        "v2_project": {
+          "ns": 254323500,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1226
+        },
+        "mcp_query": {
+          "ns": 248495600,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 771
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "metric": "fare",
+          "threshold": 2300
+        },
+        "trial": 6,
+        "order": [
+          "mcp",
+          "mcp_query",
+          "v2_tuned",
+          "v2_project",
+          "v3"
+        ],
+        "answer": [
+          1020235,
+          1088989,
+          1179078,
+          1219470,
+          1187393,
+          1302790,
+          1242496,
+          1179859,
+          1033158,
+          1141379,
+          1245564,
+          1234094,
+          1242670,
+          1267614,
+          1212143,
+          1302608,
+          925627,
+          1062806,
+          1163770,
+          1252401
+        ],
+        "mcp": {
+          "ns": 832587800,
+          "route": "mcp",
+          "mcp": 20,
+          "sql": 20,
+          "ranges": 20,
+          "tokens": 2177
+        },
+        "mcp_query": {
+          "ns": 244428600,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 771
+        },
+        "v2_tuned": {
+          "ns": 682961400,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1226
+        },
+        "v2_project": {
+          "ns": 245976500,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1226
+        },
+        "v3": {
+          "ns": 251105200,
+          "route": "push",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1226
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "metric": "fare",
+          "threshold": 2350
+        },
+        "trial": 7,
+        "order": [
+          "mcp",
+          "v2_project",
+          "v2_tuned",
+          "mcp_query",
+          "v3"
+        ],
+        "answer": [
+          975891,
+          1043009,
+          1129270,
+          1170201,
+          1138474,
+          1248922,
+          1188272,
+          1129887,
+          988009,
+          1093077,
+          1193374,
+          1183978,
+          1193624,
+          1214501,
+          1159624,
+          1248244,
+          884509,
+          1016981,
+          1113345,
+          1201812
+        ],
+        "mcp": {
+          "ns": 837417600,
+          "route": "mcp",
+          "mcp": 20,
+          "sql": 20,
+          "ranges": 20,
+          "tokens": 2173
+        },
+        "v2_project": {
+          "ns": 257754000,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1222
+        },
+        "v2_tuned": {
+          "ns": 744673100,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1222
+        },
+        "mcp_query": {
+          "ns": 247602600,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 767
+        },
+        "v3": {
+          "ns": 240131500,
+          "route": "push",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1222
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ],
+          "metric": "fare",
+          "threshold": 2400
+        },
+        "trial": 8,
+        "order": [
+          "v2_tuned",
+          "v2_project",
+          "mcp",
+          "mcp_query",
+          "v3"
+        ],
+        "answer": [
+          974503,
+          1040568,
+          1127421,
+          1167221,
+          1136459,
+          1245055,
+          1183594,
+          1126347,
+          982835,
+          1085896,
+          1181707,
+          1174959,
+          1184658,
+          1206004,
+          1152512,
+          1236895,
+          877064,
+          1003671,
+          1095160,
+          1186324
+        ],
+        "v2_tuned": {
+          "ns": 724857300,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1222
+        },
+        "v2_project": {
+          "ns": 236769300,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1222
+        },
+        "mcp": {
+          "ns": 790888500,
+          "route": "mcp",
+          "mcp": 20,
+          "sql": 20,
+          "ranges": 20,
+          "tokens": 2173
+        },
+        "mcp_query": {
+          "ns": 243480200,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 767
+        },
+        "v3": {
+          "ns": 242672100,
+          "route": "push",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1222
+        }
+      }
+    ],
+    "repeat": [
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            20,
+            19,
+            18,
+            17,
+            16,
+            15,
+            14,
+            13,
+            12,
+            11,
+            10,
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "metric": "distance",
+          "threshold": 250
+        },
+        "trial": 0,
+        "order": [
+          "mcp_query",
+          "mcp",
+          "v3",
+          "v2_project",
+          "v2_tuned"
+        ],
+        "answer": [
+          1726473,
+          1768806,
+          1797959,
+          1846791,
+          1827476,
+          1770475,
+          1678952,
+          1663393,
+          1611199,
+          1709540,
+          1805123,
+          1788210,
+          1836343,
+          1755352,
+          1702701,
+          1715341,
+          1559306,
+          1737112,
+          1854948,
+          1904903,
+          1904903,
+          1854948,
+          1737112,
+          1559306,
+          1715341,
+          1702701,
+          1755352,
+          1836343,
+          1788210,
+          1805123,
+          1709540,
+          1611199,
+          1663393,
+          1678952,
+          1770475,
+          1827476,
+          1846791,
+          1797959,
+          1768806,
+          1726473
+        ],
+        "mcp_query": {
+          "ns": 261353200,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1129
+        },
+        "mcp": {
+          "ns": 1795540800,
+          "route": "mcp",
+          "mcp": 40,
+          "sql": 40,
+          "ranges": 40,
+          "tokens": 3917
+        },
+        "v3": {
+          "ns": 276947500,
+          "route": "push",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1584
+        },
+        "v2_project": {
+          "ns": 261059200,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1584
+        },
+        "v2_tuned": {
+          "ns": 789272300,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1584
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            20,
+            19,
+            18,
+            17,
+            16,
+            15,
+            14,
+            13,
+            12,
+            11,
+            10,
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "metric": "distance",
+          "threshold": 275
+        },
+        "trial": 1,
+        "order": [
+          "mcp_query",
+          "mcp",
+          "v2_tuned",
+          "v3",
+          "v2_project"
+        ],
+        "answer": [
+          1536779,
+          1580898,
+          1607623,
+          1659967,
+          1642350,
+          1592813,
+          1502561,
+          1487852,
+          1431898,
+          1528125,
+          1614459,
+          1604905,
+          1654144,
+          1574771,
+          1523697,
+          1541929,
+          1384760,
+          1553339,
+          1665364,
+          1722148,
+          1722148,
+          1665364,
+          1553339,
+          1384760,
+          1541929,
+          1523697,
+          1574771,
+          1654144,
+          1604905,
+          1614459,
+          1528125,
+          1431898,
+          1487852,
+          1502561,
+          1592813,
+          1642350,
+          1659967,
+          1607623,
+          1580898,
+          1536779
+        ],
+        "mcp_query": {
+          "ns": 235733500,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1129
+        },
+        "mcp": {
+          "ns": 1677829500,
+          "route": "mcp",
+          "mcp": 40,
+          "sql": 40,
+          "ranges": 40,
+          "tokens": 3917
+        },
+        "v2_tuned": {
+          "ns": 762711200,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1584
+        },
+        "v3": {
+          "ns": 239225600,
+          "route": "push",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1584
+        },
+        "v2_project": {
+          "ns": 241561500,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1584
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            20,
+            19,
+            18,
+            17,
+            16,
+            15,
+            14,
+            13,
+            12,
+            11,
+            10,
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "metric": "distance",
+          "threshold": 300
+        },
+        "trial": 2,
+        "order": [
+          "mcp_query",
+          "v2_project",
+          "mcp",
+          "v2_tuned",
+          "v3"
+        ],
+        "answer": [
+          1396468,
+          1441788,
+          1467867,
+          1521672,
+          1504455,
+          1460141,
+          1371968,
+          1358564,
+          1299039,
+          1392408,
+          1471690,
+          1466927,
+          1517141,
+          1439586,
+          1390544,
+          1411283,
+          1255093,
+          1413694,
+          1519375,
+          1580649,
+          1580649,
+          1519375,
+          1413694,
+          1255093,
+          1411283,
+          1390544,
+          1439586,
+          1517141,
+          1466927,
+          1471690,
+          1392408,
+          1299039,
+          1358564,
+          1371968,
+          1460141,
+          1504455,
+          1521672,
+          1467867,
+          1441788,
+          1396468
+        ],
+        "mcp_query": {
+          "ns": 229767900,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1129
+        },
+        "v2_project": {
+          "ns": 231939800,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1584
+        },
+        "mcp": {
+          "ns": 1670951300,
+          "route": "mcp",
+          "mcp": 40,
+          "sql": 40,
+          "ranges": 40,
+          "tokens": 3917
+        },
+        "v2_tuned": {
+          "ns": 805548100,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1584
+        },
+        "v3": {
+          "ns": 253624300,
+          "route": "push",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1584
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            20,
+            19,
+            18,
+            17,
+            16,
+            15,
+            14,
+            13,
+            12,
+            11,
+            10,
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "metric": "distance",
+          "threshold": 325
+        },
+        "trial": 3,
+        "order": [
+          "v3",
+          "mcp_query",
+          "v2_project",
+          "v2_tuned",
+          "mcp"
+        ],
+        "answer": [
+          1265240,
+          1312623,
+          1337675,
+          1393213,
+          1376699,
+          1337682,
+          1252606,
+          1240300,
+          1178084,
+          1267934,
+          1340790,
+          1341039,
+          1391628,
+          1314890,
+          1268655,
+          1291660,
+          1138072,
+          1285863,
+          1386050,
+          1451434,
+          1451434,
+          1386050,
+          1285863,
+          1138072,
+          1291660,
+          1268655,
+          1314890,
+          1391628,
+          1341039,
+          1340790,
+          1267934,
+          1178084,
+          1240300,
+          1252606,
+          1337682,
+          1376699,
+          1393213,
+          1337675,
+          1312623,
+          1265240
+        ],
+        "v3": {
+          "ns": 224712600,
+          "route": "push",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1584
+        },
+        "mcp_query": {
+          "ns": 228310100,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1129
+        },
+        "v2_project": {
+          "ns": 226870700,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1584
+        },
+        "v2_tuned": {
+          "ns": 718751700,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1584
+        },
+        "mcp": {
+          "ns": 1778489600,
+          "route": "mcp",
+          "mcp": 40,
+          "sql": 40,
+          "ranges": 40,
+          "tokens": 3917
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            20,
+            19,
+            18,
+            17,
+            16,
+            15,
+            14,
+            13,
+            12,
+            11,
+            10,
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "metric": "distance",
+          "threshold": 350
+        },
+        "trial": 4,
+        "order": [
+          "mcp_query",
+          "v3",
+          "mcp",
+          "v2_project",
+          "v2_tuned"
+        ],
+        "answer": [
+          1166830,
+          1214995,
+          1239516,
+          1295436,
+          1279878,
+          1243865,
+          1160942,
+          1150556,
+          1086397,
+          1172566,
+          1240046,
+          1244022,
+          1294475,
+          1219651,
+          1175767,
+          1200067,
+          1048527,
+          1187014,
+          1280441,
+          1348623,
+          1348623,
+          1280441,
+          1187014,
+          1048527,
+          1200067,
+          1175767,
+          1219651,
+          1294475,
+          1244022,
+          1240046,
+          1172566,
+          1086397,
+          1150556,
+          1160942,
+          1243865,
+          1279878,
+          1295436,
+          1239516,
+          1214995,
+          1166830
+        ],
+        "mcp_query": {
+          "ns": 233543400,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1129
+        },
+        "v3": {
+          "ns": 230316800,
+          "route": "push",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1584
+        },
+        "mcp": {
+          "ns": 1657812200,
+          "route": "mcp",
+          "mcp": 40,
+          "sql": 40,
+          "ranges": 40,
+          "tokens": 3917
+        },
+        "v2_project": {
+          "ns": 224542800,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1584
+        },
+        "v2_tuned": {
+          "ns": 741506100,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1584
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            20,
+            19,
+            18,
+            17,
+            16,
+            15,
+            14,
+            13,
+            12,
+            11,
+            10,
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "metric": "distance",
+          "threshold": 375
+        },
+        "trial": 5,
+        "order": [
+          "v2_tuned",
+          "v3",
+          "mcp_query",
+          "mcp",
+          "v2_project"
+        ],
+        "answer": [
+          1074975,
+          1123798,
+          1147804,
+          1204630,
+          1189371,
+          1157467,
+          1077310,
+          1067833,
+          1003211,
+          1085004,
+          1147371,
+          1155247,
+          1205615,
+          1132782,
+          1090971,
+          1116283,
+          967429,
+          1096355,
+          1183362,
+          1254333,
+          1254333,
+          1183362,
+          1096355,
+          967429,
+          1116283,
+          1090971,
+          1132782,
+          1205615,
+          1155247,
+          1147371,
+          1085004,
+          1003211,
+          1067833,
+          1077310,
+          1157467,
+          1189371,
+          1204630,
+          1147804,
+          1123798,
+          1074975
+        ],
+        "v2_tuned": {
+          "ns": 729219700,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1580
+        },
+        "v3": {
+          "ns": 219647000,
+          "route": "push",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1580
+        },
+        "mcp_query": {
+          "ns": 221141200,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1125
+        },
+        "mcp": {
+          "ns": 1700171000,
+          "route": "mcp",
+          "mcp": 40,
+          "sql": 40,
+          "ranges": 40,
+          "tokens": 3913
+        },
+        "v2_project": {
+          "ns": 219980200,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1580
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            20,
+            19,
+            18,
+            17,
+            16,
+            15,
+            14,
+            13,
+            12,
+            11,
+            10,
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "metric": "distance",
+          "threshold": 400
+        },
+        "trial": 6,
+        "order": [
+          "v2_project",
+          "mcp",
+          "v2_tuned",
+          "v3",
+          "mcp_query"
+        ],
+        "answer": [
+          1006254,
+          1055914,
+          1078316,
+          1135371,
+          1121480,
+          1091739,
+          1013849,
+          1005027,
+          939434,
+          1018001,
+          1075993,
+          1086555,
+          1137462,
+          1065945,
+          1025992,
+          1050636,
+          905262,
+          1025218,
+          1106003,
+          1179095,
+          1179095,
+          1106003,
+          1025218,
+          905262,
+          1050636,
+          1025992,
+          1065945,
+          1137462,
+          1086555,
+          1075993,
+          1018001,
+          939434,
+          1005027,
+          1013849,
+          1091739,
+          1121480,
+          1135371,
+          1078316,
+          1055914,
+          1006254
+        ],
+        "v2_project": {
+          "ns": 217170300,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1576
+        },
+        "mcp": {
+          "ns": 1651714600,
+          "route": "mcp",
+          "mcp": 40,
+          "sql": 40,
+          "ranges": 40,
+          "tokens": 3909
+        },
+        "v2_tuned": {
+          "ns": 762672600,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1576
+        },
+        "v3": {
+          "ns": 213548400,
+          "route": "push",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1576
+        },
+        "mcp_query": {
+          "ns": 220934500,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1121
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            20,
+            19,
+            18,
+            17,
+            16,
+            15,
+            14,
+            13,
+            12,
+            11,
+            10,
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "metric": "distance",
+          "threshold": 425
+        },
+        "trial": 7,
+        "order": [
+          "v2_tuned",
+          "v3",
+          "mcp",
+          "v2_project",
+          "mcp_query"
+        ],
+        "answer": [
+          941518,
+          991270,
+          1013088,
+          1070251,
+          1057254,
+          1029327,
+          954695,
+          946406,
+          880970,
+          955837,
+          1009076,
+          1022501,
+          1073259,
+          1003676,
+          964955,
+          988720,
+          847756,
+          958711,
+          1033007,
+          1107969,
+          1107969,
+          1033007,
+          958711,
+          847756,
+          988720,
+          964955,
+          1003676,
+          1073259,
+          1022501,
+          1009076,
+          955837,
+          880970,
+          946406,
+          954695,
+          1029327,
+          1057254,
+          1070251,
+          1013088,
+          991270,
+          941518
+        ],
+        "v2_tuned": {
+          "ns": 758960900,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1544
+        },
+        "v3": {
+          "ns": 216583700,
+          "route": "push",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1544
+        },
+        "mcp": {
+          "ns": 1697350800,
+          "route": "mcp",
+          "mcp": 40,
+          "sql": 40,
+          "ranges": 40,
+          "tokens": 3877
+        },
+        "v2_project": {
+          "ns": 230535900,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1544
+        },
+        "mcp_query": {
+          "ns": 220312300,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1089
+        }
+      },
+      {
+        "task": {
+          "parts": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            20,
+            19,
+            18,
+            17,
+            16,
+            15,
+            14,
+            13,
+            12,
+            11,
+            10,
+            9,
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "metric": "distance",
+          "threshold": 450
+        },
+        "trial": 8,
+        "order": [
+          "v2_tuned",
+          "mcp",
+          "v2_project",
+          "mcp_query",
+          "v3"
+        ],
+        "answer": [
+          891968,
+          941838,
+          963407,
+          1020036,
+          1007805,
+          981079,
+          908660,
+          900326,
+          835349,
+          907142,
+          956206,
+          971563,
+          1022697,
+          953745,
+          917282,
+          939012,
+          802304,
+          905211,
+          973396,
+          1049820,
+          1049820,
+          973396,
+          905211,
+          802304,
+          939012,
+          917282,
+          953745,
+          1022697,
+          971563,
+          956206,
+          907142,
+          835349,
+          900326,
+          908660,
+          981079,
+          1007805,
+          1020036,
+          963407,
+          941838,
+          891968
+        ],
+        "v2_tuned": {
+          "ns": 735831600,
+          "route": "v2_tuned",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1520
+        },
+        "mcp": {
+          "ns": 1617220100,
+          "route": "mcp",
+          "mcp": 40,
+          "sql": 40,
+          "ranges": 40,
+          "tokens": 3853
+        },
+        "v2_project": {
+          "ns": 197446700,
+          "route": "v2_project",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1520
+        },
+        "mcp_query": {
+          "ns": 218790300,
+          "route": "mcp_query",
+          "mcp": 1,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1065
+        },
+        "v3": {
+          "ns": 721435400,
+          "route": "batch",
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "tokens": 1520
+        }
+      }
+    ]
+  },
+  "summary": {
+    "one": {
+      "mcp": {
+        "p50_ms": 39.6314,
+        "p95_ms": 44.9188,
+        "total_ms": 366.7043,
+        "route": {
+          "mcp": 9
+        },
+        "mcp": 1,
+        "sql": 1,
+        "ranges": 1,
+        "tokens": 450
+      },
+      "v2_tuned": {
+        "p50_ms": 39.3367,
+        "p95_ms": 41.142,
+        "total_ms": 350.1566,
+        "route": {
+          "v2_tuned": 9
+        },
+        "mcp": 0,
+        "sql": 1,
+        "ranges": 1,
+        "tokens": 886
+      },
+      "v3": {
+        "p50_ms": 15.2668,
+        "p95_ms": 45.1273,
+        "total_ms": 189.9994,
+        "route": {
+          "scalar": 1,
+          "mcp": 1,
+          "push": 7
+        },
+        "mcp": 0.1111111111111111,
+        "sql": 1,
+        "ranges": 1,
+        "tokens": 886
+      },
+      "v2_project": {
+        "p50_ms": 14.724,
+        "p95_ms": 16.3269,
+        "total_ms": 132.8145,
+        "route": {
+          "v2_project": 9
+        },
+        "mcp": 0,
+        "sql": 1,
+        "ranges": 1,
+        "tokens": 886
+      },
+      "mcp_query": {
+        "p50_ms": 17.613,
+        "p95_ms": 19.6729,
+        "total_ms": 158.303,
+        "route": {
+          "mcp_query": 9
+        },
+        "mcp": 1,
+        "sql": 1,
+        "ranges": 1,
+        "tokens": 431
+      }
+    },
+    "full": {
+      "mcp": {
+        "p50_ms": 832.5878,
+        "p95_ms": 908.3217,
+        "total_ms": 7506.6105,
+        "route": {
+          "mcp": 9
+        },
+        "mcp": 20,
+        "sql": 20,
+        "ranges": 20,
+        "tokens": 2177
+      },
+      "v2_tuned": {
+        "p50_ms": 744.7458,
+        "p95_ms": 795.1684,
+        "total_ms": 6768.6076,
+        "route": {
+          "v2_tuned": 9
+        },
+        "mcp": 0,
+        "sql": 3,
+        "ranges": 20,
+        "tokens": 1226
+      },
+      "v3": {
+        "p50_ms": 252.7122,
+        "p95_ms": 810.3263,
+        "total_ms": 2843.7576,
+        "route": {
+          "batch": 1,
+          "push": 8
+        },
+        "mcp": 0,
+        "sql": 3,
+        "ranges": 20,
+        "tokens": 1226
+      },
+      "v2_project": {
+        "p50_ms": 254.3235,
+        "p95_ms": 274.7755,
+        "total_ms": 2283.0529,
+        "route": {
+          "v2_project": 9
+        },
+        "mcp": 0,
+        "sql": 3,
+        "ranges": 20,
+        "tokens": 1226
+      },
+      "mcp_query": {
+        "p50_ms": 248.4956,
+        "p95_ms": 275.0257,
+        "total_ms": 2278.4764,
+        "route": {
+          "mcp_query": 9
+        },
+        "mcp": 1,
+        "sql": 3,
+        "ranges": 20,
+        "tokens": 771
+      }
+    },
+    "repeat": {
+      "mcp": {
+        "p50_ms": 1677.8295,
+        "p95_ms": 1795.5408,
+        "total_ms": 15247.0799,
+        "route": {
+          "mcp": 9
+        },
+        "mcp": 40,
+        "sql": 40,
+        "ranges": 40,
+        "tokens": 3904.1111111111113
+      },
+      "v2_tuned": {
+        "p50_ms": 758.9609,
+        "p95_ms": 805.5481,
+        "total_ms": 6804.4742,
+        "route": {
+          "v2_tuned": 9
+        },
+        "mcp": 0,
+        "sql": 3,
+        "ranges": 20,
+        "tokens": 1571.111111111111
+      },
+      "v3": {
+        "p50_ms": 230.3168,
+        "p95_ms": 721.4354,
+        "total_ms": 2596.0413,
+        "route": {
+          "push": 8,
+          "batch": 1
+        },
+        "mcp": 0,
+        "sql": 3,
+        "ranges": 20,
+        "tokens": 1571.111111111111
+      },
+      "v2_project": {
+        "p50_ms": 226.8707,
+        "p95_ms": 261.0592,
+        "total_ms": 2051.1071,
+        "route": {
+          "v2_project": 9
+        },
+        "mcp": 0,
+        "sql": 3,
+        "ranges": 20,
+        "tokens": 1571.111111111111
+      },
+      "mcp_query": {
+        "p50_ms": 228.3101,
+        "p95_ms": 261.3532,
+        "total_ms": 2069.8864,
+        "route": {
+          "mcp_query": 9
+        },
+        "mcp": 1,
+        "sql": 3,
+        "ranges": 20,
+        "tokens": 1116.111111111111
+      }
+    }
+  },
+  "ratios": {
+    "one": {
+      "mcp": [
+        1.0273476414661087,
+        2.595920559645767,
+        3.0000894072983866
+      ],
+      "v2_tuned": [
+        0.9264260834136037,
+        2.5766172347839755,
+        2.7630318929035846
+      ],
+      "v2_project": [
+        0.3607053110287866,
+        0.964445725364844,
+        1.1128413497236203
+      ],
+      "mcp_query": [
+        0.45728873994069813,
+        1.153679880525061,
+        1.3349283612463219
+      ]
+    },
+    "full": {
+      "mcp": [
+        3.1037517865561046,
+        3.294608649681337,
+        3.336392890851567
+      ],
+      "v2_tuned": [
+        2.7905616625108394,
+        2.947011659904033,
+        3.120429088900338
+      ],
+      "v2_project": [
+        0.9217636447168529,
+        1.0063760277501443,
+        1.0361454650784567
+      ],
+      "mcp_query": [
+        0.915963098950663,
+        0.9833146163897113,
+        1.0033300078583405
+      ]
+    },
+    "repeat": {
+      "mcp": [
+        6.138964966284224,
+        7.28487674368522,
+        7.746794888073294
+      ],
+      "v2_tuned": [
+        2.7539920020942597,
+        3.2952910947008642,
+        3.472265043456091
+      ],
+      "v2_project": [
+        0.8562677156723547,
+        0.9850375656487065,
+        1.0495745446102154
+      ],
+      "mcp_query": [
+        0.8511847913413192,
+        0.9912872183010532,
+        1.0160093381501527
+      ]
+    }
+  },
+  "environment": {
+    "duckdb": "2.0.1",
+    "mcp": "2.3.0",
+    "tiktoken": "0.14.0",
+    "os": "Windows",
+    "python": "3.12.16",
+    "threads": 4,
+    "partitions": 20,
+    "provider_cap": 8,
+    "concurrency": 8
+  }
+}

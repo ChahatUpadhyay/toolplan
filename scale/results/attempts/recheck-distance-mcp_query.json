@@ -1,0 +1,241 @@
+{
+  "requested_model": "gpt-6.2-sol",
+  "reasoning_effort": "low",
+  "version": "codex-cli 0.179.0-alpha.5.1",
+  "protocol": "2026-07-28",
+  "size": 50000000,
+  "case": "distance",
+  "runs": [
+    {
+      "case": "distance",
+      "arm": "mcp_query",
+      "correct": true,
+      "error": null,
+      "expected": {
+        "count": 404868,
+        "parts": [
+          20,
+          20
+        ]
+      },
+      "turns": [
+        {
+          "response": {
+            "calls": [
+              {
+                "name": "query",
+                "arguments": {
+                  "parts": [
+                    7,
+                    1,
+                    12,
+                    20,
+                    7,
+                    3,
+                    10,
+                    1,
+                    3,
+                    10,
+                    20,
+                    12
+                  ],
+                  "metric": "distance",
+                  "threshold": 500
+                }
+              }
+            ]
+          },
+          "usage": {
+            "input_tokens": 13249,
+            "output_tokens": 49,
+            "cached_input_tokens": 10752,
+            "reasoning_output_tokens": 0
+          },
+          "elapsed_ms": 4514.4864,
+          "error": null,
+          "reported_model": null,
+          "prompt": {
+            "instruction": "Return strict JSON only, with no Markdown. Do not run commands, inspect files, or use any tools yourself. This is a separate read-only analytics engine. Choose read operations. Return {\"calls\":[{\"name\":\"...\",\"arguments\":{...}}]}. Call query once with the complete ordered parts array including repeats.",
+            "user": "The first 50,000,000 real NYC taxi records are split into 20 equal ordinal partitions. For the ordered list [7, 1, 12, 20, 7, 3, 10, 1, 3, 10, 20, 12], count trips with trip distance of at least 5.00 miles in each partition. Return the lowest count and all partition IDs tying for it in input order. Preserve every repeated position.",
+            "tools": [
+              {
+                "name": "query",
+                "description": "Return hits in input order. Compare fare in cents or distance in hundredths of a mile\n        using >= threshold. For payment use equality. Retain duplicate partitions.",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "parts": {
+                      "items": {
+                        "type": "integer"
+                      },
+                      "title": "Parts",
+                      "type": "array"
+                    },
+                    "metric": {
+                      "enum": [
+                        "fare",
+                        "distance",
+                        "payment"
+                      ],
+                      "title": "Metric",
+                      "type": "string"
+                    },
+                    "threshold": {
+                      "title": "Threshold",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "parts",
+                    "metric",
+                    "threshold"
+                  ],
+                  "title": "queryArguments"
+                },
+                "outputSchema": {
+                  "additionalProperties": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "title": "queryDictOutput",
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "response": {
+            "count": 404868,
+            "parts": [
+              20,
+              20
+            ]
+          },
+          "usage": {
+            "input_tokens": 13348,
+            "output_tokens": 16,
+            "cached_input_tokens": 10752,
+            "reasoning_output_tokens": 0
+          },
+          "elapsed_ms": 5169.7338,
+          "error": null,
+          "reported_model": null,
+          "prompt": {
+            "instruction": "Return strict JSON only, with no Markdown. Do not run commands, inspect files, or use any tools yourself. This is a separate read-only analytics engine. Use only these actual tool results. Respond as {\"count\":INTEGER,\"parts\":[INTEGER,...]}. Hits, or the value array, are qualifying counts in input order. Do not sum duplicate partitions.",
+            "user": "The first 50,000,000 real NYC taxi records are split into 20 equal ordinal partitions. For the ordered list [7, 1, 12, 20, 7, 3, 10, 1, 3, 10, 20, 12], count trips with trip distance of at least 5.00 miles in each partition. Return the lowest count and all partition IDs tying for it in input order. Preserve every repeated position.",
+            "tools": [
+              {
+                "name": "query",
+                "description": "Return hits in input order. Compare fare in cents or distance in hundredths of a mile\n        using >= threshold. For payment use equality. Retain duplicate partitions.",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "parts": {
+                      "items": {
+                        "type": "integer"
+                      },
+                      "title": "Parts",
+                      "type": "array"
+                    },
+                    "metric": {
+                      "enum": [
+                        "fare",
+                        "distance",
+                        "payment"
+                      ],
+                      "title": "Metric",
+                      "type": "string"
+                    },
+                    "threshold": {
+                      "title": "Threshold",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "parts",
+                    "metric",
+                    "threshold"
+                  ],
+                  "title": "queryArguments"
+                },
+                "outputSchema": {
+                  "additionalProperties": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "title": "queryDictOutput",
+                  "type": "object"
+                }
+              }
+            ],
+            "action": {
+              "calls": [
+                {
+                  "name": "query",
+                  "arguments": {
+                    "parts": [
+                      7,
+                      1,
+                      12,
+                      20,
+                      7,
+                      3,
+                      10,
+                      1,
+                      3,
+                      10,
+                      20,
+                      12
+                    ],
+                    "metric": "distance",
+                    "threshold": 500
+                  }
+                }
+              ]
+            },
+            "results": [
+              {
+                "value": [
+                  461549,
+                  417301,
+                  436745,
+                  404868,
+                  461549,
+                  418751,
+                  464523,
+                  417301,
+                  418751,
+                  464523,
+                  404868,
+                  436745
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "traffic": {
+        "ns": 36837000,
+        "route": "mcp_query",
+        "mcp": 1,
+        "sql": 1,
+        "ranges": 6
+      },
+      "usage": {
+        "input_tokens": 26597,
+        "output_tokens": 65,
+        "cached_input_tokens": 21504,
+        "reasoning_output_tokens": 0
+      },
+      "usage_complete": true,
+      "cli_ms": 9684.2202,
+      "tool_ms": 36.837,
+      "total_ms": 9721.0572
+    }
+  ]
+}

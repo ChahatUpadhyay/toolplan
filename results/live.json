@@ -1,0 +1,941 @@
+{
+  "mcp_tools": {
+    "correct": true,
+    "turns": [
+      {
+        "request": {
+          "instruction": "Return only JSON. No Markdown or commentary. Do not run commands, use tools or inspect files. Choose operations for a separate inventory executor. Respond as {\"calls\":[{\"name\":\"...\",\"arguments\":{...}}]}. Return one inventory_get call for each SKU, in order. Group all 31 calls in a single calls array. The executor limits concurrency to 8.",
+          "user": "Read SKUs 1 through 31. Return all SKUs with fewer than 5 units, in SKU order.",
+          "tools": [
+            {
+              "name": "inventory_get",
+              "description": "Read one SKU from 1 through 31. Returns an object with sku, units and notes.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "sku": {
+                    "title": "Sku",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "sku"
+                ],
+                "title": "inventory_getArguments"
+              },
+              "outputSchema": {
+                "additionalProperties": true,
+                "title": "inventory_getDictOutput",
+                "type": "object"
+              }
+            }
+          ]
+        },
+        "response": {
+          "calls": [
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 1
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 2
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 3
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 4
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 5
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 6
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 7
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 8
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 9
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 10
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 11
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 12
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 13
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 14
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 15
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 16
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 17
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 18
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 19
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 20
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 21
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 22
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 23
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 24
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 25
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 26
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 27
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 28
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 29
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 30
+              }
+            },
+            {
+              "name": "inventory_get",
+              "arguments": {
+                "sku": 31
+              }
+            }
+          ]
+        },
+        "usage": {
+          "input_tokens": 11171,
+          "cached_input_tokens": 8832,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 380,
+          "reasoning_output_tokens": 0
+        },
+        "elapsed_ms": 12901.542
+      },
+      {
+        "request": {
+          "instruction": "Return only JSON. No Markdown or commentary. Do not run commands, use tools or inspect files. Use only the supplied tool results. Return the final answer as a JSON array of integers.",
+          "user": "Read SKUs 1 through 31. Return all SKUs with fewer than 5 units, in SKU order.",
+          "tools": [
+            {
+              "name": "inventory_get",
+              "description": "Read one SKU from 1 through 31. Returns an object with sku, units and notes.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "sku": {
+                    "title": "Sku",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "sku"
+                ],
+                "title": "inventory_getArguments"
+              },
+              "outputSchema": {
+                "additionalProperties": true,
+                "title": "inventory_getDictOutput",
+                "type": "object"
+              }
+            }
+          ],
+          "action": {
+            "calls": [
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 1
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 2
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 3
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 4
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 5
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 6
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 7
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 8
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 9
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 10
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 11
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 12
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 13
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 14
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 15
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 16
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 17
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 18
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 19
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 20
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 21
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 22
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 23
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 24
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 25
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 26
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 27
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 28
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 29
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 30
+                }
+              },
+              {
+                "name": "inventory_get",
+                "arguments": {
+                  "sku": 31
+                }
+              }
+            ]
+          },
+          "results": [
+            {
+              "sku": 1,
+              "units": 7,
+              "notes": "West depot, bin 01."
+            },
+            {
+              "sku": 2,
+              "units": 14,
+              "notes": "West depot, bin 02."
+            },
+            {
+              "sku": 3,
+              "units": 21,
+              "notes": "West depot, bin 03."
+            },
+            {
+              "sku": 4,
+              "units": 28,
+              "notes": "West depot, bin 04."
+            },
+            {
+              "sku": 5,
+              "units": 4,
+              "notes": "West depot, bin 05."
+            },
+            {
+              "sku": 6,
+              "units": 11,
+              "notes": "West depot, bin 06."
+            },
+            {
+              "sku": 7,
+              "units": 18,
+              "notes": "West depot, bin 07."
+            },
+            {
+              "sku": 8,
+              "units": 25,
+              "notes": "West depot, bin 08."
+            },
+            {
+              "sku": 9,
+              "units": 1,
+              "notes": "West depot, bin 09."
+            },
+            {
+              "sku": 10,
+              "units": 8,
+              "notes": "West depot, bin 10."
+            },
+            {
+              "sku": 11,
+              "units": 15,
+              "notes": "West depot, bin 11."
+            },
+            {
+              "sku": 12,
+              "units": 22,
+              "notes": "West depot, bin 12."
+            },
+            {
+              "sku": 13,
+              "units": 29,
+              "notes": "West depot, bin 13."
+            },
+            {
+              "sku": 14,
+              "units": 5,
+              "notes": "West depot, bin 14."
+            },
+            {
+              "sku": 15,
+              "units": 12,
+              "notes": "West depot, bin 15."
+            },
+            {
+              "sku": 16,
+              "units": 19,
+              "notes": "West depot, bin 16."
+            },
+            {
+              "sku": 17,
+              "units": 26,
+              "notes": "West depot, bin 17."
+            },
+            {
+              "sku": 18,
+              "units": 2,
+              "notes": "West depot, bin 18."
+            },
+            {
+              "sku": 19,
+              "units": 9,
+              "notes": "West depot, bin 19."
+            },
+            {
+              "sku": 20,
+              "units": 16,
+              "notes": "West depot, bin 20."
+            },
+            {
+              "sku": 21,
+              "units": 23,
+              "notes": "West depot, bin 21."
+            },
+            {
+              "sku": 22,
+              "units": 30,
+              "notes": "West depot, bin 22."
+            },
+            {
+              "sku": 23,
+              "units": 6,
+              "notes": "West depot, bin 23."
+            },
+            {
+              "sku": 24,
+              "units": 13,
+              "notes": "West depot, bin 24."
+            },
+            {
+              "sku": 25,
+              "units": 20,
+              "notes": "West depot, bin 25."
+            },
+            {
+              "sku": 26,
+              "units": 27,
+              "notes": "West depot, bin 26."
+            },
+            {
+              "sku": 27,
+              "units": 3,
+              "notes": "West depot, bin 27."
+            },
+            {
+              "sku": 28,
+              "units": 10,
+              "notes": "West depot, bin 28."
+            },
+            {
+              "sku": 29,
+              "units": 17,
+              "notes": "West depot, bin 29."
+            },
+            {
+              "sku": 30,
+              "units": 24,
+              "notes": "West depot, bin 30."
+            },
+            {
+              "sku": 31,
+              "units": 0,
+              "notes": "West depot, bin 31."
+            }
+          ]
+        },
+        "response": [
+          5,
+          9,
+          18,
+          27,
+          31
+        ],
+        "usage": {
+          "input_tokens": 12075,
+          "cached_input_tokens": 8832,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 15,
+          "reasoning_output_tokens": 0
+        },
+        "elapsed_ms": 5855.5085
+      }
+    ],
+    "usage": {
+      "input_tokens": 23246,
+      "cached_input_tokens": 17664,
+      "output_tokens": 395,
+      "reasoning_output_tokens": 0
+    },
+    "tools": {
+      "ns": 792809300,
+      "mcp": 31,
+      "api": 31,
+      "peak": 8,
+      "value": [
+        5,
+        9,
+        18,
+        27,
+        31
+      ]
+    },
+    "elapsed_ms": 19549.8598
+  },
+  "native": {
+    "correct": true,
+    "turns": [
+      {
+        "request": {
+          "instruction": "Return only JSON. No Markdown or commentary. Do not run commands, use tools or inspect files. Choose operations for a separate inventory executor. Respond as {\"calls\":[{\"name\":\"...\",\"arguments\":{...}}]}. Return one execute_plan call with arguments containing the plan under 'plan'. Use a single mapped inventory_get read, concurrency 8 and a projected list of qualifying SKU integers. Write the literal ordered array of SKU numbers in each. The plan output uses source, where and select.",
+          "user": "Read SKUs 1 through 31. Return all SKUs with fewer than 5 units, in SKU order.",
+          "tools": [
+            {
+              "name": "inventory_get",
+              "description": "Read one SKU from 1 through 31. Returns an object with sku, units and notes.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "sku": {
+                    "title": "Sku",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "sku"
+                ],
+                "title": "inventory_getArguments"
+              },
+              "outputSchema": {
+                "additionalProperties": true,
+                "title": "inventory_getDictOutput",
+                "type": "object"
+              }
+            },
+            {
+              "name": "execute_plan",
+              "description": "Run {steps:[{id,tool,args?,each?}],output:{source,where?,select?},concurrency?:1..32}.\n\n        Use the listed primitive tool signatures. $id.field references a prior result.\n        Map a read over an array or array reference in each with $item in args.\n        Output source is a step ID. On arrays, optionally filter with where\n        {field,op:lt|eq|contains,value} then select one field. Limit 64 steps and\n        256 calls. Returns value and operation counts. Writes run in source order.\n        ",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "additionalProperties": true,
+                    "title": "Plan",
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "plan"
+                ],
+                "title": "execute_planArguments"
+              },
+              "outputSchema": {
+                "additionalProperties": true,
+                "title": "execute_planDictOutput",
+                "type": "object"
+              }
+            }
+          ]
+        },
+        "response": {
+          "calls": [
+            {
+              "name": "execute_plan",
+              "arguments": {
+                "plan": {
+                  "steps": [
+                    {
+                      "id": "inventory",
+                      "tool": "inventory_get",
+                      "args": {
+                        "sku": "$item"
+                      },
+                      "each": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15,
+                        16,
+                        17,
+                        18,
+                        19,
+                        20,
+                        21,
+                        22,
+                        23,
+                        24,
+                        25,
+                        26,
+                        27,
+                        28,
+                        29,
+                        30,
+                        31
+                      ]
+                    }
+                  ],
+                  "concurrency": 8,
+                  "output": {
+                    "source": "inventory",
+                    "where": {
+                      "field": "units",
+                      "op": "lt",
+                      "value": 5
+                    },
+                    "select": "sku"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "usage": {
+          "input_tokens": 11391,
+          "cached_input_tokens": 8832,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 133,
+          "reasoning_output_tokens": 0
+        },
+        "elapsed_ms": 7898.8296
+      },
+      {
+        "request": {
+          "instruction": "Return only JSON. No Markdown or commentary. Do not run commands, use tools or inspect files. Use only the supplied tool results. Return the final answer as a JSON array of integers.",
+          "user": "Read SKUs 1 through 31. Return all SKUs with fewer than 5 units, in SKU order.",
+          "tools": [
+            {
+              "name": "inventory_get",
+              "description": "Read one SKU from 1 through 31. Returns an object with sku, units and notes.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "sku": {
+                    "title": "Sku",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "sku"
+                ],
+                "title": "inventory_getArguments"
+              },
+              "outputSchema": {
+                "additionalProperties": true,
+                "title": "inventory_getDictOutput",
+                "type": "object"
+              }
+            },
+            {
+              "name": "execute_plan",
+              "description": "Run {steps:[{id,tool,args?,each?}],output:{source,where?,select?},concurrency?:1..32}.\n\n        Use the listed primitive tool signatures. $id.field references a prior result.\n        Map a read over an array or array reference in each with $item in args.\n        Output source is a step ID. On arrays, optionally filter with where\n        {field,op:lt|eq|contains,value} then select one field. Limit 64 steps and\n        256 calls. Returns value and operation counts. Writes run in source order.\n        ",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "additionalProperties": true,
+                    "title": "Plan",
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "plan"
+                ],
+                "title": "execute_planArguments"
+              },
+              "outputSchema": {
+                "additionalProperties": true,
+                "title": "execute_planDictOutput",
+                "type": "object"
+              }
+            }
+          ],
+          "action": {
+            "calls": [
+              {
+                "name": "execute_plan",
+                "arguments": {
+                  "plan": {
+                    "steps": [
+                      {
+                        "id": "inventory",
+                        "tool": "inventory_get",
+                        "args": {
+                          "sku": "$item"
+                        },
+                        "each": [
+                          1,
+                          2,
+                          3,
+                          4,
+                          5,
+                          6,
+                          7,
+                          8,
+                          9,
+                          10,
+                          11,
+                          12,
+                          13,
+                          14,
+                          15,
+                          16,
+                          17,
+                          18,
+                          19,
+                          20,
+                          21,
+                          22,
+                          23,
+                          24,
+                          25,
+                          26,
+                          27,
+                          28,
+                          29,
+                          30,
+                          31
+                        ]
+                      }
+                    ],
+                    "concurrency": 8,
+                    "output": {
+                      "source": "inventory",
+                      "where": {
+                        "field": "units",
+                        "op": "lt",
+                        "value": 5
+                      },
+                      "select": "sku"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "results": [
+            {
+              "value": [
+                5,
+                9,
+                18,
+                27,
+                31
+              ],
+              "operations": {
+                "inventory_get": 31
+              }
+            }
+          ]
+        },
+        "response": [
+          5,
+          9,
+          18,
+          27,
+          31
+        ],
+        "usage": {
+          "input_tokens": 11481,
+          "cached_input_tokens": 8832,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 15,
+          "reasoning_output_tokens": 0
+        },
+        "elapsed_ms": 5268.7751
+      }
+    ],
+    "usage": {
+      "input_tokens": 22872,
+      "cached_input_tokens": 17664,
+      "output_tokens": 148,
+      "reasoning_output_tokens": 0
+    },
+    "tools": {
+      "ns": 411453800,
+      "mcp": 0,
+      "api": 31,
+      "peak": 8,
+      "value": [
+        5,
+        9,
+        18,
+        27,
+        31
+      ]
+    },
+    "elapsed_ms": 13579.0585
+  }
+}

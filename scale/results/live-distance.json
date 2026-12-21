@@ -1,0 +1,1291 @@
+{
+  "requested_model": "gpt-6.2-sol",
+  "reasoning_effort": "low",
+  "seed": 47,
+  "version": "codex-cli 0.179.0-alpha.5.1",
+  "size": 50000000,
+  "order": [
+    "mcp_query",
+    "mcp",
+    "v3",
+    "v2_tuned"
+  ],
+  "case": "distance",
+  "runs": [
+    {
+      "case": "distance",
+      "arm": "mcp_query",
+      "correct": false,
+      "error": "CLI turn failed",
+      "expected": {
+        "count": 404868,
+        "parts": [
+          20,
+          20
+        ]
+      },
+      "turns": [
+        {
+          "response": {
+            "calls": [
+              {
+                "name": "query",
+                "arguments": {
+                  "parts": [
+                    7,
+                    1,
+                    12,
+                    20,
+                    7,
+                    3,
+                    10,
+                    1,
+                    3,
+                    10,
+                    20,
+                    12
+                  ],
+                  "metric": "distance",
+                  "threshold": 500
+                }
+              }
+            ]
+          },
+          "usage": {
+            "input_tokens": 13253,
+            "output_tokens": 49,
+            "cached_input_tokens": 5120,
+            "reasoning_output_tokens": 0
+          },
+          "elapsed_ms": 46426.6729,
+          "error": null,
+          "reported_model": null,
+          "prompt": {
+            "instruction": "Return strict JSON only, with no Markdown. Do not run commands, inspect files, or use any tools yourself. This is a separate read-only analytics engine. Choose read operations. Return {\"calls\":[{\"name\":\"...\",\"arguments\":{...}}]}. Call query once with the complete ordered parts array including repeats.",
+            "user": "The first 50,000,000 real NYC taxi records are split into 20 equal ordinal partitions. For the ordered list [7, 1, 12, 20, 7, 3, 10, 1, 3, 10, 20, 12], count trips with trip distance of at least 5.00 miles in each partition. Return the lowest count and all partition IDs tying for it in input order. Preserve every repeated position.",
+            "tools": [
+              {
+                "name": "query",
+                "description": "Return hits in input order. Compare fare in cents or distance in hundredths of a mile\n        using >= threshold. For payment use equality. Retain duplicate partitions.",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "parts": {
+                      "items": {
+                        "type": "integer"
+                      },
+                      "title": "Parts",
+                      "type": "array"
+                    },
+                    "metric": {
+                      "enum": [
+                        "fare",
+                        "distance",
+                        "payment"
+                      ],
+                      "title": "Metric",
+                      "type": "string"
+                    },
+                    "threshold": {
+                      "title": "Threshold",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "parts",
+                    "metric",
+                    "threshold"
+                  ],
+                  "title": "queryArguments"
+                },
+                "outputSchema": {
+                  "additionalProperties": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "title": "queryDictOutput",
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "response": null,
+          "usage": {
+            "input_tokens": 12932,
+            "output_tokens": 16,
+            "cached_input_tokens": 10752,
+            "reasoning_output_tokens": 0
+          },
+          "elapsed_ms": 93417.8793,
+          "error": "CLI turn failed",
+          "reported_model": null,
+          "prompt": {
+            "instruction": "Return strict JSON only, with no Markdown. Do not run commands, inspect files, or use any tools yourself. This is a separate read-only analytics engine. Use only these actual tool results. Respond as {\"count\":INTEGER,\"parts\":[INTEGER,...]}. Hits, or the value array, are qualifying counts in input order. Do not sum duplicate partitions.",
+            "user": "The first 50,000,000 real NYC taxi records are split into 20 equal ordinal partitions. For the ordered list [7, 1, 12, 20, 7, 3, 10, 1, 3, 10, 20, 12], count trips with trip distance of at least 5.00 miles in each partition. Return the lowest count and all partition IDs tying for it in input order. Preserve every repeated position.",
+            "tools": [
+              {
+                "name": "query",
+                "description": "Return hits in input order. Compare fare in cents or distance in hundredths of a mile\n        using >= threshold. For payment use equality. Retain duplicate partitions.",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "parts": {
+                      "items": {
+                        "type": "integer"
+                      },
+                      "title": "Parts",
+                      "type": "array"
+                    },
+                    "metric": {
+                      "enum": [
+                        "fare",
+                        "distance",
+                        "payment"
+                      ],
+                      "title": "Metric",
+                      "type": "string"
+                    },
+                    "threshold": {
+                      "title": "Threshold",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "parts",
+                    "metric",
+                    "threshold"
+                  ],
+                  "title": "queryArguments"
+                },
+                "outputSchema": {
+                  "additionalProperties": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "title": "queryDictOutput",
+                  "type": "object"
+                }
+              }
+            ],
+            "action": {
+              "calls": [
+                {
+                  "name": "query",
+                  "arguments": {
+                    "parts": [
+                      7,
+                      1,
+                      12,
+                      20,
+                      7,
+                      3,
+                      10,
+                      1,
+                      3,
+                      10,
+                      20,
+                      12
+                    ],
+                    "metric": "distance",
+                    "threshold": 500
+                  }
+                }
+              ]
+            },
+            "results": [
+              {
+                "value": [
+                  461549,
+                  417301,
+                  436745,
+                  404868,
+                  461549,
+                  418751,
+                  464523,
+                  417301,
+                  418751,
+                  464523,
+                  404868,
+                  436745
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "traffic": {
+        "ns": 56209200,
+        "route": "mcp_query",
+        "mcp": 1,
+        "sql": 1,
+        "ranges": 6
+      },
+      "usage": {
+        "input_tokens": 26185,
+        "output_tokens": 65,
+        "cached_input_tokens": 15872,
+        "reasoning_output_tokens": 0
+      },
+      "usage_complete": true,
+      "cli_ms": 139844.5522,
+      "tool_ms": 56.2092,
+      "total_ms": 139900.76140000002
+    },
+    {
+      "case": "distance",
+      "arm": "mcp",
+      "correct": true,
+      "error": null,
+      "expected": {
+        "count": 404868,
+        "parts": [
+          20,
+          20
+        ]
+      },
+      "turns": [
+        {
+          "response": {
+            "calls": [
+              {
+                "name": "read_stats",
+                "arguments": {
+                  "part": 7,
+                  "metric": "distance",
+                  "threshold": 500
+                }
+              },
+              {
+                "name": "read_stats",
+                "arguments": {
+                  "part": 1,
+                  "metric": "distance",
+                  "threshold": 500
+                }
+              },
+              {
+                "name": "read_stats",
+                "arguments": {
+                  "part": 12,
+                  "metric": "distance",
+                  "threshold": 500
+                }
+              },
+              {
+                "name": "read_stats",
+                "arguments": {
+                  "part": 20,
+                  "metric": "distance",
+                  "threshold": 500
+                }
+              },
+              {
+                "name": "read_stats",
+                "arguments": {
+                  "part": 7,
+                  "metric": "distance",
+                  "threshold": 500
+                }
+              },
+              {
+                "name": "read_stats",
+                "arguments": {
+                  "part": 3,
+                  "metric": "distance",
+                  "threshold": 500
+                }
+              },
+              {
+                "name": "read_stats",
+                "arguments": {
+                  "part": 10,
+                  "metric": "distance",
+                  "threshold": 500
+                }
+              },
+              {
+                "name": "read_stats",
+                "arguments": {
+                  "part": 1,
+                  "metric": "distance",
+                  "threshold": 500
+                }
+              },
+              {
+                "name": "read_stats",
+                "arguments": {
+                  "part": 3,
+                  "metric": "distance",
+                  "threshold": 500
+                }
+              },
+              {
+                "name": "read_stats",
+                "arguments": {
+                  "part": 10,
+                  "metric": "distance",
+                  "threshold": 500
+                }
+              },
+              {
+                "name": "read_stats",
+                "arguments": {
+                  "part": 20,
+                  "metric": "distance",
+                  "threshold": 500
+                }
+              },
+              {
+                "name": "read_stats",
+                "arguments": {
+                  "part": 12,
+                  "metric": "distance",
+                  "threshold": 500
+                }
+              }
+            ]
+          },
+          "usage": {
+            "input_tokens": 13245,
+            "output_tokens": 248,
+            "cached_input_tokens": 10752,
+            "reasoning_output_tokens": 0
+          },
+          "elapsed_ms": 8744.1706,
+          "error": null,
+          "reported_model": null,
+          "prompt": {
+            "instruction": "Return strict JSON only, with no Markdown. Do not run commands, inspect files, or use any tools yourself. This is a separate read-only analytics engine. Choose read operations. Return {\"calls\":[{\"name\":\"...\",\"arguments\":{...}}]}. Call read_stats once per part, in order including duplicates, in one calls array.",
+            "user": "The first 50,000,000 real NYC taxi records are split into 20 equal ordinal partitions. For the ordered list [7, 1, 12, 20, 7, 3, 10, 1, 3, 10, 20, 12], count trips with trip distance of at least 5.00 miles in each partition. Return the lowest count and all partition IDs tying for it in input order. Preserve every repeated position.",
+            "tools": [
+              {
+                "name": "read_stats",
+                "description": "Read a numbered partition. hits counts fare cents >= threshold, distance in hundredths\n        of a mile >= threshold, or payment code equal to threshold. Other fields are totals.",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "part": {
+                      "title": "Part",
+                      "type": "integer"
+                    },
+                    "metric": {
+                      "enum": [
+                        "fare",
+                        "distance",
+                        "payment"
+                      ],
+                      "title": "Metric",
+                      "type": "string"
+                    },
+                    "threshold": {
+                      "title": "Threshold",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "part",
+                    "metric",
+                    "threshold"
+                  ],
+                  "title": "read_statsArguments"
+                },
+                "outputSchema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "read_statsDictOutput",
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "response": {
+            "count": 404868,
+            "parts": [
+              20,
+              20
+            ]
+          },
+          "usage": {
+            "input_tokens": 13976,
+            "output_tokens": 16,
+            "cached_input_tokens": 10752,
+            "reasoning_output_tokens": 0
+          },
+          "elapsed_ms": 3947.6517,
+          "error": null,
+          "reported_model": null,
+          "prompt": {
+            "instruction": "Return strict JSON only, with no Markdown. Do not run commands, inspect files, or use any tools yourself. This is a separate read-only analytics engine. Use only these actual tool results. Respond as {\"count\":INTEGER,\"parts\":[INTEGER,...]}. Hits, or the value array, are qualifying counts in input order. Do not sum duplicate partitions.",
+            "user": "The first 50,000,000 real NYC taxi records are split into 20 equal ordinal partitions. For the ordered list [7, 1, 12, 20, 7, 3, 10, 1, 3, 10, 20, 12], count trips with trip distance of at least 5.00 miles in each partition. Return the lowest count and all partition IDs tying for it in input order. Preserve every repeated position.",
+            "tools": [
+              {
+                "name": "read_stats",
+                "description": "Read a numbered partition. hits counts fare cents >= threshold, distance in hundredths\n        of a mile >= threshold, or payment code equal to threshold. Other fields are totals.",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "part": {
+                      "title": "Part",
+                      "type": "integer"
+                    },
+                    "metric": {
+                      "enum": [
+                        "fare",
+                        "distance",
+                        "payment"
+                      ],
+                      "title": "Metric",
+                      "type": "string"
+                    },
+                    "threshold": {
+                      "title": "Threshold",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "part",
+                    "metric",
+                    "threshold"
+                  ],
+                  "title": "read_statsArguments"
+                },
+                "outputSchema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "read_statsDictOutput",
+                  "type": "object"
+                }
+              }
+            ],
+            "action": {
+              "calls": [
+                {
+                  "name": "read_stats",
+                  "arguments": {
+                    "part": 7,
+                    "metric": "distance",
+                    "threshold": 500
+                  }
+                },
+                {
+                  "name": "read_stats",
+                  "arguments": {
+                    "part": 1,
+                    "metric": "distance",
+                    "threshold": 500
+                  }
+                },
+                {
+                  "name": "read_stats",
+                  "arguments": {
+                    "part": 12,
+                    "metric": "distance",
+                    "threshold": 500
+                  }
+                },
+                {
+                  "name": "read_stats",
+                  "arguments": {
+                    "part": 20,
+                    "metric": "distance",
+                    "threshold": 500
+                  }
+                },
+                {
+                  "name": "read_stats",
+                  "arguments": {
+                    "part": 7,
+                    "metric": "distance",
+                    "threshold": 500
+                  }
+                },
+                {
+                  "name": "read_stats",
+                  "arguments": {
+                    "part": 3,
+                    "metric": "distance",
+                    "threshold": 500
+                  }
+                },
+                {
+                  "name": "read_stats",
+                  "arguments": {
+                    "part": 10,
+                    "metric": "distance",
+                    "threshold": 500
+                  }
+                },
+                {
+                  "name": "read_stats",
+                  "arguments": {
+                    "part": 1,
+                    "metric": "distance",
+                    "threshold": 500
+                  }
+                },
+                {
+                  "name": "read_stats",
+                  "arguments": {
+                    "part": 3,
+                    "metric": "distance",
+                    "threshold": 500
+                  }
+                },
+                {
+                  "name": "read_stats",
+                  "arguments": {
+                    "part": 10,
+                    "metric": "distance",
+                    "threshold": 500
+                  }
+                },
+                {
+                  "name": "read_stats",
+                  "arguments": {
+                    "part": 20,
+                    "metric": "distance",
+                    "threshold": 500
+                  }
+                },
+                {
+                  "name": "read_stats",
+                  "arguments": {
+                    "part": 12,
+                    "metric": "distance",
+                    "threshold": 500
+                  }
+                }
+              ]
+            },
+            "results": [
+              {
+                "hits": 461549,
+                "rides": 2500000,
+                "cents": 5010871680,
+                "hundredths": 1181705407,
+                "card": 1931629,
+                "same_zone": 138456
+              },
+              {
+                "hits": 417301,
+                "rides": 2500000,
+                "cents": 4594956377,
+                "hundredths": 865555807,
+                "card": 2007897,
+                "same_zone": 131723
+              },
+              {
+                "hits": 436745,
+                "rides": 2500000,
+                "cents": 5073807558,
+                "hundredths": 1049867618,
+                "card": 1926392,
+                "same_zone": 136879
+              },
+              {
+                "hits": 404868,
+                "rides": 2500000,
+                "cents": 4700681712,
+                "hundredths": 1199873792,
+                "card": 1761134,
+                "same_zone": 124747
+              },
+              {
+                "hits": 461549,
+                "rides": 2500000,
+                "cents": 5010871680,
+                "hundredths": 1181705407,
+                "card": 1931629,
+                "same_zone": 138456
+              },
+              {
+                "hits": 418751,
+                "rides": 2500000,
+                "cents": 4630024625,
+                "hundredths": 1008023678,
+                "card": 1968420,
+                "same_zone": 137279
+              },
+              {
+                "hits": 464523,
+                "rides": 2500000,
+                "cents": 4901042054,
+                "hundredths": 1022300790,
+                "card": 1963690,
+                "same_zone": 137203
+              },
+              {
+                "hits": 417301,
+                "rides": 2500000,
+                "cents": 4594956377,
+                "hundredths": 865555807,
+                "card": 2007897,
+                "same_zone": 131723
+              },
+              {
+                "hits": 418751,
+                "rides": 2500000,
+                "cents": 4630024625,
+                "hundredths": 1008023678,
+                "card": 1968420,
+                "same_zone": 137279
+              },
+              {
+                "hits": 464523,
+                "rides": 2500000,
+                "cents": 4901042054,
+                "hundredths": 1022300790,
+                "card": 1963690,
+                "same_zone": 137203
+              },
+              {
+                "hits": 404868,
+                "rides": 2500000,
+                "cents": 4700681712,
+                "hundredths": 1199873792,
+                "card": 1761134,
+                "same_zone": 124747
+              },
+              {
+                "hits": 436745,
+                "rides": 2500000,
+                "cents": 5073807558,
+                "hundredths": 1049867618,
+                "card": 1926392,
+                "same_zone": 136879
+              }
+            ]
+          }
+        }
+      ],
+      "traffic": {
+        "ns": 372440600,
+        "route": "mcp",
+        "mcp": 12,
+        "sql": 12,
+        "ranges": 12
+      },
+      "usage": {
+        "input_tokens": 27221,
+        "output_tokens": 264,
+        "cached_input_tokens": 21504,
+        "reasoning_output_tokens": 0
+      },
+      "usage_complete": true,
+      "cli_ms": 12691.8223,
+      "tool_ms": 372.4406,
+      "total_ms": 13064.2629
+    },
+    {
+      "case": "distance",
+      "arm": "v3",
+      "correct": true,
+      "error": null,
+      "expected": {
+        "count": 404868,
+        "parts": [
+          20,
+          20
+        ]
+      },
+      "turns": [
+        {
+          "response": {
+            "calls": [
+              {
+                "name": "execute_plan",
+                "arguments": {
+                  "plan": {
+                    "steps": [
+                      {
+                        "id": "stats",
+                        "tool": "read_stats",
+                        "each": [
+                          7,
+                          1,
+                          12,
+                          20,
+                          7,
+                          3,
+                          10,
+                          1,
+                          3,
+                          10,
+                          20,
+                          12
+                        ],
+                        "args": {
+                          "part": "$item",
+                          "metric": "distance",
+                          "threshold": 500
+                        }
+                      }
+                    ],
+                    "concurrency": 8,
+                    "output": {
+                      "source": "stats",
+                      "select": "hits"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "usage": {
+            "input_tokens": 13495,
+            "output_tokens": 88,
+            "cached_input_tokens": 0,
+            "reasoning_output_tokens": 0
+          },
+          "elapsed_ms": 6342.3625,
+          "error": null,
+          "reported_model": null,
+          "prompt": {
+            "instruction": "Return strict JSON only, with no Markdown. Do not run commands, inspect files, or use any tools yourself. This is a separate read-only analytics engine. Choose read operations. Return {\"calls\":[{\"name\":\"...\",\"arguments\":{...}}]}. Call execute_plan once. Its arguments have just the key plan. Use one mapped step with id stats, tool read_stats, each as the literal list of part numbers including repeats, and args mapping part to \"$item\", metric to a string and threshold to an integer. Set plan concurrency to 8 and output to {\"source\":\"stats\",\"select\":\"hits\"}.",
+            "user": "The first 50,000,000 real NYC taxi records are split into 20 equal ordinal partitions. For the ordered list [7, 1, 12, 20, 7, 3, 10, 1, 3, 10, 20, 12], count trips with trip distance of at least 5.00 miles in each partition. Return the lowest count and all partition IDs tying for it in input order. Preserve every repeated position.",
+            "tools": [
+              {
+                "name": "read_stats",
+                "description": "Read a numbered partition. hits counts fare cents >= threshold, distance in hundredths\n        of a mile >= threshold, or payment code equal to threshold. Other fields are totals.",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "part": {
+                      "title": "Part",
+                      "type": "integer"
+                    },
+                    "metric": {
+                      "enum": [
+                        "fare",
+                        "distance",
+                        "payment"
+                      ],
+                      "title": "Metric",
+                      "type": "string"
+                    },
+                    "threshold": {
+                      "title": "Threshold",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "part",
+                    "metric",
+                    "threshold"
+                  ],
+                  "title": "read_statsArguments"
+                },
+                "outputSchema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "read_statsDictOutput",
+                  "type": "object"
+                }
+              },
+              {
+                "name": "execute_plan",
+                "description": "Run {steps:[{id,tool,args?,each?}],output:{source,where?,select?},concurrency?:1..32}.\n\n        Use the listed primitive tool signatures. $id.field references a prior result.\n        Map a read over an array or array reference in each with $item in args.\n        Output source is a step ID. On arrays, optionally filter with where\n        {field,op:lt|eq|contains,value} then select one field. Limit 64 steps and\n        256 calls. Returns value and operation counts. Writes run in source order.\n        ",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "plan": {
+                      "additionalProperties": true,
+                      "title": "Plan",
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "plan"
+                  ],
+                  "title": "execute_planArguments"
+                },
+                "outputSchema": {
+                  "additionalProperties": true,
+                  "title": "execute_planDictOutput",
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "response": {
+            "count": 404868,
+            "parts": [
+              20,
+              20
+            ]
+          },
+          "usage": {
+            "input_tokens": 13577,
+            "output_tokens": 16,
+            "cached_input_tokens": 10752,
+            "reasoning_output_tokens": 0
+          },
+          "elapsed_ms": 12697.0861,
+          "error": null,
+          "reported_model": null,
+          "prompt": {
+            "instruction": "Return strict JSON only, with no Markdown. Do not run commands, inspect files, or use any tools yourself. This is a separate read-only analytics engine. Use only these actual tool results. Respond as {\"count\":INTEGER,\"parts\":[INTEGER,...]}. Hits, or the value array, are qualifying counts in input order. Do not sum duplicate partitions.",
+            "user": "The first 50,000,000 real NYC taxi records are split into 20 equal ordinal partitions. For the ordered list [7, 1, 12, 20, 7, 3, 10, 1, 3, 10, 20, 12], count trips with trip distance of at least 5.00 miles in each partition. Return the lowest count and all partition IDs tying for it in input order. Preserve every repeated position.",
+            "tools": [
+              {
+                "name": "read_stats",
+                "description": "Read a numbered partition. hits counts fare cents >= threshold, distance in hundredths\n        of a mile >= threshold, or payment code equal to threshold. Other fields are totals.",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "part": {
+                      "title": "Part",
+                      "type": "integer"
+                    },
+                    "metric": {
+                      "enum": [
+                        "fare",
+                        "distance",
+                        "payment"
+                      ],
+                      "title": "Metric",
+                      "type": "string"
+                    },
+                    "threshold": {
+                      "title": "Threshold",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "part",
+                    "metric",
+                    "threshold"
+                  ],
+                  "title": "read_statsArguments"
+                },
+                "outputSchema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "read_statsDictOutput",
+                  "type": "object"
+                }
+              },
+              {
+                "name": "execute_plan",
+                "description": "Run {steps:[{id,tool,args?,each?}],output:{source,where?,select?},concurrency?:1..32}.\n\n        Use the listed primitive tool signatures. $id.field references a prior result.\n        Map a read over an array or array reference in each with $item in args.\n        Output source is a step ID. On arrays, optionally filter with where\n        {field,op:lt|eq|contains,value} then select one field. Limit 64 steps and\n        256 calls. Returns value and operation counts. Writes run in source order.\n        ",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "plan": {
+                      "additionalProperties": true,
+                      "title": "Plan",
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "plan"
+                  ],
+                  "title": "execute_planArguments"
+                },
+                "outputSchema": {
+                  "additionalProperties": true,
+                  "title": "execute_planDictOutput",
+                  "type": "object"
+                }
+              }
+            ],
+            "action": {
+              "calls": [
+                {
+                  "name": "execute_plan",
+                  "arguments": {
+                    "plan": {
+                      "steps": [
+                        {
+                          "id": "stats",
+                          "tool": "read_stats",
+                          "each": [
+                            7,
+                            1,
+                            12,
+                            20,
+                            7,
+                            3,
+                            10,
+                            1,
+                            3,
+                            10,
+                            20,
+                            12
+                          ],
+                          "args": {
+                            "part": "$item",
+                            "metric": "distance",
+                            "threshold": 500
+                          }
+                        }
+                      ],
+                      "concurrency": 8,
+                      "output": {
+                        "source": "stats",
+                        "select": "hits"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "results": [
+              {
+                "value": [
+                  461549,
+                  417301,
+                  436745,
+                  404868,
+                  461549,
+                  418751,
+                  464523,
+                  417301,
+                  418751,
+                  464523,
+                  404868,
+                  436745
+                ],
+                "operations": {
+                  "read_stats": 12
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "traffic": {
+        "ns": 35015300,
+        "route": "push",
+        "mcp": 0,
+        "sql": 1,
+        "ranges": 6
+      },
+      "usage": {
+        "input_tokens": 27072,
+        "output_tokens": 104,
+        "cached_input_tokens": 10752,
+        "reasoning_output_tokens": 0
+      },
+      "usage_complete": true,
+      "cli_ms": 19039.4486,
+      "tool_ms": 35.0153,
+      "total_ms": 19074.4639
+    },
+    {
+      "case": "distance",
+      "arm": "v2_tuned",
+      "correct": true,
+      "error": null,
+      "expected": {
+        "count": 404868,
+        "parts": [
+          20,
+          20
+        ]
+      },
+      "turns": [
+        {
+          "response": {
+            "calls": [
+              {
+                "name": "execute_plan",
+                "arguments": {
+                  "plan": {
+                    "steps": [
+                      {
+                        "id": "stats",
+                        "tool": "read_stats",
+                        "each": [
+                          7,
+                          1,
+                          12,
+                          20,
+                          7,
+                          3,
+                          10,
+                          1,
+                          3,
+                          10,
+                          20,
+                          12
+                        ],
+                        "args": {
+                          "part": "$item",
+                          "metric": "distance",
+                          "threshold": 500
+                        }
+                      }
+                    ],
+                    "concurrency": 8,
+                    "output": {
+                      "source": "stats",
+                      "select": "hits"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "usage": {
+            "input_tokens": 13495,
+            "output_tokens": 88,
+            "cached_input_tokens": 0,
+            "reasoning_output_tokens": 0
+          },
+          "elapsed_ms": 10283.615,
+          "error": null,
+          "reported_model": null,
+          "prompt": {
+            "instruction": "Return strict JSON only, with no Markdown. Do not run commands, inspect files, or use any tools yourself. This is a separate read-only analytics engine. Choose read operations. Return {\"calls\":[{\"name\":\"...\",\"arguments\":{...}}]}. Call execute_plan once. Its arguments have just the key plan. Use one mapped step with id stats, tool read_stats, each as the literal list of part numbers including repeats, and args mapping part to \"$item\", metric to a string and threshold to an integer. Set plan concurrency to 8 and output to {\"source\":\"stats\",\"select\":\"hits\"}.",
+            "user": "The first 50,000,000 real NYC taxi records are split into 20 equal ordinal partitions. For the ordered list [7, 1, 12, 20, 7, 3, 10, 1, 3, 10, 20, 12], count trips with trip distance of at least 5.00 miles in each partition. Return the lowest count and all partition IDs tying for it in input order. Preserve every repeated position.",
+            "tools": [
+              {
+                "name": "read_stats",
+                "description": "Read a numbered partition. hits counts fare cents >= threshold, distance in hundredths\n        of a mile >= threshold, or payment code equal to threshold. Other fields are totals.",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "part": {
+                      "title": "Part",
+                      "type": "integer"
+                    },
+                    "metric": {
+                      "enum": [
+                        "fare",
+                        "distance",
+                        "payment"
+                      ],
+                      "title": "Metric",
+                      "type": "string"
+                    },
+                    "threshold": {
+                      "title": "Threshold",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "part",
+                    "metric",
+                    "threshold"
+                  ],
+                  "title": "read_statsArguments"
+                },
+                "outputSchema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "read_statsDictOutput",
+                  "type": "object"
+                }
+              },
+              {
+                "name": "execute_plan",
+                "description": "Run {steps:[{id,tool,args?,each?}],output:{source,where?,select?},concurrency?:1..32}.\n\n        Use the listed primitive tool signatures. $id.field references a prior result.\n        Map a read over an array or array reference in each with $item in args.\n        Output source is a step ID. On arrays, optionally filter with where\n        {field,op:lt|eq|contains,value} then select one field. Limit 64 steps and\n        256 calls. Returns value and operation counts. Writes run in source order.\n        ",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "plan": {
+                      "additionalProperties": true,
+                      "title": "Plan",
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "plan"
+                  ],
+                  "title": "execute_planArguments"
+                },
+                "outputSchema": {
+                  "additionalProperties": true,
+                  "title": "execute_planDictOutput",
+                  "type": "object"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "response": {
+            "count": 404868,
+            "parts": [
+              20,
+              20
+            ]
+          },
+          "usage": {
+            "input_tokens": 13575,
+            "output_tokens": 16,
+            "cached_input_tokens": 10752,
+            "reasoning_output_tokens": 0
+          },
+          "elapsed_ms": 8479.9658,
+          "error": null,
+          "reported_model": null,
+          "prompt": {
+            "instruction": "Return strict JSON only, with no Markdown. Do not run commands, inspect files, or use any tools yourself. This is a separate read-only analytics engine. Use only these actual tool results. Respond as {\"count\":INTEGER,\"parts\":[INTEGER,...]}. Hits, or the value array, are qualifying counts in input order. Do not sum duplicate partitions.",
+            "user": "The first 50,000,000 real NYC taxi records are split into 20 equal ordinal partitions. For the ordered list [7, 1, 12, 20, 7, 3, 10, 1, 3, 10, 20, 12], count trips with trip distance of at least 5.00 miles in each partition. Return the lowest count and all partition IDs tying for it in input order. Preserve every repeated position.",
+            "tools": [
+              {
+                "name": "read_stats",
+                "description": "Read a numbered partition. hits counts fare cents >= threshold, distance in hundredths\n        of a mile >= threshold, or payment code equal to threshold. Other fields are totals.",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "part": {
+                      "title": "Part",
+                      "type": "integer"
+                    },
+                    "metric": {
+                      "enum": [
+                        "fare",
+                        "distance",
+                        "payment"
+                      ],
+                      "title": "Metric",
+                      "type": "string"
+                    },
+                    "threshold": {
+                      "title": "Threshold",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "part",
+                    "metric",
+                    "threshold"
+                  ],
+                  "title": "read_statsArguments"
+                },
+                "outputSchema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "read_statsDictOutput",
+                  "type": "object"
+                }
+              },
+              {
+                "name": "execute_plan",
+                "description": "Run {steps:[{id,tool,args?,each?}],output:{source,where?,select?},concurrency?:1..32}.\n\n        Use the listed primitive tool signatures. $id.field references a prior result.\n        Map a read over an array or array reference in each with $item in args.\n        Output source is a step ID. On arrays, optionally filter with where\n        {field,op:lt|eq|contains,value} then select one field. Limit 64 steps and\n        256 calls. Returns value and operation counts. Writes run in source order.\n        ",
+                "inputSchema": {
+                  "type": "object",
+                  "properties": {
+                    "plan": {
+                      "additionalProperties": true,
+                      "title": "Plan",
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "plan"
+                  ],
+                  "title": "execute_planArguments"
+                },
+                "outputSchema": {
+                  "additionalProperties": true,
+                  "title": "execute_planDictOutput",
+                  "type": "object"
+                }
+              }
+            ],
+            "action": {
+              "calls": [
+                {
+                  "name": "execute_plan",
+                  "arguments": {
+                    "plan": {
+                      "steps": [
+                        {
+                          "id": "stats",
+                          "tool": "read_stats",
+                          "each": [
+                            7,
+                            1,
+                            12,
+                            20,
+                            7,
+                            3,
+                            10,
+                            1,
+                            3,
+                            10,
+                            20,
+                            12
+                          ],
+                          "args": {
+                            "part": "$item",
+                            "metric": "distance",
+                            "threshold": 500
+                          }
+                        }
+                      ],
+                      "concurrency": 8,
+                      "output": {
+                        "source": "stats",
+                        "select": "hits"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "results": [
+              {
+                "value": [
+                  461549,
+                  417301,
+                  436745,
+                  404868,
+                  461549,
+                  418751,
+                  464523,
+                  417301,
+                  418751,
+                  464523,
+                  404868,
+                  436745
+                ],
+                "operations": {
+                  "read_stats": 12
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "traffic": {
+        "ns": 116272700,
+        "route": "v2_tuned",
+        "mcp": 0,
+        "sql": 1,
+        "ranges": 6
+      },
+      "usage": {
+        "input_tokens": 27070,
+        "output_tokens": 104,
+        "cached_input_tokens": 10752,
+        "reasoning_output_tokens": 0
+      },
+      "usage_complete": true,
+      "cli_ms": 18763.5808,
+      "tool_ms": 116.2727,
+      "total_ms": 18879.8535
+    }
+  ],
+  "protocol": "2026-07-28"
+}

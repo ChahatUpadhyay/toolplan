@@ -1,0 +1,7 @@
+{
+  "steps": [
+    {"id": "hits", "tool": "repo_search", "args": {"term": "legacy_total"}},
+    {"id": "files", "tool": "repo_read", "each": "$hits.paths", "args": {"path": "$item"}}
+  ],
+  "output": {"source": "files", "where": {"field": "content", "op": "contains", "value": "import legacy_total"}, "select": "path"}
+}

@@ -1,0 +1,97 @@
+# Toolplan
+
+Compile an LLM's JSON plan into a checked sequence of Python or MCP tool calls. Toolplan v3 can combine duplicate reads, split oversized batches, push supported operations into SQL and choose among equivalent routes using observed latency.
+
+**Working research prototype** · Python 3.12 · [Apache-2.0](LICENSE) · [Connect your tools](docs/INTEGRATION.md) · [Benchmark evidence](docs/EVIDENCE.md)
+
+## Quick start
+
+Use Git and Python 3.12. Run commands from the cloned directory. The examples below use synthetic data, an in-memory database and a local MCP server. No API key, account, external database or inference call is needed.
+
+```sh
+git clone https://github.com/ChahatUpadhyay/toolplan.git
+cd toolplan
+```
+
+**macOS or Linux**
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m scale.proof
+```
+
+**Windows PowerShell**
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m scale.proof
+```
+
+For later commands, `python` means the virtual environment's interpreter. On Windows use `.\.venv\Scripts\python.exe` if you have not activated the environment. To update an existing clone, run `git pull --ff-only` and reinstall the requirements.
+
+## What the demo proves
+
+[The executable example](scale/proof.py) counts qualifying rows in twelve requested partitions. Three requests repeat a previous partition. Each of five execution strategies must match the database answer and preserve the requested order.
+
+```text
+Qualifying counts in request order: [9, 1, 9, 2, 3, 4, 5, 6, 7, 8, 1, 6]
+Method         Route           MCP calls   SQL statements   Ranges
+mcp            mcp                    12               12       12
+v2_tuned       v2_tuned                0                2        9
+v3             push                    0                2        9
+v2_project     v2_project              0                2        9
+mcp_query      mcp_query               1                2        9
+All five methods matched the expected counts, including repeats.
+```
+
+The provider accepts eight ranges per statement. V3 recognizes nine unique ranges, sends groups of eight and one, and restores the duplicates. The specialized MCP endpoint achieves the same database traffic behind one tool call. This exercise checks behavior and counts. Use the larger benchmarks for timing.
+
+## Run a plan
+
+```sh
+python -m toolplan run examples/reuse.json --mode v3
+python -m toolplan run examples/inventory.json --mode native
+python -m toolplan run examples/inventory.json --mode mcp
+python -m toolplan run examples/inventory.json --mode mcp-plan
+```
+
+The [reuse plan](examples/reuse.json) returns `[5, 9, 9, 18, 5]` from eight logical reads and four underlying function calls. The three inventory commands return `[5, 9, 18]`. They exercise direct Python, individual MCP tools and a whole plan sent through one MCP tool.
+
+To integrate an existing API, start with [a runnable Python binding](docs/INTEGRATION.md). The host chooses which functions are callable, which reads are interchangeable and which SQL projections are allowed. A model can provide arguments and dependencies without receiving every intermediate row.
+
+## Evidence from 100 million real trips
+
+Median tool execution times in milliseconds for a qualifying-count query over 20 partitions. Each size has nine paired trials using the same DuckDB snapshot and a real MCP Streamable HTTP server on loopback.
+
+| Rows | MCP per partition | Tuned v2 | V3 automatic | V2 with specialized SQL | MCP query tool |
+|---|---:|---:|---:|---:|---:|
+| 10M | 221.45 | 124.92 | **54.39** | 53.55 | 56.66 |
+| 50M | 489.42 | 402.32 | **141.31** | 147.01 | 149.67 |
+| 100M | 832.59 | 744.75 | **252.71** | 254.32 | 248.50 |
+
+On 100M rows, v3 was 2.95× faster than tuned v2 and approached the hand-written SQL paths. Tuned v2 already batches and deduplicates. The main gain came from skipping unused aggregates. One v3 routing probe took 810 ms, so a fixed SQL path can be preferable for predictable latency.
+
+**All 405 timed tool runs matched the reference answers.** In separate live workflows, v3, tuned v2 and per-part MCP each answered 3/3 questions correctly. A dedicated MCP query had one CLI failure and passed a separate recheck. The model and CLI dominated end-to-end time. These runs do not establish a consistent model-level speedup.
+
+[Detailed results and live transcripts](scale/results/REPORT.md) · [Source manifest](scale/results/sources.json) · [Reproduction guide](scale/README.md)
+
+## Explore and verify
+
+| Goal | Start here |
+|---|---|
+| Run tests | `python -m pytest -q`. The first run may fetch the public tokenizer vocabulary. |
+| Check the reported results without downloading the data | [Evidence guide](docs/EVIDENCE.md) |
+| Understand JSON plans, dependencies and writes | [Runtime and MCP adapter](MVP.md) |
+| Inspect the optimizer and its limits | [V3 guide](V3.md) |
+| Compare local stdio, HTTP and live inference | [Stdio](results/REPORT.md) · [HTTP](results/HTTP.md) · [Live inventory](results/LIVE.md) |
+| Explore SQLite and cold routing | [MovieLens and power data](results/V3.md) · [Held-out events](results/EVENTS.md) |
+| Understand the original design choices | [Architecture blueprint](BLUEPRINT.md) |
+
+### Scope and licensing
+
+Toolplan executes registered host code. It does not sandbox providers. Only opt deterministic reads with matching permissions, freshness and error behavior into reuse. Writes are ordered, but earlier effects cannot be rolled back automatically. Plan validation does not replace application authorization.
+
+The code is available under the [Apache License 2.0](LICENSE). Datasets and third-party packages retain their own terms. No raw research data, credentials, model weights or virtual environments are included. The optional live commands described in the benchmark guides use the signed-in Codex CLI and consume account usage.

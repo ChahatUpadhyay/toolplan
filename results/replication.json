@@ -1,0 +1,7003 @@
+{
+  "python": "3.12.16",
+  "os": "Windows",
+  "sqlite": "3.55.0",
+  "datasets": {
+    "movielens": {
+      "description": "GroupLens MovieLens 1M ratings. Category is movie ID, value is stars (1\u20135), note contains title and genres. No user or timestamp fields.",
+      "source": "https://grouplens.org/datasets/movielens/1m/",
+      "download": "https://files.grouplens.org/datasets/movielens/ml-1m.zip",
+      "sha256": "a6898adb50b9ca05aa231689da44c217cb524e7ebd39d264c56e2832f2c54e20",
+      "citation": "F. Maxwell Harper and Joseph A. Konstan (2015). The MovieLens Datasets: History and Context. https://doi.org/10.1145/2827872",
+      "license": "Research only. Cite the authors. No redistribution or commercial use without prior permission. No endorsement implied.",
+      "terms": "https://files.grouplens.org/datasets/movielens/ml-1m-README.txt",
+      "source_rows": 1000209,
+      "threshold": 3,
+      "file": "movielens.sqlite",
+      "db_sha256": "cb2ded905bd1e999fdf3984362143b1c436d5614545a6f11d8e1ebe9a8d7d7ef",
+      "rows": 1000209,
+      "omitted_rows": 0,
+      "matching_rows": 163731
+    },
+    "power": {
+      "description": "UCI Individual Household Electric Power Consumption. Category is hour of day (0\u201323), value is minute-average active power converted from kW to watts, note records voltage. Missing active power rows omitted.",
+      "source": "https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption",
+      "download": "https://archive.ics.uci.edu/static/public/235/individual+household+electric+power+consumption.zip",
+      "sha256": "9f84b46ade8a2d8e1286ec4b2b6c2987a45a755c59f263be3b3b3d10dfbda3ff",
+      "citation": "Georges Hebrail and Alice Berard (2006). Individual Household Electric Power Consumption. UCI Machine Learning Repository. https://doi.org/10.24432/C58K54",
+      "license": "CC BY 4.0",
+      "terms": "https://creativecommons.org/licenses/by/4.0/",
+      "source_rows": 2075259,
+      "threshold": 300,
+      "file": "power.sqlite",
+      "db_sha256": "4ae5e0b27a2e96ecb4ddbee1fedc79d67274a7ed9fc19a216234256ba213c45d",
+      "rows": 2049280,
+      "omitted_rows": 25979,
+      "matching_rows": 474181
+    }
+  },
+  "points": {
+    "movielens": {
+      "runs": 10,
+      "seed": 716,
+      "delay_ms": 8.0,
+      "sdk": "2.3.0",
+      "protocol": "2026-07-28",
+      "setup": {
+        "server/discover": 1,
+        "tools/list": 1
+      },
+      "session_requests": {
+        "server/discover": 1,
+        "tools/list": 1,
+        "tools/call": 2476
+      },
+      "training": {
+        "single": [
+          {
+            "ns": 21031900,
+            "route": "mcp",
+            "mcp": 1,
+            "api": 1,
+            "rows": 1,
+            "bytes": 98
+          },
+          {
+            "ns": 12630100,
+            "route": "scalar",
+            "mcp": 0,
+            "api": 1,
+            "rows": 1,
+            "bytes": 98
+          },
+          {
+            "ns": 15567100,
+            "route": "push",
+            "mcp": 0,
+            "api": 1,
+            "rows": 1,
+            "bytes": 11
+          },
+          {
+            "ns": 15885900,
+            "route": "push",
+            "mcp": 0,
+            "api": 1,
+            "rows": 1,
+            "bytes": 2
+          },
+          {
+            "ns": 15287700,
+            "route": "scalar",
+            "mcp": 0,
+            "api": 1,
+            "rows": 1,
+            "bytes": 111
+          },
+          {
+            "ns": 16807000,
+            "route": "mcp",
+            "mcp": 1,
+            "api": 1,
+            "rows": 1,
+            "bytes": 111
+          }
+        ],
+        "fits": [
+          {
+            "ns": 95870300,
+            "route": "mcp",
+            "mcp": 24,
+            "api": 24,
+            "rows": 24,
+            "bytes": 2118
+          },
+          {
+            "ns": 24854000,
+            "route": "batch",
+            "mcp": 0,
+            "api": 1,
+            "rows": 24,
+            "bytes": 2095
+          },
+          {
+            "ns": 48174900,
+            "route": "scalar",
+            "mcp": 0,
+            "api": 24,
+            "rows": 24,
+            "bytes": 2118
+          },
+          {
+            "ns": 13802400,
+            "route": "push",
+            "mcp": 0,
+            "api": 1,
+            "rows": 24,
+            "bytes": 71
+          },
+          {
+            "ns": 13329300,
+            "route": "batch",
+            "mcp": 0,
+            "api": 1,
+            "rows": 24,
+            "bytes": 2223
+          },
+          {
+            "ns": 15023700,
+            "route": "push",
+            "mcp": 0,
+            "api": 1,
+            "rows": 24,
+            "bytes": 55
+          },
+          {
+            "ns": 88704900,
+            "route": "mcp",
+            "mcp": 24,
+            "api": 24,
+            "rows": 24,
+            "bytes": 2246
+          },
+          {
+            "ns": 70199200,
+            "route": "scalar",
+            "mcp": 0,
+            "api": 24,
+            "rows": 24,
+            "bytes": 2246
+          }
+        ],
+        "wide": [
+          {
+            "ns": 355131900,
+            "route": "mcp",
+            "mcp": 96,
+            "api": 96,
+            "rows": 96,
+            "bytes": 8626
+          },
+          {
+            "ns": 25316400,
+            "route": "push",
+            "mcp": 0,
+            "api": 3,
+            "rows": 96,
+            "bytes": 148
+          },
+          {
+            "ns": 30357200,
+            "route": "batch",
+            "mcp": 0,
+            "api": 3,
+            "rows": 96,
+            "bytes": 8533
+          },
+          {
+            "ns": 376507400,
+            "route": "scalar",
+            "mcp": 0,
+            "api": 96,
+            "rows": 96,
+            "bytes": 8626
+          },
+          {
+            "ns": 21626300,
+            "route": "push",
+            "mcp": 0,
+            "api": 3,
+            "rows": 96,
+            "bytes": 179
+          },
+          {
+            "ns": 15237600,
+            "route": "batch",
+            "mcp": 0,
+            "api": 3,
+            "rows": 96,
+            "bytes": 8784
+          },
+          {
+            "ns": 376298000,
+            "route": "scalar",
+            "mcp": 0,
+            "api": 96,
+            "rows": 96,
+            "bytes": 8877
+          },
+          {
+            "ns": 409825700,
+            "route": "mcp",
+            "mcp": 96,
+            "api": 96,
+            "rows": 96,
+            "bytes": 8877
+          }
+        ],
+        "repeated": [
+          {
+            "ns": 59886300,
+            "route": "scalar",
+            "mcp": 0,
+            "api": 12,
+            "rows": 12,
+            "bytes": 1078
+          },
+          {
+            "ns": 13629100,
+            "route": "batch",
+            "mcp": 0,
+            "api": 1,
+            "rows": 12,
+            "bytes": 1067
+          },
+          {
+            "ns": 16001700,
+            "route": "push",
+            "mcp": 0,
+            "api": 1,
+            "rows": 12,
+            "bytes": 12
+          },
+          {
+            "ns": 46039100,
+            "route": "mcp",
+            "mcp": 12,
+            "api": 12,
+            "rows": 12,
+            "bytes": 1078
+          },
+          {
+            "ns": 15492100,
+            "route": "batch",
+            "mcp": 0,
+            "api": 1,
+            "rows": 12,
+            "bytes": 1058
+          },
+          {
+            "ns": 47415000,
+            "route": "mcp",
+            "mcp": 12,
+            "api": 12,
+            "rows": 12,
+            "bytes": 1069
+          },
+          {
+            "ns": 47382700,
+            "route": "scalar",
+            "mcp": 0,
+            "api": 12,
+            "rows": 12,
+            "bytes": 1069
+          },
+          {
+            "ns": 13920200,
+            "route": "push",
+            "mcp": 0,
+            "api": 1,
+            "rows": 12,
+            "bytes": 42
+          }
+        ]
+      },
+      "tokens": {
+        "single": {
+          "mcp_tools": {
+            "input_tokens": 261,
+            "output_tokens": 17,
+            "total_tokens": 278,
+            "peak_input_tokens": 159,
+            "catalog_tokens": 68,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 102,
+                "output_tokens": 16
+              },
+              {
+                "input_tokens": 159,
+                "output_tokens": 1
+              }
+            ]
+          },
+          "mcp_query": {
+            "input_tokens": 287,
+            "output_tokens": 21,
+            "total_tokens": 308,
+            "peak_input_tokens": 162,
+            "catalog_tokens": 91,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 125,
+                "output_tokens": 20
+              },
+              {
+                "input_tokens": 162,
+                "output_tokens": 1
+              }
+            ]
+          },
+          "v3": {
+            "input_tokens": 682,
+            "output_tokens": 72,
+            "total_tokens": 754,
+            "peak_input_tokens": 388,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 294,
+                "output_tokens": 71
+              },
+              {
+                "input_tokens": 388,
+                "output_tokens": 1
+              }
+            ]
+          },
+          "v2": {
+            "input_tokens": 682,
+            "output_tokens": 72,
+            "total_tokens": 754,
+            "peak_input_tokens": 388,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 294,
+                "output_tokens": 71
+              },
+              {
+                "input_tokens": 388,
+                "output_tokens": 1
+              }
+            ]
+          },
+          "v3_push": {
+            "input_tokens": 682,
+            "output_tokens": 72,
+            "total_tokens": 754,
+            "peak_input_tokens": 388,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 294,
+                "output_tokens": 71
+              },
+              {
+                "input_tokens": 388,
+                "output_tokens": 1
+              }
+            ]
+          },
+          "v2_chunks": {
+            "input_tokens": 682,
+            "output_tokens": 72,
+            "total_tokens": 754,
+            "peak_input_tokens": 388,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 294,
+                "output_tokens": 71
+              },
+              {
+                "input_tokens": 388,
+                "output_tokens": 1
+              }
+            ]
+          }
+        },
+        "fits": {
+          "mcp_tools": {
+            "input_tokens": 1360,
+            "output_tokens": 285,
+            "total_tokens": 1645,
+            "peak_input_tokens": 1166,
+            "catalog_tokens": 68,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 194,
+                "output_tokens": 269
+              },
+              {
+                "input_tokens": 1166,
+                "output_tokens": 16
+              }
+            ]
+          },
+          "v2": {
+            "input_tokens": 949,
+            "output_tokens": 156,
+            "total_tokens": 1105,
+            "peak_input_tokens": 563,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 386,
+                "output_tokens": 140
+              },
+              {
+                "input_tokens": 563,
+                "output_tokens": 16
+              }
+            ]
+          },
+          "v3": {
+            "input_tokens": 949,
+            "output_tokens": 156,
+            "total_tokens": 1105,
+            "peak_input_tokens": 563,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 386,
+                "output_tokens": 140
+              },
+              {
+                "input_tokens": 563,
+                "output_tokens": 16
+              }
+            ]
+          },
+          "mcp_query": {
+            "input_tokens": 554,
+            "output_tokens": 105,
+            "total_tokens": 659,
+            "peak_input_tokens": 337,
+            "catalog_tokens": 91,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 217,
+                "output_tokens": 89
+              },
+              {
+                "input_tokens": 337,
+                "output_tokens": 16
+              }
+            ]
+          },
+          "v3_push": {
+            "input_tokens": 949,
+            "output_tokens": 156,
+            "total_tokens": 1105,
+            "peak_input_tokens": 563,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 386,
+                "output_tokens": 140
+              },
+              {
+                "input_tokens": 563,
+                "output_tokens": 16
+              }
+            ]
+          },
+          "v3_batch": {
+            "input_tokens": 949,
+            "output_tokens": 156,
+            "total_tokens": 1105,
+            "peak_input_tokens": 563,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 386,
+                "output_tokens": 140
+              },
+              {
+                "input_tokens": 563,
+                "output_tokens": 16
+              }
+            ]
+          },
+          "v2_chunks": {
+            "input_tokens": 949,
+            "output_tokens": 156,
+            "total_tokens": 1105,
+            "peak_input_tokens": 563,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 386,
+                "output_tokens": 140
+              },
+              {
+                "input_tokens": 563,
+                "output_tokens": 16
+              }
+            ]
+          }
+        },
+        "wide": {
+          "v3_batch": {
+            "input_tokens": 1765,
+            "output_tokens": 396,
+            "total_tokens": 2161,
+            "peak_input_tokens": 1091,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 674,
+                "output_tokens": 356
+              },
+              {
+                "input_tokens": 1091,
+                "output_tokens": 40
+              }
+            ]
+          },
+          "v2_chunks": {
+            "input_tokens": 1765,
+            "output_tokens": 396,
+            "total_tokens": 2161,
+            "peak_input_tokens": 1091,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 674,
+                "output_tokens": 356
+              },
+              {
+                "input_tokens": 1091,
+                "output_tokens": 40
+              }
+            ]
+          },
+          "v2": {
+            "input_tokens": 1765,
+            "output_tokens": 396,
+            "total_tokens": 2161,
+            "peak_input_tokens": 1091,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 674,
+                "output_tokens": 356
+              },
+              {
+                "input_tokens": 1091,
+                "output_tokens": 40
+              }
+            ]
+          },
+          "mcp_query": {
+            "input_tokens": 1370,
+            "output_tokens": 345,
+            "total_tokens": 1715,
+            "peak_input_tokens": 865,
+            "catalog_tokens": 91,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 505,
+                "output_tokens": 305
+              },
+              {
+                "input_tokens": 865,
+                "output_tokens": 40
+              }
+            ]
+          },
+          "v3_push": {
+            "input_tokens": 1765,
+            "output_tokens": 396,
+            "total_tokens": 2161,
+            "peak_input_tokens": 1091,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 674,
+                "output_tokens": 356
+              },
+              {
+                "input_tokens": 1091,
+                "output_tokens": 40
+              }
+            ]
+          },
+          "mcp_tools": {
+            "input_tokens": 4876,
+            "output_tokens": 1101,
+            "total_tokens": 5977,
+            "peak_input_tokens": 4394,
+            "catalog_tokens": 68,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 482,
+                "output_tokens": 1061
+              },
+              {
+                "input_tokens": 4394,
+                "output_tokens": 40
+              }
+            ]
+          },
+          "v3": {
+            "input_tokens": 1765,
+            "output_tokens": 396,
+            "total_tokens": 2161,
+            "peak_input_tokens": 1091,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 674,
+                "output_tokens": 356
+              },
+              {
+                "input_tokens": 1091,
+                "output_tokens": 40
+              }
+            ]
+          }
+        },
+        "repeated": {
+          "v3_batch": {
+            "input_tokens": 1774,
+            "output_tokens": 405,
+            "total_tokens": 2179,
+            "peak_input_tokens": 1100,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 674,
+                "output_tokens": 356
+              },
+              {
+                "input_tokens": 1100,
+                "output_tokens": 49
+              }
+            ]
+          },
+          "mcp_query": {
+            "input_tokens": 1379,
+            "output_tokens": 354,
+            "total_tokens": 1733,
+            "peak_input_tokens": 874,
+            "catalog_tokens": 91,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 505,
+                "output_tokens": 305
+              },
+              {
+                "input_tokens": 874,
+                "output_tokens": 49
+              }
+            ]
+          },
+          "v2": {
+            "input_tokens": 1774,
+            "output_tokens": 405,
+            "total_tokens": 2179,
+            "peak_input_tokens": 1100,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 674,
+                "output_tokens": 356
+              },
+              {
+                "input_tokens": 1100,
+                "output_tokens": 49
+              }
+            ]
+          },
+          "v2_chunks": {
+            "input_tokens": 1774,
+            "output_tokens": 405,
+            "total_tokens": 2179,
+            "peak_input_tokens": 1100,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 674,
+                "output_tokens": 356
+              },
+              {
+                "input_tokens": 1100,
+                "output_tokens": 49
+              }
+            ]
+          },
+          "v3": {
+            "input_tokens": 1774,
+            "output_tokens": 405,
+            "total_tokens": 2179,
+            "peak_input_tokens": 1100,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 674,
+                "output_tokens": 356
+              },
+              {
+                "input_tokens": 1100,
+                "output_tokens": 49
+              }
+            ]
+          },
+          "v3_push": {
+            "input_tokens": 1774,
+            "output_tokens": 405,
+            "total_tokens": 2179,
+            "peak_input_tokens": 1100,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 674,
+                "output_tokens": 356
+              },
+              {
+                "input_tokens": 1100,
+                "output_tokens": 49
+              }
+            ]
+          },
+          "mcp_tools": {
+            "input_tokens": 4807,
+            "output_tokens": 1110,
+            "total_tokens": 5917,
+            "peak_input_tokens": 4325,
+            "catalog_tokens": 68,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 482,
+                "output_tokens": 1061
+              },
+              {
+                "input_tokens": 4325,
+                "output_tokens": 49
+              }
+            ]
+          }
+        }
+      },
+      "summary": {
+        "single": {
+          "mcp_tools": {
+            "p50_ms": 16.83725,
+            "p95_ms": 31.0258,
+            "routes": {
+              "mcp_tools": 10
+            },
+            "rows": 1.0,
+            "mcp": 1.0,
+            "api": 1.0,
+            "bytes": 87.8,
+            "tokens": 278
+          },
+          "v2": {
+            "p50_ms": 15.09375,
+            "p95_ms": 17.1255,
+            "routes": {
+              "v2": 10
+            },
+            "rows": 1.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 87.8,
+            "tokens": 754
+          },
+          "v3": {
+            "p50_ms": 14.91275,
+            "p95_ms": 16.428,
+            "routes": {
+              "scalar": 10
+            },
+            "rows": 1.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 87.8,
+            "tokens": 754
+          },
+          "mcp_query": {
+            "p50_ms": 16.86005,
+            "p95_ms": 31.5086,
+            "routes": {
+              "mcp_query": 10
+            },
+            "rows": 1.0,
+            "mcp": 1.0,
+            "api": 1.0,
+            "bytes": 2.0,
+            "tokens": 308
+          },
+          "v2_chunks": {
+            "p50_ms": 15.23375,
+            "p95_ms": 15.734,
+            "routes": {
+              "v2_chunks": 10
+            },
+            "rows": 1.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 87.8,
+            "tokens": 754
+          },
+          "v3_push": {
+            "p50_ms": 14.9075,
+            "p95_ms": 16.2985,
+            "routes": {
+              "push": 10
+            },
+            "rows": 1.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 2.0,
+            "tokens": 754
+          }
+        },
+        "fits": {
+          "mcp_tools": {
+            "p50_ms": 94.3014,
+            "p95_ms": 158.4729,
+            "routes": {
+              "mcp_tools": 10
+            },
+            "rows": 24.0,
+            "mcp": 24.0,
+            "api": 24.0,
+            "bytes": 2220.3,
+            "tokens": 1645
+          },
+          "v2": {
+            "p50_ms": 15.58355,
+            "p95_ms": 24.7041,
+            "routes": {
+              "v2": 10
+            },
+            "rows": 24.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 2197.3,
+            "tokens": 1105
+          },
+          "v3": {
+            "p50_ms": 15.45025,
+            "p95_ms": 27.2858,
+            "routes": {
+              "push": 10
+            },
+            "rows": 24.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 58.8,
+            "tokens": 1105
+          },
+          "mcp_query": {
+            "p50_ms": 16.57135,
+            "p95_ms": 23.8272,
+            "routes": {
+              "mcp_query": 10
+            },
+            "rows": 24.0,
+            "mcp": 1.0,
+            "api": 1.0,
+            "bytes": 58.8,
+            "tokens": 659
+          },
+          "v2_chunks": {
+            "p50_ms": 15.3612,
+            "p95_ms": 16.7014,
+            "routes": {
+              "v2_chunks": 10
+            },
+            "rows": 24.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 2197.3,
+            "tokens": 1105
+          },
+          "v3_batch": {
+            "p50_ms": 15.6962,
+            "p95_ms": 16.8712,
+            "routes": {
+              "batch": 10
+            },
+            "rows": 24.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 2197.3,
+            "tokens": 1105
+          },
+          "v3_push": {
+            "p50_ms": 15.40305,
+            "p95_ms": 27.0787,
+            "routes": {
+              "push": 10
+            },
+            "rows": 24.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 58.8,
+            "tokens": 1105
+          }
+        },
+        "wide": {
+          "mcp_tools": {
+            "p50_ms": 374.3258,
+            "p95_ms": 450.18,
+            "routes": {
+              "mcp_tools": 10
+            },
+            "rows": 96.0,
+            "mcp": 96.0,
+            "api": 96.0,
+            "bytes": 8812.7,
+            "tokens": 5977
+          },
+          "v2": {
+            "p50_ms": 371.95705,
+            "p95_ms": 377.0932,
+            "routes": {
+              "v2": 10
+            },
+            "rows": 96.0,
+            "mcp": 0.0,
+            "api": 96.0,
+            "bytes": 8812.7,
+            "tokens": 2161
+          },
+          "v3": {
+            "p50_ms": 30.42745,
+            "p95_ms": 31.8289,
+            "routes": {
+              "batch": 10
+            },
+            "rows": 96.0,
+            "mcp": 0.0,
+            "api": 3.0,
+            "bytes": 8719.7,
+            "tokens": 2161
+          },
+          "mcp_query": {
+            "p50_ms": 30.6325,
+            "p95_ms": 32.0249,
+            "routes": {
+              "mcp_query": 10
+            },
+            "rows": 96.0,
+            "mcp": 1.0,
+            "api": 3.0,
+            "bytes": 167.6,
+            "tokens": 1715
+          },
+          "v2_chunks": {
+            "p50_ms": 19.07135,
+            "p95_ms": 31.5418,
+            "routes": {
+              "v2_chunks": 10
+            },
+            "rows": 96.0,
+            "mcp": 0.0,
+            "api": 3.0,
+            "bytes": 8719.7,
+            "tokens": 2161
+          },
+          "v3_batch": {
+            "p50_ms": 30.31875,
+            "p95_ms": 31.8208,
+            "routes": {
+              "batch": 10
+            },
+            "rows": 96.0,
+            "mcp": 0.0,
+            "api": 3.0,
+            "bytes": 8719.7,
+            "tokens": 2161
+          },
+          "v3_push": {
+            "p50_ms": 29.26975,
+            "p95_ms": 32.0983,
+            "routes": {
+              "push": 10
+            },
+            "rows": 96.0,
+            "mcp": 0.0,
+            "api": 3.0,
+            "bytes": 167.6,
+            "tokens": 2161
+          }
+        },
+        "repeated": {
+          "mcp_tools": {
+            "p50_ms": 412.9867,
+            "p95_ms": 658.685,
+            "routes": {
+              "mcp_tools": 10
+            },
+            "rows": 96.0,
+            "mcp": 96.0,
+            "api": 96.0,
+            "bytes": 8713.6,
+            "tokens": 5917
+          },
+          "v2": {
+            "p50_ms": 376.58505,
+            "p95_ms": 422.9072,
+            "routes": {
+              "v2": 10
+            },
+            "rows": 96.0,
+            "mcp": 0.0,
+            "api": 96.0,
+            "bytes": 8713.6,
+            "tokens": 2179
+          },
+          "v3": {
+            "p50_ms": 15.53365,
+            "p95_ms": 29.1895,
+            "routes": {
+              "batch": 10
+            },
+            "rows": 12.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 1078.2,
+            "tokens": 2179
+          },
+          "mcp_query": {
+            "p50_ms": 15.81955,
+            "p95_ms": 29.4406,
+            "routes": {
+              "mcp_query": 10
+            },
+            "rows": 12.0,
+            "mcp": 1.0,
+            "api": 1.0,
+            "bytes": 28.7,
+            "tokens": 1733
+          },
+          "v2_chunks": {
+            "p50_ms": 23.6238,
+            "p95_ms": 31.8586,
+            "routes": {
+              "v2_chunks": 10
+            },
+            "rows": 96.0,
+            "mcp": 0.0,
+            "api": 3.0,
+            "bytes": 8620.6,
+            "tokens": 2179
+          },
+          "v3_batch": {
+            "p50_ms": 15.54485,
+            "p95_ms": 29.1446,
+            "routes": {
+              "batch": 10
+            },
+            "rows": 12.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 1078.2,
+            "tokens": 2179
+          },
+          "v3_push": {
+            "p50_ms": 15.15285,
+            "p95_ms": 28.1412,
+            "routes": {
+              "push": 10
+            },
+            "rows": 12.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 28.7,
+            "tokens": 2179
+          }
+        }
+      },
+      "samples": {
+        "single": {
+          "mcp_tools": [
+            {
+              "ns": 16866800,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 88
+            },
+            {
+              "ns": 16001700,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 102
+            },
+            {
+              "ns": 16807700,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 80
+            },
+            {
+              "ns": 17119000,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 93
+            },
+            {
+              "ns": 17559000,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 84
+            },
+            {
+              "ns": 16737100,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 85
+            },
+            {
+              "ns": 15808300,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 87
+            },
+            {
+              "ns": 31025800,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 95
+            },
+            {
+              "ns": 16784400,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 81
+            },
+            {
+              "ns": 17255900,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 83
+            }
+          ],
+          "v2": [
+            {
+              "ns": 15591400,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 88
+            },
+            {
+              "ns": 15218300,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 102
+            },
+            {
+              "ns": 14532100,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 80
+            },
+            {
+              "ns": 14969200,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 93
+            },
+            {
+              "ns": 17125500,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 84
+            },
+            {
+              "ns": 14202500,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 85
+            },
+            {
+              "ns": 15496900,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 87
+            },
+            {
+              "ns": 15483700,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 95
+            },
+            {
+              "ns": 14888600,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 81
+            },
+            {
+              "ns": 14398900,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 83
+            }
+          ],
+          "v3": [
+            {
+              "ns": 14053900,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 88
+            },
+            {
+              "ns": 15110200,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 102
+            },
+            {
+              "ns": 14079300,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 80
+            },
+            {
+              "ns": 13964700,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 93
+            },
+            {
+              "ns": 15261100,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 84
+            },
+            {
+              "ns": 15334200,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 85
+            },
+            {
+              "ns": 14715300,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 87
+            },
+            {
+              "ns": 12916900,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 95
+            },
+            {
+              "ns": 15862700,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 81
+            },
+            {
+              "ns": 16428000,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 83
+            }
+          ],
+          "mcp_query": [
+            {
+              "ns": 28889000,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 15931700,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 17882100,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 17340600,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 17043500,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 16117700,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 14797800,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 31508600,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 15875500,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 16676600,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            }
+          ],
+          "v2_chunks": [
+            {
+              "ns": 15734000,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 88
+            },
+            {
+              "ns": 15194900,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 102
+            },
+            {
+              "ns": 15586500,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 80
+            },
+            {
+              "ns": 15716800,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 93
+            },
+            {
+              "ns": 14779800,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 84
+            },
+            {
+              "ns": 15272600,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 85
+            },
+            {
+              "ns": 1891800,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 87
+            },
+            {
+              "ns": 15118100,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 95
+            },
+            {
+              "ns": 14486400,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 81
+            },
+            {
+              "ns": 15703000,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 83
+            }
+          ],
+          "v3_push": [
+            {
+              "ns": 15072200,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 14690600,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 15466600,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 14401800,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 16298500,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 14747200,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 14042000,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 15272500,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 15067800,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 13469200,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            }
+          ]
+        },
+        "fits": {
+          "mcp_tools": [
+            {
+              "ns": 101109600,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 2078
+            },
+            {
+              "ns": 110563500,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 2326
+            },
+            {
+              "ns": 110103600,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 2230
+            },
+            {
+              "ns": 85127200,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 2270
+            },
+            {
+              "ns": 86295000,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 2266
+            },
+            {
+              "ns": 92600700,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 2238
+            },
+            {
+              "ns": 82818000,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 2212
+            },
+            {
+              "ns": 158472900,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 2149
+            },
+            {
+              "ns": 88471900,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 2170
+            },
+            {
+              "ns": 96002100,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 2264
+            }
+          ],
+          "v2": [
+            {
+              "ns": 20869800,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2055
+            },
+            {
+              "ns": 24704100,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2303
+            },
+            {
+              "ns": 13250800,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2207
+            },
+            {
+              "ns": 12671900,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2247
+            },
+            {
+              "ns": 16051800,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2243
+            },
+            {
+              "ns": 15225100,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2215
+            },
+            {
+              "ns": 15911800,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2189
+            },
+            {
+              "ns": 15958400,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2126
+            },
+            {
+              "ns": 15255300,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2147
+            },
+            {
+              "ns": 14584800,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2241
+            }
+          ],
+          "v3": [
+            {
+              "ns": 15654100,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 58
+            },
+            {
+              "ns": 15246400,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 83
+            },
+            {
+              "ns": 14841500,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 58
+            },
+            {
+              "ns": 25498400,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 82
+            },
+            {
+              "ns": 20232100,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 47
+            },
+            {
+              "ns": 15977200,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 47
+            },
+            {
+              "ns": 14388800,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 72
+            },
+            {
+              "ns": 15043800,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 35
+            },
+            {
+              "ns": 12696100,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 36
+            },
+            {
+              "ns": 27285800,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 70
+            }
+          ],
+          "mcp_query": [
+            {
+              "ns": 15992000,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 58
+            },
+            {
+              "ns": 14701900,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 83
+            },
+            {
+              "ns": 16742000,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 58
+            },
+            {
+              "ns": 16099700,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 82
+            },
+            {
+              "ns": 23827200,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 47
+            },
+            {
+              "ns": 16508000,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 47
+            },
+            {
+              "ns": 16881000,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 72
+            },
+            {
+              "ns": 16555500,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 35
+            },
+            {
+              "ns": 16775600,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 36
+            },
+            {
+              "ns": 16587200,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 70
+            }
+          ],
+          "v2_chunks": [
+            {
+              "ns": 15261700,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2055
+            },
+            {
+              "ns": 15460700,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2303
+            },
+            {
+              "ns": 16602200,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2207
+            },
+            {
+              "ns": 14937900,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2247
+            },
+            {
+              "ns": 15113300,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2243
+            },
+            {
+              "ns": 15662500,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2215
+            },
+            {
+              "ns": 11730200,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2189
+            },
+            {
+              "ns": 14297200,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2126
+            },
+            {
+              "ns": 15469700,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2147
+            },
+            {
+              "ns": 16701400,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2241
+            }
+          ],
+          "v3_batch": [
+            {
+              "ns": 15370400,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2055
+            },
+            {
+              "ns": 15847200,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2303
+            },
+            {
+              "ns": 14907600,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2207
+            },
+            {
+              "ns": 15799100,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2247
+            },
+            {
+              "ns": 15593300,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2243
+            },
+            {
+              "ns": 15968200,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2215
+            },
+            {
+              "ns": 11698900,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2189
+            },
+            {
+              "ns": 16871200,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2126
+            },
+            {
+              "ns": 16311800,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2147
+            },
+            {
+              "ns": 14783600,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 2241
+            }
+          ],
+          "v3_push": [
+            {
+              "ns": 13661300,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 58
+            },
+            {
+              "ns": 15380700,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 83
+            },
+            {
+              "ns": 12637500,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 58
+            },
+            {
+              "ns": 15628600,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 82
+            },
+            {
+              "ns": 15425400,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 47
+            },
+            {
+              "ns": 13921800,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 47
+            },
+            {
+              "ns": 14385800,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 72
+            },
+            {
+              "ns": 24487400,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 35
+            },
+            {
+              "ns": 21860400,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 36
+            },
+            {
+              "ns": 27078700,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 70
+            }
+          ]
+        },
+        "wide": {
+          "mcp_tools": [
+            {
+              "ns": 441083300,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8686
+            },
+            {
+              "ns": 437860000,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8805
+            },
+            {
+              "ns": 385243500,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 9052
+            },
+            {
+              "ns": 450180000,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8816
+            },
+            {
+              "ns": 341063500,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8742
+            },
+            {
+              "ns": 359350200,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8799
+            },
+            {
+              "ns": 374047200,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 9011
+            },
+            {
+              "ns": 352696200,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8852
+            },
+            {
+              "ns": 368086700,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8764
+            },
+            {
+              "ns": 374604400,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8600
+            }
+          ],
+          "v2": [
+            {
+              "ns": 376409900,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8686
+            },
+            {
+              "ns": 376341000,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8805
+            },
+            {
+              "ns": 296876700,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 9052
+            },
+            {
+              "ns": 350874100,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8816
+            },
+            {
+              "ns": 376004700,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8742
+            },
+            {
+              "ns": 377093200,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8799
+            },
+            {
+              "ns": 374998800,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 9011
+            },
+            {
+              "ns": 368915300,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8852
+            },
+            {
+              "ns": 365718700,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8764
+            },
+            {
+              "ns": 330352200,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8600
+            }
+          ],
+          "v3": [
+            {
+              "ns": 21952500,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8593
+            },
+            {
+              "ns": 30204300,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8712
+            },
+            {
+              "ns": 30695100,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8959
+            },
+            {
+              "ns": 29816700,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8723
+            },
+            {
+              "ns": 31828900,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8649
+            },
+            {
+              "ns": 30650600,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8706
+            },
+            {
+              "ns": 24614700,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8918
+            },
+            {
+              "ns": 30723300,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8759
+            },
+            {
+              "ns": 30964700,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8671
+            },
+            {
+              "ns": 22055300,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8507
+            }
+          ],
+          "mcp_query": [
+            {
+              "ns": 29574300,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 155
+            },
+            {
+              "ns": 31062800,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 164
+            },
+            {
+              "ns": 30904600,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 180
+            },
+            {
+              "ns": 31083900,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 190
+            },
+            {
+              "ns": 32024900,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 165
+            },
+            {
+              "ns": 30021900,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 133
+            },
+            {
+              "ns": 17343900,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 283
+            },
+            {
+              "ns": 30360400,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 108
+            },
+            {
+              "ns": 15919100,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 166
+            },
+            {
+              "ns": 31605200,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 132
+            }
+          ],
+          "v2_chunks": [
+            {
+              "ns": 8964600,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8593
+            },
+            {
+              "ns": 30578700,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8712
+            },
+            {
+              "ns": 15742100,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8959
+            },
+            {
+              "ns": 15616200,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8723
+            },
+            {
+              "ns": 22400600,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8649
+            },
+            {
+              "ns": 31541800,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8706
+            },
+            {
+              "ns": 29806900,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8918
+            },
+            {
+              "ns": 15405000,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8759
+            },
+            {
+              "ns": 14861600,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8671
+            },
+            {
+              "ns": 28181900,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8507
+            }
+          ],
+          "v3_batch": [
+            {
+              "ns": 23047500,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8593
+            },
+            {
+              "ns": 23663400,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8712
+            },
+            {
+              "ns": 22138100,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8959
+            },
+            {
+              "ns": 31161500,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8723
+            },
+            {
+              "ns": 30353700,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8649
+            },
+            {
+              "ns": 30283800,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8706
+            },
+            {
+              "ns": 31190200,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8918
+            },
+            {
+              "ns": 24394800,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8759
+            },
+            {
+              "ns": 30483900,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8671
+            },
+            {
+              "ns": 31820800,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8507
+            }
+          ],
+          "v3_push": [
+            {
+              "ns": 27213600,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 155
+            },
+            {
+              "ns": 32098300,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 164
+            },
+            {
+              "ns": 30795100,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 180
+            },
+            {
+              "ns": 29295500,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 190
+            },
+            {
+              "ns": 29213900,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 165
+            },
+            {
+              "ns": 24354700,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 133
+            },
+            {
+              "ns": 30002300,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 283
+            },
+            {
+              "ns": 28532400,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 108
+            },
+            {
+              "ns": 29244000,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 166
+            },
+            {
+              "ns": 30869100,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 132
+            }
+          ]
+        },
+        "repeated": {
+          "mcp_tools": [
+            {
+              "ns": 495393000,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8344
+            },
+            {
+              "ns": 446441000,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 9088
+            },
+            {
+              "ns": 452293800,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8776
+            },
+            {
+              "ns": 360864900,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 9032
+            },
+            {
+              "ns": 369920000,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8392
+            },
+            {
+              "ns": 404927500,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8632
+            },
+            {
+              "ns": 658685000,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8064
+            },
+            {
+              "ns": 421045900,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8536
+            },
+            {
+              "ns": 362565600,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 9336
+            },
+            {
+              "ns": 317749900,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8936
+            }
+          ],
+          "v2": [
+            {
+              "ns": 377706000,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8344
+            },
+            {
+              "ns": 372086900,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 9088
+            },
+            {
+              "ns": 422907200,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8776
+            },
+            {
+              "ns": 359040500,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 9032
+            },
+            {
+              "ns": 411759100,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8392
+            },
+            {
+              "ns": 367129400,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8632
+            },
+            {
+              "ns": 377182800,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8064
+            },
+            {
+              "ns": 375987300,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8536
+            },
+            {
+              "ns": 378971500,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 9336
+            },
+            {
+              "ns": 314326300,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 8936
+            }
+          ],
+          "v3": [
+            {
+              "ns": 13335800,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1032
+            },
+            {
+              "ns": 27902900,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1125
+            },
+            {
+              "ns": 14284000,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1086
+            },
+            {
+              "ns": 17634900,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1118
+            },
+            {
+              "ns": 14558900,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1038
+            },
+            {
+              "ns": 26422800,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1068
+            },
+            {
+              "ns": 15326200,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 997
+            },
+            {
+              "ns": 14292900,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1056
+            },
+            {
+              "ns": 15741100,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1156
+            },
+            {
+              "ns": 29189500,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1106
+            }
+          ],
+          "mcp_query": [
+            {
+              "ns": 25294500,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 23
+            },
+            {
+              "ns": 13760900,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 23
+            },
+            {
+              "ns": 17102900,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 23
+            },
+            {
+              "ns": 29440600,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 46
+            },
+            {
+              "ns": 4333500,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 23
+            },
+            {
+              "ns": 16231800,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 34
+            },
+            {
+              "ns": 16882900,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 46
+            },
+            {
+              "ns": 15156400,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 45
+            },
+            {
+              "ns": 14011500,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 12
+            },
+            {
+              "ns": 15407300,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 12
+            }
+          ],
+          "v2_chunks": [
+            {
+              "ns": 28616700,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8251
+            },
+            {
+              "ns": 16926200,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8995
+            },
+            {
+              "ns": 16535000,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8683
+            },
+            {
+              "ns": 20533300,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8939
+            },
+            {
+              "ns": 15889700,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8299
+            },
+            {
+              "ns": 29032400,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8539
+            },
+            {
+              "ns": 28704100,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 7971
+            },
+            {
+              "ns": 31858600,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8443
+            },
+            {
+              "ns": 16872600,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 9243
+            },
+            {
+              "ns": 26714300,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 8843
+            }
+          ],
+          "v3_batch": [
+            {
+              "ns": 14902800,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1032
+            },
+            {
+              "ns": 18811700,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1125
+            },
+            {
+              "ns": 15995500,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1086
+            },
+            {
+              "ns": 15094200,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1118
+            },
+            {
+              "ns": 27726300,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1038
+            },
+            {
+              "ns": 14410700,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1068
+            },
+            {
+              "ns": 15010800,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 997
+            },
+            {
+              "ns": 28827000,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1056
+            },
+            {
+              "ns": 29144600,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1156
+            },
+            {
+              "ns": 14475100,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 1106
+            }
+          ],
+          "v3_push": [
+            {
+              "ns": 14942900,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 23
+            },
+            {
+              "ns": 16569500,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 23
+            },
+            {
+              "ns": 13913000,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 23
+            },
+            {
+              "ns": 12822300,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 46
+            },
+            {
+              "ns": 22633300,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 23
+            },
+            {
+              "ns": 15362800,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 34
+            },
+            {
+              "ns": 15365300,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 46
+            },
+            {
+              "ns": 14923300,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 45
+            },
+            {
+              "ns": 28141200,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 12
+            },
+            {
+              "ns": 14603400,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 12
+            }
+          ]
+        }
+      }
+    },
+    "power": {
+      "runs": 10,
+      "seed": 716,
+      "delay_ms": 8.0,
+      "sdk": "2.3.0",
+      "protocol": "2026-07-28",
+      "setup": {
+        "server/discover": 1,
+        "tools/list": 1
+      },
+      "session_requests": {
+        "server/discover": 1,
+        "tools/list": 1,
+        "tools/call": 2476
+      },
+      "training": {
+        "single": [
+          {
+            "ns": 29494800,
+            "route": "mcp",
+            "mcp": 1,
+            "api": 1,
+            "rows": 1,
+            "bytes": 59
+          },
+          {
+            "ns": 14260700,
+            "route": "scalar",
+            "mcp": 0,
+            "api": 1,
+            "rows": 1,
+            "bytes": 59
+          },
+          {
+            "ns": 15056700,
+            "route": "push",
+            "mcp": 0,
+            "api": 1,
+            "rows": 1,
+            "bytes": 2
+          },
+          {
+            "ns": 15226400,
+            "route": "push",
+            "mcp": 0,
+            "api": 1,
+            "rows": 1,
+            "bytes": 2
+          },
+          {
+            "ns": 15477500,
+            "route": "scalar",
+            "mcp": 0,
+            "api": 1,
+            "rows": 1,
+            "bytes": 58
+          },
+          {
+            "ns": 16396600,
+            "route": "mcp",
+            "mcp": 1,
+            "api": 1,
+            "rows": 1,
+            "bytes": 58
+          }
+        ],
+        "fits": [
+          {
+            "ns": 100625100,
+            "route": "mcp",
+            "mcp": 24,
+            "api": 24,
+            "rows": 24,
+            "bytes": 1440
+          },
+          {
+            "ns": 19964600,
+            "route": "batch",
+            "mcp": 0,
+            "api": 1,
+            "rows": 24,
+            "bytes": 1417
+          },
+          {
+            "ns": 49344300,
+            "route": "scalar",
+            "mcp": 0,
+            "api": 24,
+            "rows": 24,
+            "bytes": 1440
+          },
+          {
+            "ns": 13584700,
+            "route": "push",
+            "mcp": 0,
+            "api": 1,
+            "rows": 24,
+            "bytes": 106
+          },
+          {
+            "ns": 13627800,
+            "route": "batch",
+            "mcp": 0,
+            "api": 1,
+            "rows": 24,
+            "bytes": 1409
+          },
+          {
+            "ns": 14945300,
+            "route": "push",
+            "mcp": 0,
+            "api": 1,
+            "rows": 24,
+            "bytes": 69
+          },
+          {
+            "ns": 90697700,
+            "route": "mcp",
+            "mcp": 24,
+            "api": 24,
+            "rows": 24,
+            "bytes": 1432
+          },
+          {
+            "ns": 83241700,
+            "route": "scalar",
+            "mcp": 0,
+            "api": 24,
+            "rows": 24,
+            "bytes": 1432
+          }
+        ],
+        "wide": [
+          {
+            "ns": 362841700,
+            "route": "mcp",
+            "mcp": 96,
+            "api": 96,
+            "rows": 96,
+            "bytes": 5727
+          },
+          {
+            "ns": 29715600,
+            "route": "push",
+            "mcp": 0,
+            "api": 3,
+            "rows": 96,
+            "bytes": 361
+          },
+          {
+            "ns": 15775300,
+            "route": "batch",
+            "mcp": 0,
+            "api": 3,
+            "rows": 96,
+            "bytes": 5634
+          },
+          {
+            "ns": 289330200,
+            "route": "scalar",
+            "mcp": 0,
+            "api": 96,
+            "rows": 96,
+            "bytes": 5727
+          },
+          {
+            "ns": 26839500,
+            "route": "push",
+            "mcp": 0,
+            "api": 3,
+            "rows": 96,
+            "bytes": 360
+          },
+          {
+            "ns": 14572600,
+            "route": "batch",
+            "mcp": 0,
+            "api": 3,
+            "rows": 96,
+            "bytes": 5628
+          },
+          {
+            "ns": 330534300,
+            "route": "scalar",
+            "mcp": 0,
+            "api": 96,
+            "rows": 96,
+            "bytes": 5721
+          },
+          {
+            "ns": 370536900,
+            "route": "mcp",
+            "mcp": 96,
+            "api": 96,
+            "rows": 96,
+            "bytes": 5721
+          }
+        ],
+        "repeated": [
+          {
+            "ns": 63092900,
+            "route": "scalar",
+            "mcp": 0,
+            "api": 12,
+            "rows": 12,
+            "bytes": 718
+          },
+          {
+            "ns": 14151800,
+            "route": "batch",
+            "mcp": 0,
+            "api": 1,
+            "rows": 12,
+            "bytes": 707
+          },
+          {
+            "ns": 15901300,
+            "route": "push",
+            "mcp": 0,
+            "api": 1,
+            "rows": 12,
+            "bytes": 44
+          },
+          {
+            "ns": 47217300,
+            "route": "mcp",
+            "mcp": 12,
+            "api": 12,
+            "rows": 12,
+            "bytes": 718
+          },
+          {
+            "ns": 28698200,
+            "route": "batch",
+            "mcp": 0,
+            "api": 1,
+            "rows": 12,
+            "bytes": 705
+          },
+          {
+            "ns": 46058900,
+            "route": "mcp",
+            "mcp": 12,
+            "api": 12,
+            "rows": 12,
+            "bytes": 716
+          },
+          {
+            "ns": 33912300,
+            "route": "scalar",
+            "mcp": 0,
+            "api": 12,
+            "rows": 12,
+            "bytes": 716
+          },
+          {
+            "ns": 13902200,
+            "route": "push",
+            "mcp": 0,
+            "api": 1,
+            "rows": 12,
+            "bytes": 12
+          }
+        ]
+      },
+      "tokens": {
+        "single": {
+          "mcp_tools": {
+            "input_tokens": 259,
+            "output_tokens": 18,
+            "total_tokens": 277,
+            "peak_input_tokens": 156,
+            "catalog_tokens": 68,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 103,
+                "output_tokens": 17
+              },
+              {
+                "input_tokens": 156,
+                "output_tokens": 1
+              }
+            ]
+          },
+          "mcp_query": {
+            "input_tokens": 290,
+            "output_tokens": 22,
+            "total_tokens": 312,
+            "peak_input_tokens": 164,
+            "catalog_tokens": 91,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 126,
+                "output_tokens": 21
+              },
+              {
+                "input_tokens": 164,
+                "output_tokens": 1
+              }
+            ]
+          },
+          "v3": {
+            "input_tokens": 685,
+            "output_tokens": 73,
+            "total_tokens": 758,
+            "peak_input_tokens": 390,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 295,
+                "output_tokens": 72
+              },
+              {
+                "input_tokens": 390,
+                "output_tokens": 1
+              }
+            ]
+          },
+          "v2": {
+            "input_tokens": 685,
+            "output_tokens": 73,
+            "total_tokens": 758,
+            "peak_input_tokens": 390,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 295,
+                "output_tokens": 72
+              },
+              {
+                "input_tokens": 390,
+                "output_tokens": 1
+              }
+            ]
+          },
+          "v3_push": {
+            "input_tokens": 685,
+            "output_tokens": 73,
+            "total_tokens": 758,
+            "peak_input_tokens": 390,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 295,
+                "output_tokens": 72
+              },
+              {
+                "input_tokens": 390,
+                "output_tokens": 1
+              }
+            ]
+          },
+          "v2_chunks": {
+            "input_tokens": 685,
+            "output_tokens": 73,
+            "total_tokens": 758,
+            "peak_input_tokens": 390,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 295,
+                "output_tokens": 72
+              },
+              {
+                "input_tokens": 390,
+                "output_tokens": 1
+              }
+            ]
+          }
+        },
+        "fits": {
+          "mcp_tools": {
+            "input_tokens": 1206,
+            "output_tokens": 318,
+            "total_tokens": 1524,
+            "peak_input_tokens": 1000,
+            "catalog_tokens": 68,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 206,
+                "output_tokens": 281
+              },
+              {
+                "input_tokens": 1000,
+                "output_tokens": 37
+              }
+            ]
+          },
+          "v2": {
+            "input_tokens": 1006,
+            "output_tokens": 189,
+            "total_tokens": 1195,
+            "peak_input_tokens": 608,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 398,
+                "output_tokens": 152
+              },
+              {
+                "input_tokens": 608,
+                "output_tokens": 37
+              }
+            ]
+          },
+          "v3": {
+            "input_tokens": 1006,
+            "output_tokens": 189,
+            "total_tokens": 1195,
+            "peak_input_tokens": 608,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 398,
+                "output_tokens": 152
+              },
+              {
+                "input_tokens": 608,
+                "output_tokens": 37
+              }
+            ]
+          },
+          "mcp_query": {
+            "input_tokens": 611,
+            "output_tokens": 138,
+            "total_tokens": 749,
+            "peak_input_tokens": 382,
+            "catalog_tokens": 91,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 229,
+                "output_tokens": 101
+              },
+              {
+                "input_tokens": 382,
+                "output_tokens": 37
+              }
+            ]
+          },
+          "v3_push": {
+            "input_tokens": 1006,
+            "output_tokens": 189,
+            "total_tokens": 1195,
+            "peak_input_tokens": 608,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 398,
+                "output_tokens": 152
+              },
+              {
+                "input_tokens": 608,
+                "output_tokens": 37
+              }
+            ]
+          },
+          "v3_batch": {
+            "input_tokens": 1006,
+            "output_tokens": 189,
+            "total_tokens": 1195,
+            "peak_input_tokens": 608,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 398,
+                "output_tokens": 152
+              },
+              {
+                "input_tokens": 608,
+                "output_tokens": 37
+              }
+            ]
+          },
+          "v2_chunks": {
+            "input_tokens": 1006,
+            "output_tokens": 189,
+            "total_tokens": 1195,
+            "peak_input_tokens": 608,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 398,
+                "output_tokens": 152
+              },
+              {
+                "input_tokens": 608,
+                "output_tokens": 37
+              }
+            ]
+          }
+        },
+        "wide": {
+          "v2_chunks": {
+            "input_tokens": 1982,
+            "output_tokens": 487,
+            "total_tokens": 2469,
+            "peak_input_tokens": 1245,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 737,
+                "output_tokens": 419
+              },
+              {
+                "input_tokens": 1245,
+                "output_tokens": 68
+              }
+            ]
+          },
+          "v3_batch": {
+            "input_tokens": 1982,
+            "output_tokens": 487,
+            "total_tokens": 2469,
+            "peak_input_tokens": 1245,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 737,
+                "output_tokens": 419
+              },
+              {
+                "input_tokens": 1245,
+                "output_tokens": 68
+              }
+            ]
+          },
+          "v3_push": {
+            "input_tokens": 1982,
+            "output_tokens": 487,
+            "total_tokens": 2469,
+            "peak_input_tokens": 1245,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 737,
+                "output_tokens": 419
+              },
+              {
+                "input_tokens": 1245,
+                "output_tokens": 68
+              }
+            ]
+          },
+          "v3": {
+            "input_tokens": 1982,
+            "output_tokens": 487,
+            "total_tokens": 2469,
+            "peak_input_tokens": 1245,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 737,
+                "output_tokens": 419
+              },
+              {
+                "input_tokens": 1245,
+                "output_tokens": 68
+              }
+            ]
+          },
+          "mcp_query": {
+            "input_tokens": 1587,
+            "output_tokens": 436,
+            "total_tokens": 2023,
+            "peak_input_tokens": 1019,
+            "catalog_tokens": 91,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 568,
+                "output_tokens": 368
+              },
+              {
+                "input_tokens": 1019,
+                "output_tokens": 68
+              }
+            ]
+          },
+          "v2": {
+            "input_tokens": 1982,
+            "output_tokens": 487,
+            "total_tokens": 2469,
+            "peak_input_tokens": 1245,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 737,
+                "output_tokens": 419
+              },
+              {
+                "input_tokens": 1245,
+                "output_tokens": 68
+              }
+            ]
+          },
+          "mcp_tools": {
+            "input_tokens": 4250,
+            "output_tokens": 1192,
+            "total_tokens": 5442,
+            "peak_input_tokens": 3705,
+            "catalog_tokens": 68,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 545,
+                "output_tokens": 1124
+              },
+              {
+                "input_tokens": 3705,
+                "output_tokens": 68
+              }
+            ]
+          }
+        },
+        "repeated": {
+          "v3_batch": {
+            "input_tokens": 1918,
+            "output_tokens": 437,
+            "total_tokens": 2355,
+            "peak_input_tokens": 1188,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 730,
+                "output_tokens": 412
+              },
+              {
+                "input_tokens": 1188,
+                "output_tokens": 25
+              }
+            ]
+          },
+          "mcp_query": {
+            "input_tokens": 1523,
+            "output_tokens": 386,
+            "total_tokens": 1909,
+            "peak_input_tokens": 962,
+            "catalog_tokens": 91,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 561,
+                "output_tokens": 361
+              },
+              {
+                "input_tokens": 962,
+                "output_tokens": 25
+              }
+            ]
+          },
+          "v2": {
+            "input_tokens": 1918,
+            "output_tokens": 437,
+            "total_tokens": 2355,
+            "peak_input_tokens": 1188,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 730,
+                "output_tokens": 412
+              },
+              {
+                "input_tokens": 1188,
+                "output_tokens": 25
+              }
+            ]
+          },
+          "v2_chunks": {
+            "input_tokens": 1918,
+            "output_tokens": 437,
+            "total_tokens": 2355,
+            "peak_input_tokens": 1188,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 730,
+                "output_tokens": 412
+              },
+              {
+                "input_tokens": 1188,
+                "output_tokens": 25
+              }
+            ]
+          },
+          "v3": {
+            "input_tokens": 1918,
+            "output_tokens": 437,
+            "total_tokens": 2355,
+            "peak_input_tokens": 1188,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 730,
+                "output_tokens": 412
+              },
+              {
+                "input_tokens": 1188,
+                "output_tokens": 25
+              }
+            ]
+          },
+          "v3_push": {
+            "input_tokens": 1918,
+            "output_tokens": 437,
+            "total_tokens": 2355,
+            "peak_input_tokens": 1188,
+            "catalog_tokens": 260,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 730,
+                "output_tokens": 412
+              },
+              {
+                "input_tokens": 1188,
+                "output_tokens": 25
+              }
+            ]
+          },
+          "mcp_tools": {
+            "input_tokens": 4231,
+            "output_tokens": 1142,
+            "total_tokens": 5373,
+            "peak_input_tokens": 3693,
+            "catalog_tokens": 68,
+            "model_turns": 2,
+            "turns": [
+              {
+                "input_tokens": 538,
+                "output_tokens": 1117
+              },
+              {
+                "input_tokens": 3693,
+                "output_tokens": 25
+              }
+            ]
+          }
+        }
+      },
+      "summary": {
+        "single": {
+          "mcp_tools": {
+            "p50_ms": 16.9806,
+            "p95_ms": 18.1126,
+            "routes": {
+              "mcp_tools": 10
+            },
+            "rows": 1.0,
+            "mcp": 1.0,
+            "api": 1.0,
+            "bytes": 61.2,
+            "tokens": 277
+          },
+          "v2": {
+            "p50_ms": 15.23625,
+            "p95_ms": 15.6962,
+            "routes": {
+              "v2": 10
+            },
+            "rows": 1.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 61.2,
+            "tokens": 758
+          },
+          "v3": {
+            "p50_ms": 15.30465,
+            "p95_ms": 16.1419,
+            "routes": {
+              "scalar": 10
+            },
+            "rows": 1.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 61.2,
+            "tokens": 758
+          },
+          "mcp_query": {
+            "p50_ms": 16.1205,
+            "p95_ms": 17.1554,
+            "routes": {
+              "mcp_query": 10
+            },
+            "rows": 1.0,
+            "mcp": 1.0,
+            "api": 1.0,
+            "bytes": 4.1,
+            "tokens": 312
+          },
+          "v2_chunks": {
+            "p50_ms": 15.21915,
+            "p95_ms": 16.1564,
+            "routes": {
+              "v2_chunks": 10
+            },
+            "rows": 1.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 61.2,
+            "tokens": 758
+          },
+          "v3_push": {
+            "p50_ms": 15.003,
+            "p95_ms": 15.543,
+            "routes": {
+              "push": 10
+            },
+            "rows": 1.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 4.1,
+            "tokens": 758
+          }
+        },
+        "fits": {
+          "mcp_tools": {
+            "p50_ms": 86.1632,
+            "p95_ms": 103.1331,
+            "routes": {
+              "mcp_tools": 10
+            },
+            "rows": 24.0,
+            "mcp": 24.0,
+            "api": 24.0,
+            "bytes": 1452.1,
+            "tokens": 1524
+          },
+          "v2": {
+            "p50_ms": 15.6956,
+            "p95_ms": 23.9977,
+            "routes": {
+              "v2": 10
+            },
+            "rows": 24.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 1429.1,
+            "tokens": 1195
+          },
+          "v3": {
+            "p50_ms": 15.41315,
+            "p95_ms": 23.2236,
+            "routes": {
+              "push": 10
+            },
+            "rows": 24.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 63.8,
+            "tokens": 1195
+          },
+          "mcp_query": {
+            "p50_ms": 16.78525,
+            "p95_ms": 28.6971,
+            "routes": {
+              "mcp_query": 10
+            },
+            "rows": 24.0,
+            "mcp": 1.0,
+            "api": 1.0,
+            "bytes": 63.8,
+            "tokens": 749
+          },
+          "v2_chunks": {
+            "p50_ms": 17.76015,
+            "p95_ms": 26.6734,
+            "routes": {
+              "v2_chunks": 10
+            },
+            "rows": 24.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 1429.1,
+            "tokens": 1195
+          },
+          "v3_batch": {
+            "p50_ms": 15.708,
+            "p95_ms": 22.0616,
+            "routes": {
+              "batch": 10
+            },
+            "rows": 24.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 1429.1,
+            "tokens": 1195
+          },
+          "v3_push": {
+            "p50_ms": 15.3286,
+            "p95_ms": 26.4515,
+            "routes": {
+              "push": 10
+            },
+            "rows": 24.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 63.8,
+            "tokens": 1195
+          }
+        },
+        "wide": {
+          "mcp_tools": {
+            "p50_ms": 361.32675,
+            "p95_ms": 450.0009,
+            "routes": {
+              "mcp_tools": 10
+            },
+            "rows": 96.0,
+            "mcp": 96.0,
+            "api": 96.0,
+            "bytes": 5822.5,
+            "tokens": 5442
+          },
+          "v2": {
+            "p50_ms": 365.65035,
+            "p95_ms": 378.2829,
+            "routes": {
+              "v2": 10
+            },
+            "rows": 96.0,
+            "mcp": 0.0,
+            "api": 96.0,
+            "bytes": 5822.5,
+            "tokens": 2469
+          },
+          "v3": {
+            "p50_ms": 30.76325,
+            "p95_ms": 69.6382,
+            "routes": {
+              "batch": 10
+            },
+            "rows": 96.0,
+            "mcp": 0.0,
+            "api": 3.0,
+            "bytes": 5729.5,
+            "tokens": 2469
+          },
+          "mcp_query": {
+            "p50_ms": 16.86965,
+            "p95_ms": 30.0881,
+            "routes": {
+              "mcp_query": 10
+            },
+            "rows": 96.0,
+            "mcp": 1.0,
+            "api": 3.0,
+            "bytes": 248.5,
+            "tokens": 2023
+          },
+          "v2_chunks": {
+            "p50_ms": 23.87785,
+            "p95_ms": 31.289,
+            "routes": {
+              "v2_chunks": 10
+            },
+            "rows": 96.0,
+            "mcp": 0.0,
+            "api": 3.0,
+            "bytes": 5729.5,
+            "tokens": 2469
+          },
+          "v3_batch": {
+            "p50_ms": 29.8185,
+            "p95_ms": 32.4955,
+            "routes": {
+              "batch": 10
+            },
+            "rows": 96.0,
+            "mcp": 0.0,
+            "api": 3.0,
+            "bytes": 5729.5,
+            "tokens": 2469
+          },
+          "v3_push": {
+            "p50_ms": 30.3425,
+            "p95_ms": 35.4637,
+            "routes": {
+              "push": 10
+            },
+            "rows": 96.0,
+            "mcp": 0.0,
+            "api": 3.0,
+            "bytes": 248.5,
+            "tokens": 2469
+          }
+        },
+        "repeated": {
+          "mcp_tools": {
+            "p50_ms": 351.501,
+            "p95_ms": 405.1218,
+            "routes": {
+              "mcp_tools": 10
+            },
+            "rows": 96.0,
+            "mcp": 96.0,
+            "api": 96.0,
+            "bytes": 5824.0,
+            "tokens": 5373
+          },
+          "v2": {
+            "p50_ms": 375.4789,
+            "p95_ms": 377.7469,
+            "routes": {
+              "v2": 10
+            },
+            "rows": 96.0,
+            "mcp": 0.0,
+            "api": 96.0,
+            "bytes": 5824.0,
+            "tokens": 2355
+          },
+          "v3": {
+            "p50_ms": 15.54265,
+            "p95_ms": 29.049,
+            "routes": {
+              "push": 10
+            },
+            "rows": 12.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 26.6,
+            "tokens": 2355
+          },
+          "mcp_query": {
+            "p50_ms": 16.0276,
+            "p95_ms": 28.0059,
+            "routes": {
+              "mcp_query": 10
+            },
+            "rows": 12.0,
+            "mcp": 1.0,
+            "api": 1.0,
+            "bytes": 26.6,
+            "tokens": 1909
+          },
+          "v2_chunks": {
+            "p50_ms": 27.2969,
+            "p95_ms": 30.3431,
+            "routes": {
+              "v2_chunks": 10
+            },
+            "rows": 96.0,
+            "mcp": 0.0,
+            "api": 3.0,
+            "bytes": 5731.0,
+            "tokens": 2355
+          },
+          "v3_batch": {
+            "p50_ms": 14.96245,
+            "p95_ms": 28.3796,
+            "routes": {
+              "batch": 10
+            },
+            "rows": 12.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 717.0,
+            "tokens": 2355
+          },
+          "v3_push": {
+            "p50_ms": 15.3076,
+            "p95_ms": 28.5004,
+            "routes": {
+              "push": 10
+            },
+            "rows": 12.0,
+            "mcp": 0.0,
+            "api": 1.0,
+            "bytes": 26.6,
+            "tokens": 2355
+          }
+        }
+      },
+      "samples": {
+        "single": {
+          "mcp_tools": [
+            {
+              "ns": 16269900,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 61
+            },
+            {
+              "ns": 16966100,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 60
+            },
+            {
+              "ns": 17052900,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            },
+            {
+              "ns": 18112600,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 60
+            },
+            {
+              "ns": 16668700,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            },
+            {
+              "ns": 17119300,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            },
+            {
+              "ns": 16063300,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 60
+            },
+            {
+              "ns": 15708000,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 61
+            },
+            {
+              "ns": 16995100,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            },
+            {
+              "ns": 17560600,
+              "route": "mcp_tools",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            }
+          ],
+          "v2": [
+            {
+              "ns": 14540500,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 61
+            },
+            {
+              "ns": 12977600,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 60
+            },
+            {
+              "ns": 15409200,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            },
+            {
+              "ns": 14931600,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 60
+            },
+            {
+              "ns": 15696200,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            },
+            {
+              "ns": 15063300,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            },
+            {
+              "ns": 15675200,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 60
+            },
+            {
+              "ns": 15634500,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 61
+            },
+            {
+              "ns": 14676300,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            },
+            {
+              "ns": 15544600,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            }
+          ],
+          "v3": [
+            {
+              "ns": 14513200,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 61
+            },
+            {
+              "ns": 16141900,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 60
+            },
+            {
+              "ns": 14482000,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            },
+            {
+              "ns": 14561200,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 60
+            },
+            {
+              "ns": 15653700,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            },
+            {
+              "ns": 15154000,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            },
+            {
+              "ns": 15706300,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 60
+            },
+            {
+              "ns": 14056700,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 61
+            },
+            {
+              "ns": 15991900,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            },
+            {
+              "ns": 15455300,
+              "route": "scalar",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            }
+          ],
+          "mcp_query": [
+            {
+              "ns": 14690800,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 15727000,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 12
+            },
+            {
+              "ns": 15734200,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 14979800,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 16741600,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 17155400,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 16506800,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 15410100,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 13
+            },
+            {
+              "ns": 16711600,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 16829200,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            }
+          ],
+          "v2_chunks": [
+            {
+              "ns": 14660700,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 61
+            },
+            {
+              "ns": 14017200,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 60
+            },
+            {
+              "ns": 15989800,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            },
+            {
+              "ns": 15293700,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 60
+            },
+            {
+              "ns": 14079000,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            },
+            {
+              "ns": 15431800,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            },
+            {
+              "ns": 15186400,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 60
+            },
+            {
+              "ns": 15192900,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 61
+            },
+            {
+              "ns": 15245400,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            },
+            {
+              "ns": 16156400,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 62
+            }
+          ],
+          "v3_push": [
+            {
+              "ns": 15380900,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 15506200,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 12
+            },
+            {
+              "ns": 13675000,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 14686800,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 15543000,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 15295500,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 13760700,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 15150200,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 13
+            },
+            {
+              "ns": 14855800,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            },
+            {
+              "ns": 13205100,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 1,
+              "bytes": 2
+            }
+          ]
+        },
+        "fits": {
+          "mcp_tools": [
+            {
+              "ns": 88605700,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 1449
+            },
+            {
+              "ns": 86141100,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 1450
+            },
+            {
+              "ns": 103133100,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 1456
+            },
+            {
+              "ns": 83848000,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 1458
+            },
+            {
+              "ns": 85151600,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 1443
+            },
+            {
+              "ns": 85214800,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 1459
+            },
+            {
+              "ns": 98053600,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 1450
+            },
+            {
+              "ns": 90455100,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 1456
+            },
+            {
+              "ns": 84907800,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 1449
+            },
+            {
+              "ns": 86185300,
+              "route": "mcp_tools",
+              "mcp": 24,
+              "api": 24,
+              "rows": 24,
+              "bytes": 1451
+            }
+          ],
+          "v2": [
+            {
+              "ns": 21166800,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1426
+            },
+            {
+              "ns": 16486200,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1427
+            },
+            {
+              "ns": 15820100,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1433
+            },
+            {
+              "ns": 15571100,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1435
+            },
+            {
+              "ns": 15495300,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1420
+            },
+            {
+              "ns": 22389100,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1436
+            },
+            {
+              "ns": 15007200,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1427
+            },
+            {
+              "ns": 14845100,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1433
+            },
+            {
+              "ns": 23997700,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1426
+            },
+            {
+              "ns": 14905300,
+              "route": "v2",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1428
+            }
+          ],
+          "v3": [
+            {
+              "ns": 15460000,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 123
+            },
+            {
+              "ns": 12448900,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 50
+            },
+            {
+              "ns": 14205800,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 86
+            },
+            {
+              "ns": 15366300,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 49
+            },
+            {
+              "ns": 14704300,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 59
+            },
+            {
+              "ns": 15740500,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 36
+            },
+            {
+              "ns": 13981400,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 26
+            },
+            {
+              "ns": 16680200,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 74
+            },
+            {
+              "ns": 16384600,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 60
+            },
+            {
+              "ns": 23223600,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 75
+            }
+          ],
+          "mcp_query": [
+            {
+              "ns": 15337500,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 123
+            },
+            {
+              "ns": 16556600,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 50
+            },
+            {
+              "ns": 16490600,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 86
+            },
+            {
+              "ns": 16258700,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 49
+            },
+            {
+              "ns": 17013900,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 59
+            },
+            {
+              "ns": 17015100,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 36
+            },
+            {
+              "ns": 17175400,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 26
+            },
+            {
+              "ns": 16074500,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 74
+            },
+            {
+              "ns": 28697100,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 60
+            },
+            {
+              "ns": 27713700,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 24,
+              "bytes": 75
+            }
+          ],
+          "v2_chunks": [
+            {
+              "ns": 14151600,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1426
+            },
+            {
+              "ns": 22383700,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1427
+            },
+            {
+              "ns": 14577600,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1433
+            },
+            {
+              "ns": 25455600,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1435
+            },
+            {
+              "ns": 26673400,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1420
+            },
+            {
+              "ns": 12730000,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1436
+            },
+            {
+              "ns": 26607700,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1427
+            },
+            {
+              "ns": 19839800,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1433
+            },
+            {
+              "ns": 15680500,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1426
+            },
+            {
+              "ns": 15550000,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1428
+            }
+          ],
+          "v3_batch": [
+            {
+              "ns": 16031400,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1426
+            },
+            {
+              "ns": 15938000,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1427
+            },
+            {
+              "ns": 15223300,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1433
+            },
+            {
+              "ns": 15798100,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1435
+            },
+            {
+              "ns": 22061600,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1420
+            },
+            {
+              "ns": 15134600,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1436
+            },
+            {
+              "ns": 11884800,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1427
+            },
+            {
+              "ns": 15629100,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1433
+            },
+            {
+              "ns": 14305600,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1426
+            },
+            {
+              "ns": 15786900,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 1428
+            }
+          ],
+          "v3_push": [
+            {
+              "ns": 14398000,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 123
+            },
+            {
+              "ns": 15216400,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 50
+            },
+            {
+              "ns": 15833000,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 86
+            },
+            {
+              "ns": 18129300,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 49
+            },
+            {
+              "ns": 15158900,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 59
+            },
+            {
+              "ns": 15440800,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 36
+            },
+            {
+              "ns": 15862100,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 26
+            },
+            {
+              "ns": 26451500,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 74
+            },
+            {
+              "ns": 14829500,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 60
+            },
+            {
+              "ns": 14365800,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 24,
+              "bytes": 75
+            }
+          ]
+        },
+        "wide": {
+          "mcp_tools": [
+            {
+              "ns": 370383300,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5821
+            },
+            {
+              "ns": 353740000,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5826
+            },
+            {
+              "ns": 362637000,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5815
+            },
+            {
+              "ns": 300899400,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5833
+            },
+            {
+              "ns": 450000900,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5815
+            },
+            {
+              "ns": 352937700,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5827
+            },
+            {
+              "ns": 396849500,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5821
+            },
+            {
+              "ns": 360016500,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5827
+            },
+            {
+              "ns": 384014300,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5818
+            },
+            {
+              "ns": 350722800,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5822
+            }
+          ],
+          "v2": [
+            {
+              "ns": 374301400,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5821
+            },
+            {
+              "ns": 358079200,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5826
+            },
+            {
+              "ns": 373221500,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5815
+            },
+            {
+              "ns": 294778200,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5833
+            },
+            {
+              "ns": 297907400,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5815
+            },
+            {
+              "ns": 337938600,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5827
+            },
+            {
+              "ns": 348105600,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5821
+            },
+            {
+              "ns": 378282900,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5827
+            },
+            {
+              "ns": 377544900,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5818
+            },
+            {
+              "ns": 376739000,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5822
+            }
+          ],
+          "v3": [
+            {
+              "ns": 30437700,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5728
+            },
+            {
+              "ns": 31362900,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5733
+            },
+            {
+              "ns": 29755500,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5722
+            },
+            {
+              "ns": 69638200,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5740
+            },
+            {
+              "ns": 29988400,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5722
+            },
+            {
+              "ns": 30567500,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5734
+            },
+            {
+              "ns": 28319500,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5728
+            },
+            {
+              "ns": 30959000,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5734
+            },
+            {
+              "ns": 31072500,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5725
+            },
+            {
+              "ns": 34827800,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5729
+            }
+          ],
+          "mcp_query": [
+            {
+              "ns": 15284900,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 233
+            },
+            {
+              "ns": 16525100,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 195
+            },
+            {
+              "ns": 17291900,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 274
+            },
+            {
+              "ns": 16389500,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 262
+            },
+            {
+              "ns": 15420600,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 282
+            },
+            {
+              "ns": 30088100,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 159
+            },
+            {
+              "ns": 17133500,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 299
+            },
+            {
+              "ns": 24894700,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 224
+            },
+            {
+              "ns": 28425700,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 282
+            },
+            {
+              "ns": 16605800,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 3,
+              "rows": 96,
+              "bytes": 275
+            }
+          ],
+          "v2_chunks": [
+            {
+              "ns": 23938200,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5728
+            },
+            {
+              "ns": 14472400,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5733
+            },
+            {
+              "ns": 31289000,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5722
+            },
+            {
+              "ns": 28983000,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5740
+            },
+            {
+              "ns": 23817500,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5722
+            },
+            {
+              "ns": 30813800,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5734
+            },
+            {
+              "ns": 8103100,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5728
+            },
+            {
+              "ns": 28354600,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5734
+            },
+            {
+              "ns": 23641100,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5725
+            },
+            {
+              "ns": 23460900,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5729
+            }
+          ],
+          "v3_batch": [
+            {
+              "ns": 30120600,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5728
+            },
+            {
+              "ns": 15606600,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5733
+            },
+            {
+              "ns": 25641000,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5722
+            },
+            {
+              "ns": 16016200,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5740
+            },
+            {
+              "ns": 31805000,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5722
+            },
+            {
+              "ns": 30904700,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5734
+            },
+            {
+              "ns": 30878300,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5728
+            },
+            {
+              "ns": 29516400,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5734
+            },
+            {
+              "ns": 32495500,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5725
+            },
+            {
+              "ns": 28335200,
+              "route": "batch",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5729
+            }
+          ],
+          "v3_push": [
+            {
+              "ns": 30483200,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 233
+            },
+            {
+              "ns": 27926900,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 195
+            },
+            {
+              "ns": 29811900,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 274
+            },
+            {
+              "ns": 31263900,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 262
+            },
+            {
+              "ns": 30683400,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 282
+            },
+            {
+              "ns": 35463700,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 159
+            },
+            {
+              "ns": 30201800,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 299
+            },
+            {
+              "ns": 30869000,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 224
+            },
+            {
+              "ns": 29939300,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 282
+            },
+            {
+              "ns": 15529700,
+              "route": "push",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 275
+            }
+          ]
+        },
+        "repeated": {
+          "mcp_tools": [
+            {
+              "ns": 352470600,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5824
+            },
+            {
+              "ns": 405121800,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5832
+            },
+            {
+              "ns": 350531400,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5808
+            },
+            {
+              "ns": 304252300,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5832
+            },
+            {
+              "ns": 369421600,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5872
+            },
+            {
+              "ns": 375946700,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5848
+            },
+            {
+              "ns": 350261600,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5824
+            },
+            {
+              "ns": 347701600,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5808
+            },
+            {
+              "ns": 384750500,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5784
+            },
+            {
+              "ns": 343813600,
+              "route": "mcp_tools",
+              "mcp": 96,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5808
+            }
+          ],
+          "v2": [
+            {
+              "ns": 346356600,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5824
+            },
+            {
+              "ns": 377746900,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5832
+            },
+            {
+              "ns": 355045100,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5808
+            },
+            {
+              "ns": 375259400,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5832
+            },
+            {
+              "ns": 377040100,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5872
+            },
+            {
+              "ns": 345842400,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5848
+            },
+            {
+              "ns": 363400500,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5824
+            },
+            {
+              "ns": 377650000,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5808
+            },
+            {
+              "ns": 375762800,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5784
+            },
+            {
+              "ns": 375698400,
+              "route": "v2",
+              "mcp": 0,
+              "api": 96,
+              "rows": 96,
+              "bytes": 5808
+            }
+          ],
+          "v3": [
+            {
+              "ns": 13497800,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 12
+            },
+            {
+              "ns": 28384400,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 24
+            },
+            {
+              "ns": 16119600,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 24
+            },
+            {
+              "ns": 14965700,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 25
+            },
+            {
+              "ns": 23299700,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 25
+            },
+            {
+              "ns": 27095500,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 13
+            },
+            {
+              "ns": 29049000,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 35
+            },
+            {
+              "ns": 14252600,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 48
+            },
+            {
+              "ns": 14862100,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 23
+            },
+            {
+              "ns": 14746700,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 37
+            }
+          ],
+          "mcp_query": [
+            {
+              "ns": 15514700,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 12
+            },
+            {
+              "ns": 14783100,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 24
+            },
+            {
+              "ns": 16219700,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 24
+            },
+            {
+              "ns": 16888500,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 25
+            },
+            {
+              "ns": 15283600,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 25
+            },
+            {
+              "ns": 16570600,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 13
+            },
+            {
+              "ns": 28005900,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 35
+            },
+            {
+              "ns": 16872400,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 48
+            },
+            {
+              "ns": 15442300,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 23
+            },
+            {
+              "ns": 15835500,
+              "route": "mcp_query",
+              "mcp": 1,
+              "api": 1,
+              "rows": 12,
+              "bytes": 37
+            }
+          ],
+          "v2_chunks": [
+            {
+              "ns": 28807200,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5731
+            },
+            {
+              "ns": 30343100,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5739
+            },
+            {
+              "ns": 28552000,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5715
+            },
+            {
+              "ns": 20408200,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5739
+            },
+            {
+              "ns": 16324000,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5779
+            },
+            {
+              "ns": 29484100,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5755
+            },
+            {
+              "ns": 27890500,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5731
+            },
+            {
+              "ns": 26703300,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5715
+            },
+            {
+              "ns": 19236500,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5691
+            },
+            {
+              "ns": 16403800,
+              "route": "v2_chunks",
+              "mcp": 0,
+              "api": 3,
+              "rows": 96,
+              "bytes": 5715
+            }
+          ],
+          "v3_batch": [
+            {
+              "ns": 13687100,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 717
+            },
+            {
+              "ns": 18948800,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 718
+            },
+            {
+              "ns": 15048500,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 715
+            },
+            {
+              "ns": 16355900,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 718
+            },
+            {
+              "ns": 13987600,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 723
+            },
+            {
+              "ns": 14356000,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 720
+            },
+            {
+              "ns": 16012300,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 717
+            },
+            {
+              "ns": 28379600,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 715
+            },
+            {
+              "ns": 14440000,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 712
+            },
+            {
+              "ns": 14876400,
+              "route": "batch",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 715
+            }
+          ],
+          "v3_push": [
+            {
+              "ns": 15164400,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 12
+            },
+            {
+              "ns": 14399100,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 24
+            },
+            {
+              "ns": 20286800,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 24
+            },
+            {
+              "ns": 12570600,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 25
+            },
+            {
+              "ns": 15203000,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 25
+            },
+            {
+              "ns": 13323200,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 13
+            },
+            {
+              "ns": 15471700,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 35
+            },
+            {
+              "ns": 15412200,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 48
+            },
+            {
+              "ns": 16085200,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 23
+            },
+            {
+              "ns": 28500400,
+              "route": "push",
+              "mcp": 0,
+              "api": 1,
+              "rows": 12,
+              "bytes": 37
+            }
+          ]
+        }
+      }
+    }
+  },
+  "scans": {
+    "movielens": {
+      "rows": 1000209,
+      "blocks": 32,
+      "threshold": 3,
+      "counts": [
+        4736,
+        5146,
+        4930,
+        5381,
+        4818,
+        6494,
+        4952,
+        6750,
+        5407,
+        4926,
+        5527,
+        5787,
+        4307,
+        4578,
+        4884,
+        4421,
+        4760,
+        5309,
+        5621,
+        5108,
+        5809,
+        5442,
+        4582,
+        5189,
+        5567,
+        3694,
+        4540,
+        5221,
+        4499,
+        5116,
+        5154,
+        5076
+      ],
+      "total": 163731,
+      "runs": 3,
+      "warmups": 1,
+      "seed": 716,
+      "setup": {
+        "server/discover": 1,
+        "tools/list": 1
+      },
+      "protocol": "2026-07-28",
+      "calibration_ms": 1583.8614,
+      "calibration": {
+        "scalar": [
+          193646300,
+          209191700,
+          202348100
+        ],
+        "batch": [
+          201588800,
+          202127700,
+          206245500
+        ],
+        "push": [
+          118535000,
+          122240400,
+          127406900
+        ]
+      },
+      "summary": [
+        {
+          "route": "mcp_tools",
+          "mcp": 32,
+          "sql": 32,
+          "routes": {
+            "scalar": 3
+          },
+          "p50_ms": 311.6181,
+          "p95_ms": 337.5733
+        },
+        {
+          "route": "v2",
+          "mcp": 0,
+          "sql": 1,
+          "routes": {
+            "batch": 3
+          },
+          "p50_ms": 196.7904,
+          "p95_ms": 214.5525
+        },
+        {
+          "route": "v3",
+          "mcp": 0,
+          "sql": 1,
+          "routes": {
+            "push": 3
+          },
+          "p50_ms": 129.453,
+          "p95_ms": 133.0701
+        }
+      ],
+      "samples": {
+        "mcp_tools": [
+          {
+            "ns": 311618100,
+            "mcp": 32,
+            "sql": 32,
+            "chosen": "scalar"
+          },
+          {
+            "ns": 303609000,
+            "mcp": 32,
+            "sql": 32,
+            "chosen": "scalar"
+          },
+          {
+            "ns": 337573300,
+            "mcp": 32,
+            "sql": 32,
+            "chosen": "scalar"
+          }
+        ],
+        "v2": [
+          {
+            "ns": 195570800,
+            "mcp": 0,
+            "sql": 1,
+            "chosen": "batch"
+          },
+          {
+            "ns": 196790400,
+            "mcp": 0,
+            "sql": 1,
+            "chosen": "batch"
+          },
+          {
+            "ns": 214552500,
+            "mcp": 0,
+            "sql": 1,
+            "chosen": "batch"
+          }
+        ],
+        "v3": [
+          {
+            "ns": 133070100,
+            "mcp": 0,
+            "sql": 1,
+            "chosen": "push"
+          },
+          {
+            "ns": 129453000,
+            "mcp": 0,
+            "sql": 1,
+            "chosen": "push"
+          },
+          {
+            "ns": 121462600,
+            "mcp": 0,
+            "sql": 1,
+            "chosen": "push"
+          }
+        ]
+      }
+    },
+    "power": {
+      "rows": 2049280,
+      "blocks": 32,
+      "threshold": 300,
+      "counts": [
+        8165,
+        12921,
+        17312,
+        18863,
+        32076,
+        33485,
+        17177,
+        13440,
+        6464,
+        11525,
+        10453,
+        12910,
+        19021,
+        42843,
+        14881,
+        8894,
+        10361,
+        8822,
+        7835,
+        4645,
+        18236,
+        28283,
+        17711,
+        8835,
+        7449,
+        6277,
+        6651,
+        6825,
+        14680,
+        27463,
+        12854,
+        6824
+      ],
+      "total": 474181,
+      "runs": 3,
+      "warmups": 1,
+      "seed": 716,
+      "setup": {
+        "server/discover": 1,
+        "tools/list": 1
+      },
+      "protocol": "2026-07-28",
+      "calibration_ms": 2354.6114,
+      "calibration": {
+        "scalar": [
+          289840100,
+          327988600,
+          319643500
+        ],
+        "batch": [
+          297207100,
+          326757600,
+          305714800
+        ],
+        "push": [
+          174504200,
+          155753700,
+          156726800
+        ]
+      },
+      "summary": [
+        {
+          "route": "mcp_tools",
+          "mcp": 32,
+          "sql": 32,
+          "routes": {
+            "scalar": 3
+          },
+          "p50_ms": 417.6322,
+          "p95_ms": 440.164
+        },
+        {
+          "route": "v2",
+          "mcp": 0,
+          "sql": 1,
+          "routes": {
+            "batch": 3
+          },
+          "p50_ms": 315.1467,
+          "p95_ms": 333.8646
+        },
+        {
+          "route": "v3",
+          "mcp": 0,
+          "sql": 1,
+          "routes": {
+            "push": 3
+          },
+          "p50_ms": 158.7779,
+          "p95_ms": 163.4629
+        }
+      ],
+      "samples": {
+        "mcp_tools": [
+          {
+            "ns": 397770000,
+            "mcp": 32,
+            "sql": 32,
+            "chosen": "scalar"
+          },
+          {
+            "ns": 417632200,
+            "mcp": 32,
+            "sql": 32,
+            "chosen": "scalar"
+          },
+          {
+            "ns": 440164000,
+            "mcp": 32,
+            "sql": 32,
+            "chosen": "scalar"
+          }
+        ],
+        "v2": [
+          {
+            "ns": 315146700,
+            "mcp": 0,
+            "sql": 1,
+            "chosen": "batch"
+          },
+          {
+            "ns": 333864600,
+            "mcp": 0,
+            "sql": 1,
+            "chosen": "batch"
+          },
+          {
+            "ns": 310648300,
+            "mcp": 0,
+            "sql": 1,
+            "chosen": "batch"
+          }
+        ],
+        "v3": [
+          {
+            "ns": 138662600,
+            "mcp": 0,
+            "sql": 1,
+            "chosen": "push"
+          },
+          {
+            "ns": 163462900,
+            "mcp": 0,
+            "sql": 1,
+            "chosen": "push"
+          },
+          {
+            "ns": 158777900,
+            "mcp": 0,
+            "sql": 1,
+            "chosen": "push"
+          }
+        ]
+      }
+    }
+  }
+}

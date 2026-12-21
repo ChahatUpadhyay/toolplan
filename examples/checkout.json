@@ -1,0 +1,9 @@
+{
+  "steps": [
+    {"id": "cart", "tool": "cart_open"},
+    {"id": "first", "tool": "cart_add", "args": {"cart_id": "$cart.cart_id", "sku": 5, "quantity": 3}},
+    {"id": "second", "tool": "cart_add", "args": {"cart_id": "$first.cart_id", "sku": 9, "quantity": 2}},
+    {"id": "quote", "tool": "cart_checkout", "args": {"cart_id": "$second.cart_id", "revision": "$second.revision"}}
+  ],
+  "output": {"source": "quote"}
+}
