@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .harness import Task, open_db, session
 from .inference import MODEL, EFFORT, generate
+from .provenance import start_capture
 
 LIVE_ARMS = ("v3", "mcp", "v2_tuned", "mcp_query")
 CASES = {
@@ -52,12 +53,19 @@ def same(a, b):
     return json.dumps(a, sort_keys=True, allow_nan=False) == json.dumps(b, sort_keys=True, allow_nan=False)
 
 
+def has_usage(turn):
+    usage = turn["usage"]
+    return (all(type(usage.get(key)) is int and usage[key] >= 0
+                for key in ("input_tokens", "output_tokens", "cached_input_tokens"))
+            and usage["cached_input_tokens"] <= usage["input_tokens"])
+
+
 async def workflow(h, case, arm, expected, infer=generate):
     _, task, _, extreme = CASES[case]
     payload = request(case, arm, h.catalog(arm))
     first = await asyncio.to_thread(infer, payload)
     turns = [dict(first, prompt=payload)]
-    failure = first["error"]
+    failure = first["error"] or (None if has_usage(first) else "incomplete token usage")
     traffic = None
     if not failure and not same(first["response"], {"calls": task.calls(arm)}):
         failure = "planner did not match allowlisted reads"
@@ -72,7 +80,7 @@ async def workflow(h, case, arm, expected, infer=generate):
         }
         second = await asyncio.to_thread(infer, followup)
         turns.append(dict(second, prompt=followup))
-        failure = second["error"]
+        failure = second["error"] or (None if has_usage(second) else "incomplete token usage")
         if not failure and not same(second["response"], expected_final(task, expected, extreme)):
             failure = "incorrect final answer"
     cli = sum(r["elapsed_ms"] for r in turns)
@@ -81,13 +89,13 @@ async def workflow(h, case, arm, expected, infer=generate):
              for key in ("input_tokens", "output_tokens", "cached_input_tokens", "reasoning_output_tokens")}
     return {"case": case, "arm": arm, "correct": not failure, "error": failure,
             "expected": expected_final(task, expected, extreme), "turns": turns, "traffic": traffic,
-            "usage": usage, "usage_complete": all(bool(t["usage"]) for t in turns),
+            "usage": usage, "usage_complete": all(has_usage(t) for t in turns),
             "cli_ms": cli, "tool_ms": tool, "total_ms": cli + tool}
 
 
 async def run(args):
     path = args.out / ("live-" + args.case + ".json")
-    path.parent.mkdir(parents=True, exist_ok=True)
+    source_id = start_capture(args.out)
     if path.exists():
         raise FileExistsError("Use a fresh output folder to retain all previous attempts")
     size, task, _, _ = CASES[args.case]
@@ -95,7 +103,7 @@ async def run(args):
     random.Random(args.seed + list(CASES).index(args.case)).shuffle(order)
     data = {"requested_model": MODEL, "reasoning_effort": EFFORT, "seed": args.seed,
             "version": subprocess.check_output(["codex", "--version"], text=True).strip(),
-            "size": size, "order": order, "case": args.case, "runs": []}
+            "size": size, "order": order, "case": args.case, "runs": [], "source_id": source_id}
     with open_db(args.db) as db:
         if db.execute("SELECT count(*) FROM trips WHERE id BETWEEN 1 AND ?", [size]).fetchone()[0] != size:
             raise ValueError("Incomplete database")

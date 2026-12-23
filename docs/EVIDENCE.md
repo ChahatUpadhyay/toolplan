@@ -16,7 +16,7 @@ The [fixture](../scale/proof.py) creates 2,000 synthetic rows. Partition 1 has o
 python -m scale.audit --summary-only
 ```
 
-This checks the [runtime hashes](../scale/results/runtime.json), source coverage in the [manifest](../scale/results/sources.json), saved timings, derived statistics, paired bootstrap ratios and [rendered report](../scale/results/REPORT.md). It uses the stored samples without reading the trip rows.
+This checks the local evidence against the [97-file v3 manifest](../evidence/v3/manifest.json), verifies the [token and execution scorecard](../evidence/v3/scorecard.json) and runs the original auditor in a temporary copy of the pinned revision. That auditor checks [runtime hashes](../scale/results/runtime.json), source coverage in the [manifest](../scale/results/sources.json), saved timings, derived statistics, paired bootstrap ratios and the [rendered report](../scale/results/REPORT.md). It uses stored samples without reading the trip rows. [Phase 0](PHASE_0.md) describes offline archives, candidate-only verification and failure modes.
 
 Each entry under `observations.full` in the [100M measurements](../scale/results/bench-100m.json) contains a task, execution order, expected answer and per-method observations. To inspect the median independently, run the following Python snippet from the repository root.
 

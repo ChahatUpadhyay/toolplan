@@ -2,7 +2,7 @@
 
 [Benchmark report](results/REPORT.md) · [Pinned source manifest](results/sources.json) · [Runtime hashes](results/runtime.json)
 
-This experiment compares the released Toolplan v3 optimizer with tuned v2, the official MCP SDK, and specialized SQL controls. The original lab used its own Git checkout, environment and cache on one Windows host. In this repository the lab and core tests use the same verified runtime files. Run all commands from the repository root. [Project guide](../README.md)
+This experiment compares the released Toolplan v3 optimizer with tuned v2, the official MCP SDK, and specialized SQL controls. The original lab used its own Git checkout, environment and cache on one Windows host. The [historical audit](../docs/PHASE_0.md) uses that pinned source independently of the candidate. Run all commands from the repository root. [Project guide](../README.md)
 
 ## What carried over to a larger database
 
@@ -53,18 +53,21 @@ Use Python 3.12 from the repository root. The commands below assume Windows.
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock
-.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m scale.token_cache --download
+.\.venv\Scripts\python.exe -m scale.token_cache --pytest -q
 ```
 
-The lock file records the measured Windows environment. For a different OS, install requirements.txt. Preparation needs internet access to TLC and a few GB of free space. The tokenizer may fetch its public vocabulary the first time. The release excludes databases, raw downloads, credentials and the Python environment. The benchmark does not require a running database server.
+The lock file records the measured Windows environment. For a different OS, install requirements.txt. Preparation needs internet access to TLC and a few GB of free space. Omit `--download` if a verified tokenizer cache is already available. The release excludes databases, raw downloads, credentials and the Python environment. The benchmark does not require a running database server.
+
+The next commands create a **new candidate capture** using the legacy workload definitions. The benchmark records its own source, environment and data manifest. Use a fresh directory each time. Copying v3's runtime manifest over the new one invalidates the capture. The tools-only audit reads the full database without calling a model.
 
 ```powershell
 .\.venv\Scripts\python.exe -m scale.prepare
 .\.venv\Scripts\python.exe -m scale.bench --runs 9 --seed 842 --out rerun
-Copy-Item -LiteralPath scale/results/sources.json,scale/results/runtime.json -Destination rerun
+.\.venv\Scripts\python.exe -m scale.audit --tools-only --out rerun
 ```
 
-The three scale.live commands below use the signed-in Codex CLI and consume account usage. They refuse to overwrite prior attempts. Use a fresh output directory for a new run. They work against the single complete table. The original fare and distance jobs used separate 10M and 50M prefix files. The audit rechecks their answers against the final 100M table.
+The optional legacy live commands below use the signed-in Codex CLI and consume account usage. They are outside Phase 0 and are separate from [the proposed Phase 6 pilot](../docs/EVALUATION.md). Continue in the same run directory and checkout. They refuse to overwrite prior attempts. The original fare and distance jobs used separate 10M and 50M prefix files. The audit rechecks their answers against the final 100M table.
 
 ```powershell
 .\.venv\Scripts\python.exe -m scale.live fare --out rerun

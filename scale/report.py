@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .bench import SIZES, WORKLOADS, totals, ratio_ci
 from .harness import ARMS
-from .live import CASES, LIVE_ARMS
+from .live import CASES, LIVE_ARMS, has_usage
 
 LABEL = {"mcp": "MCP per part", "v2_tuned": "Tuned v2", "v3": "V3 auto",
          "v2_project": "V2 + SQL", "mcp_query": "MCP query"}
@@ -25,6 +25,12 @@ def render(folder):
     probe = live["fare"]
     planned = sum(len(s) * len(ARMS) for r in data.values() for s in r["observations"].values())
     completed = [run for case in live.values() for run in case["runs"]]
+    for row in completed:
+        turns = row["turns"]
+        if (not turns or not row["usage_complete"] or not all(map(has_usage, turns))
+                or any(row["usage"][key] != sum(t["usage"][key] for t in turns)
+                       for key in ("input_tokens", "cached_input_tokens", "output_tokens"))):
+            raise ValueError("Incomplete or inconsistent scored token accounting")
     ok = sum(r["correct"] for r in completed)
     lines = [
         "# Toolplan at 10M, 50M and 100M real trips", "",
@@ -83,8 +89,7 @@ def render(folder):
     lines += ["", "Input includes cached tokens. Reasoning tokens, when present, are part of output. "
               "CLI times include launching the client, authentication, transmission, inference and any "
               "service waits. Total time adds measured tool dispatch. Discovery, oracle computation and "
-              "local answer checks are outside the timers. Some live calls overlapped the acquisition of "
-              "later months, so differences in elapsed model time cannot be attributed to the runtime.",
+              "local answer checks are outside the timers. This pilot cannot isolate model latency.",
               "", "### Live totals", "",
               "| Route | Correct | CLI input + output | Uncached input | Tool ms | Sum of elapsed s |",
               "|---|---:|---:|---:|---:|---:|"]
@@ -141,7 +146,10 @@ def render(folder):
 
 
 if __name__ == "__main__":
+    from .provenance import check_capture
+
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=Path("scale/results"))
+    parser.add_argument("--out", type=Path, default=Path("runs/scale"))
     args = parser.parse_args()
+    check_capture(args.out)
     (args.out / "REPORT.md").write_text(render(args.out), encoding="utf-8")

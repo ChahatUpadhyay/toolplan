@@ -14,6 +14,7 @@ from pathlib import Path
 from toolplan.benchmark import _summary
 from toolplan.tokens import replay
 from .harness import ARMS, CAP, PARTS, WIDTH, Task, open_db, session
+from .provenance import start_capture
 
 SIZES = (10_000_000, 50_000_000, 100_000_000)
 WORKLOADS = ("one", "full", "repeat")
@@ -80,7 +81,10 @@ async def measure(db, size, runs, seed):
 async def run(args):
     if args.runs < 1 or args.runs > 100:
         raise ValueError("runs must be in 1..100")
-    args.out.mkdir(parents=True, exist_ok=True)
+    source_id = start_capture(args.out)
+    if len(set(args.sizes)) != len(args.sizes) or any(
+            (args.out / f"bench-{size//1_000_000}m.json").exists() for size in args.sizes):
+        raise FileExistsError("Use a fresh folder or request only unmeasured sizes")
     meta = {key: version(key) for key in ("duckdb", "mcp", "tiktoken")}
     meta.update(os=platform.system(), python=platform.python_version(), threads=4,
                 partitions=PARTS, provider_cap=CAP, concurrency=WIDTH)
@@ -90,16 +94,23 @@ async def run(args):
                 raise ValueError("Database incomplete")
             result = await measure(db, size, args.runs, args.seed)
             path = args.out / f"bench-{size//1_000_000}m.json"
-            path.write_text(json.dumps(dict(result, environment=meta), indent=2) + "\n", encoding="utf-8")
+            with path.open("x", encoding="utf-8") as out:
+                json.dump(dict(result, environment=meta, source_id=source_id), out, indent=2)
+                out.write("\n")
 
 
 if __name__ == "__main__":
+    import os
     import tiktoken
+    from .token_cache import prepare
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, default=Path(".data/trips.duckdb"))
     parser.add_argument("--out", type=Path, default=Path("runs/scale"))
     parser.add_argument("--sizes", type=int, choices=SIZES, nargs="+", default=SIZES)
     parser.add_argument("--runs", type=int, default=9)
     parser.add_argument("--seed", type=int, default=842)
+    args = parser.parse_args()
+    os.environ["TIKTOKEN_CACHE_DIR"] = str(prepare())
     tiktoken.get_encoding("o200k_base")
-    asyncio.run(run(parser.parse_args()))
+    asyncio.run(run(args))

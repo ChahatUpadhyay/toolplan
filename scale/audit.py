@@ -1,18 +1,16 @@
-"""Verify the frozen runtime, source prefix, tool measurements and model receipts offline."""
+"""Audit bundled v3 in isolation, or require source-bound results for a candidate."""
 
 import argparse
 from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 
-from .bench import SIZES, WORKLOADS, workload
-from .harness import ARMS, CAP, Provider, open_db
-from .live import CASES, LIVE_ARMS, MODEL, EFFORT, expected_final, same
-from .prepare import digest, fingerprints, validate
-from .report import render, read
+from .baseline import verify, verify_mirror
+from .provenance import PUBLISHED, check_capture
 
 
 def check_traffic(row, arm, task):
+    from .harness import CAP
     count = len(task.parts) if arm == "mcp" else len(set(task.parts))
     assert row["ranges"] == count
     assert row["sql"] == (count if row["route"] in ("scalar", "mcp") else (count + CAP - 1) // CAP)
@@ -23,10 +21,22 @@ def check_traffic(row, arm, task):
 def audit(args):
     if not __debug__:
         raise RuntimeError("Run without -O to enable audit assertions")
-    folder = args.out
-    runtime = read(folder, "runtime.json")
-    for name, sha in runtime["modules"].items():
-        assert digest(Path(name)) == sha, name
+    folder = args.out.resolve()
+    if folder == PUBLISHED.resolve():
+        if args.tools_only:
+            raise ValueError("Use --tools-only with --out pointing to a candidate capture")
+        verify_mirror()
+        verify(db=None if args.summary_only else args.db)
+        return
+
+    # Keep current runtime imports out of the historical execution path.
+    source_id = check_capture(folder)
+    from .bench import SIZES, WORKLOADS, ratio_ci, totals, workload
+    from .harness import ARMS, Provider, open_db
+    from .live import CASES, LIVE_ARMS, MODEL, EFFORT, expected_final, same
+    from .prepare import fingerprints, validate
+    from .report import render, read
+
     meta = read(folder, "sources.json")
     offset = 0
     for file in meta["files"]:
@@ -39,8 +49,8 @@ def audit(args):
         # Recompute the table and bootstrap ratios from the packaged samples.
         # This mode does not independently re-evaluate SQL or CLI answers.
         assert (folder / "REPORT.md").read_text(encoding="utf8") == render(folder)
-        print(f"Verified {len(runtime['modules'])} runtime files, manifest coverage and "
-              "the report against saved samples. Source rows were not queried.")
+        print(f"Verified candidate {source_id}, manifest coverage and the report against "
+              "saved samples. Source rows were not queried.")
         return
     counts = Counter()
     with open_db(args.db) as db:
@@ -49,9 +59,15 @@ def audit(args):
         for size in SIZES:
             source = Provider(db, size)
             record = read(folder, f"bench-{size//1_000_000}m.json")
-            assert record["size"] == size
+            assert record["size"] == size and 1 <= record["runs"] <= 100
             for shape in WORKLOADS:
-                for i, row in enumerate(record["observations"][shape]):
+                rows = record["observations"][shape]
+                assert len(rows) == record["runs"] and totals(rows) == record["summary"][shape]
+                for arm in ARMS:
+                    if arm != "v3":
+                        assert record["ratios"][shape][arm] == ratio_ci(rows, arm)
+                for i, row in enumerate(rows):
+                    assert row["trial"] == i
                     task = workload(shape, i)
                     assert same(row["task"], asdict(task))
                     assert source.oracle(task) == row["answer"]
@@ -61,6 +77,10 @@ def audit(args):
                         assert row[arm]["tokens"] > 0
                         counts["timed"] += 1
                     assert row["v2_tuned"]["tokens"] == row["v3"]["tokens"]
+        if args.tools_only:
+            print(f"Verified candidate {source_id}, {offset:,} rows and {counts['timed']} tool trials. "
+                  "Live observations were not evaluated.")
+            return
         blocks = [(read(folder, f"live-{case}.json"), True) for case in CASES]
         blocks.extend((read(folder, path.relative_to(folder)), False)
                       for path in (folder / "attempts").glob("*.json"))
@@ -105,7 +125,11 @@ def audit(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, default=Path(".data/trips.duckdb"))
-    parser.add_argument("--out", type=Path, default=Path("scale/results"))
-    parser.add_argument("--summary-only", action="store_true",
-                        help="check saved measurements and runtime hashes without the database")
+    parser.add_argument("--out", type=Path, default=PUBLISHED,
+                        help="Default checks pinned v3. Use a run directory to check the candidate.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--summary-only", action="store_true",
+                      help="check saved measurements and runtime hashes without the database")
+    mode.add_argument("--tools-only", action="store_true",
+                      help="check all three candidate tool matrices against the DB without live files")
     audit(parser.parse_args())

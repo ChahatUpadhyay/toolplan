@@ -4,6 +4,10 @@ Compile an LLM's JSON plan into a checked sequence of Python or MCP tool calls. 
 
 **Working research prototype** · Python 3.12 · [Apache-2.0](LICENSE) · [Connect your tools](docs/INTEGRATION.md) · [Benchmark evidence](docs/EVIDENCE.md)
 
+**V4 development branch** · [Phase 0 verification](docs/PHASE_0.md) · [Evaluation protocol](docs/EVALUATION.md) · [Release plan](FINAL_RELEASE_PLAN.md) · [Architecture](Architecture.md)
+
+Phase 0 preserves the v3 baseline. Future candidates must meet both the token and execution targets. All measured performance below is from v3.
+
 ## Quick start
 
 Use Git and Python 3.12. Run commands from the cloned directory. The examples below use synthetic data, an in-memory database and a local MCP server. No API key, account, external database or inference call is needed.
@@ -82,7 +86,8 @@ On 100M rows, v3 was 2.95× faster than tuned v2 and approached the hand-written
 
 | Goal | Start here |
 |---|---|
-| Run tests | `python -m pytest -q`. The first run may fetch the public tokenizer vocabulary. |
+| Run tests | Prime the public tokenizer once with `python -m scale.token_cache --download` if missing. Then run `python -m scale.token_cache --pytest -q` offline. |
+| Validate the pinned v3 tree and its original tests | `python -m scale.baseline --proof --tests` with the same verified cache. See [offline setup](docs/PHASE_0.md). |
 | Check the reported results without downloading the data | [Evidence guide](docs/EVIDENCE.md) |
 | Understand JSON plans, dependencies and writes | [Runtime and MCP adapter](MVP.md) |
 | Inspect the optimizer and its limits | [V3 guide](V3.md) |

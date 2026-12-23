@@ -1,0 +1,178 @@
+# Toolplan final release plan
+
+**Phase 0 complete · Proposed release v4.0.0 · [Verification record](docs/PHASE_0.md)**
+
+Baseline [Toolplan v3 at 9007920](https://github.com/ChahatUpadhyay/toolplan/tree/9007920c0c7320638e9542e2dfecb8a904a1aea9) · [Apache-2.0](LICENSE) · [Current quick start](README.md) · [Original design](BLUEPRINT.md) · [Architecture and flow diagrams](Architecture.md)
+
+## Release decision
+
+**Keep the compiler and the MCP adapter. Make the optimizer predictable, and reduce what crosses the model boundary.** The strongest result so far is that a general plan can approach a hand-written query without the caller choosing SQL. The largest unresolved question is whether an agent can finish real tasks with fewer tokens and less waiting while preserving correctness.
+
+The proposed first stable release is a Python library and CLI that a developer can install, connect to existing tools, inspect before execution and measure against a direct implementation. A simple lookup should stay simple. A large workflow should move filtering and aggregation close to the data. A workflow that changes state should stop safely when the outcome is uncertain.
+
+**Joint primary goals** — reduce uncached input tokens per correct task and keep tool execution competitive with an equivalent tuned route. Both must pass the [frozen evaluation protocol](docs/EVALUATION.md). A win on either measure cannot compensate for a loss on the other.
+
+**Next checkpoint** — Phase 1 starts with the public contract and v3 compatibility fixtures. The [handoff](docs/PHASE_0.md#phase-1-checklist) lists the work before any change in runtime behavior. The experiment and release decisions remain separate.
+
+| Release checkpoint | Phases | Decision |
+|---|---|---|
+| Reproducible foundation | 0–1 | Can another developer install the package and verify v3 independently? |
+| Reliable execution | 2–3 | Can we explain and bound each call, including a failed write? |
+| Real applications | 4–5 | Which tasks benefit from a smaller model interface or a new provider? |
+| Release candidate | 6–7 | Which features and performance claims have enough evidence to ship? |
+
+## 1. What we have achieved
+
+| Milestone | Working today | What the evidence establishes |
+|---|---|---|
+| [Compiler and native bindings](MVP.md) | Closed JSON plan language, dependency checks, bounded parallel reads, references, ordered writes and registered Python functions | On the [stdio checkout fixture](results/REPORT.md), grouping the workflow reduced replayed model turns from 5 to 2. Sending the entire plan through MCP reduced tool exchanges from 4 to 1. |
+| [MCP compatibility](docs/INTEGRATION.md) | Official SDK over stdio and Streamable HTTP, individual tools and whole-plan dispatch | In the [31-item HTTP experiment](results/HTTP.md), one MCP plan still made 31 provider requests. A bulk binding made one. Native median execution fell from 404 to 92 ms with batching under injected delays. |
+| [V3 optimization](V3.md) | Reuse eligible reads within a run, split batches to provider limits, restore order and duplicates, push supported terminal expressions into SQL, choose among eligible routes | [SQLite trials](results/V3.md) and a [held-out MovieLens trace](results/EVENTS.md) show why oversized requests and cold routing matter. A manually tuned implementation can still win. |
+| [Large-data validation](scale/results/REPORT.md) | 10M, 50M and 100M real NYC taxi records, five methods, three workload shapes and nine paired repetitions | All 405 timed executions matched independent answers. The three sizes are nested samples from one snapshot, on one Windows machine with warm DuckDB data and loopback HTTP. |
+| [Live model pilot](scale/results/REPORT.md#live-inference) | Three constrained questions across four routes, two CLI turns, host-validated requests and aggregate answers | 11/12 scored attempts were correct. V3, tuned v2 and per-part MCP each scored 3/3. The specialized MCP route scored 2/3 after a CLI failure. A successful diagnostic remains separate. |
+| [Public proof of concept](docs/EVIDENCE.md) | Source, license, examples, source manifests, benchmark samples, reports and a small database proof | This review verified all 23 runtime files and the saved report with `python -m scale.audit --summary-only`. All 166 existing tests passed with the tokenizer vocabulary available. The review did not rerun the 100M queries or live model calls. |
+
+### Where the advantage comes from
+
+Median tool time in milliseconds for 20 unique partitions. [Source and raw samples](scale/results/REPORT.md#execution-only)
+
+| Rows | Per-part MCP | Tuned v2 | V3 automatic | V2 with count-only SQL | Dedicated MCP query |
+|---|---:|---:|---:|---:|---:|
+| 10M | 221.45 | 124.92 | **54.39** | 53.55 | 56.66 |
+| 50M | 489.42 | 402.32 | **141.31** | 147.01 | 149.67 |
+| 100M | 832.59 | 744.75 | **252.71** | 254.32 | 248.50 |
+
+At 100M, v3 was **2.95× as fast as tuned v2** and **3.29× as fast as per-part MCP**. Tuned v2 already batched and deduplicated but computed unused aggregates. V3, hand-written count-only SQL and the dedicated MCP tool all issued three SQL statements. The dedicated tool did that behind one MCP request. The per-part route used 20 MCP requests and 20 statements. This comparison combines query design, tool granularity and transport. It cannot isolate a fixed MCP penalty.
+
+### Four findings that change the roadmap
+
+1. **A slow routing probe can erase a win.** One of nine v3 trials above took 810.33 ms at 100M. The other eight selected pushdown. With nine samples the reported nearest-rank p95 equals the maximum. Separate calibration from serving.
+2. **Fewer calls can still cost more.** Across [240 held-out windows](results/EVENTS.md), v3 used 295 provider calls and 649.6 ms. Manually chunked v2 used 296 and 582.1 ms. Fixed initial route costs used the same 295 calls as v3 but transferred 29,856 response bytes versus 258,884. Track bytes and tail latency alongside calls.
+3. **A plan can increase context.** At 100M, the 20-part replay used 1,226 tokens for both tuned v2 and v3, 2,177 for per-part MCP and 771 for the dedicated query. A singleton used 886 for v3 versus 450 for MCP. Give small tasks a direct path and compare with scoped tool catalogs.
+4. **The model dominates the live sample.** The [three v3 runs](scale/results/REPORT.md#live-totals) totaled 81,227 CLI input plus output tokens including cached input, versus 82,724 for per-part MCP. V3 tools consumed 256.63 ms out of 86.14 seconds, about **0.30%**. Per-part MCP finished in 66.59 seconds in aggregate. One attempt per cell, variable cache use and CLI startup prevent a reliable speed ranking. Test session reuse and compact requests independently.
+
+**Token baseline for Phase 4.** Across the three correct answers per route, v3 used 1.81% fewer total tokens and 3.08% fewer uncached input tokens than per-part MCP. In the checkout replay, the plan reduced total tokens while increasing peak input. Track both measures independently. [Token evidence and measurement boundaries](Architecture.md#4-token-evidence)
+
+## 2. What the final release should feel like
+
+**Current gaps** — v3 runs from a source checkout. It lacks a packaged public API and a cross-platform CI matrix. The [integration guide](docs/INTEGRATION.md) leaves authorization, deadlines and transaction boundaries to the host. The current selector can explore slower routes during execution. The live pilot tested constrained planning, leaving autonomous multi-step performance open.
+
+A developer registers a Python function or an allowed MCP endpoint once. The host declares access, result shape, freshness and batch limits. The agent can call a single tool directly or describe a workflow. The developer can inspect the chosen route, run it under a budget and trace each physical request back to the logical plan.
+
+```text
+User goal → scoped tool list → direct call or compact plan
+                                 ↓
+                   validate, authorize, estimate
+                                 ↓
+            choose eligible route under host limits
+              ↙                 ↓                ↘
+         native code       batch / SQL         MCP adapter
+              ↘                 ↓                ↙
+             validate result → summary + evidence handles
+                                 ↓
+                  answer or fetch a bounded page
+```
+
+**Stable scope** — versioned plans, Python SDK and CLI, native and MCP bindings, deterministic defaults, execution limits, explicit write outcomes, inspection, reproducible tests and a migration guide.
+
+**Evidence-dependent features** — persisted route profiles, compact model sessions, indexed repository access and authenticated remote providers graduate individually. A failed performance experiment keeps its feature opt-in or out of the release. A correctness or access-control failure blocks the affected execution path. If live testing is deferred, the core can ship with offline evidence and no claim of model savings.
+
+**Later research** — binary transport, model-native opcodes, arbitrary code sandboxes, distributed scheduling and automatic cross-service rollback. Revisit these only when measurements identify a bottleneck they could remove. Registered host code remains trusted.
+
+## 3. Implementation phases
+
+Proposed effort for one engineer is **12–18 engineering weeks**, excluding time waiting for infrastructure, access or review. Re-estimate after Phase 0. Each phase ends with a reviewable change, test evidence, remaining risks and a rollback path. Record the commit and evidence beside each completed item.
+
+### Phase 0 · Preserve the baseline and define success · 1 week
+
+- [x] **0.1** Created an isolated working copy on `codex/toolplan-v4`. Pinned v3 source, dependencies, raw samples, manifests and report in the [file inventory](evidence/v3/manifest.json). Large datasets stay outside Git.
+- [x] **0.2** [Historical verification](scale/baseline.py) runs the original auditor against its archived source. [Candidate verification](scale/provenance.py) checks source identities at capture and audit. No historical hashes were regenerated.
+- [x] **0.3** Froze the [evaluation protocol](docs/EVALUATION.md), captured the [verification environment](docs/PHASE_0.md) and provided an [offline tokenizer preflight](scale/token_cache.py).
+
+**Exit** — reproduce the five-route proof, the 166-test baseline and the saved audit. Verify from a changed checkout that the pinned baseline still passes, a modified archive fails and a changed candidate cannot claim the old results.
+
+### Phase 1 · Stabilize the developer contract · 1–2 weeks
+
+- [ ] **1.1** Specify plan, binding, result, error and trace schemas. Accept existing unversioned v3 examples through a documented compatibility path. Reject unsupported versions before dispatch.
+- [ ] **1.2** Define the public Python API and CLI for registration, validation, explanation and execution. An explanation may show unresolved data dependencies and must make zero provider calls.
+- [ ] **1.3** Add package metadata, wheel and source builds, optional research dependencies and continuous integration. Start with Python 3.12 on Windows, Linux and macOS.
+
+**Exit** — install outside the checkout and run native, stdio and HTTP examples. Check matching values, errors and call counts. Execute the core suite offline on the supported matrix.
+
+### Phase 2 · Bound execution and protect state · 2–3 weeks
+
+- [ ] **2.1** Bind authorization to the host principal, allowed tools, resource scope and snapshot. Recheck resolved arguments before dispatch. Validate declared outputs on scalar, batch, pushdown and MCP paths before dependent steps see them.
+- [ ] **2.2** Extend [runtime limits](toolplan/runtime.py) to deadlines, physical attempts including retries, returned bytes and concurrent work. Isolate blocking functions from the event loop. Document when cancellation can only stop future dispatch.
+- [ ] **2.3** Preserve write barriers. Record completed, failed, skipped and unknown outcomes. Require a provider-supported idempotency or reconciliation mechanism before retrying a write. Redact payloads, credentials and identifiers from default traces.
+
+**Exit** — inject missing or reordered rows, malformed output, stalled bindings, cancellation, authorization changes and a lost acknowledgement after commit. Require zero unauthorized dispatches, zero duplicate effects and zero dependent writes after invalid or uncertain results. Report earlier effects explicitly.
+
+### Phase 3 · Make route selection predictable · 2 weeks
+
+- [ ] **3.1** Extend [the existing selector](toolplan/routing.py) with explicit offline calibration and frozen serving profiles. Exclude exploration from default traffic. Scope profiles by provider, version, permissions, snapshot, plan shape and concurrency. Expire stale profiles.
+- [ ] **3.2** Filter by semantics, permissions and budgets first. Rank eligible routes using observed latency, response bytes and physical requests. Use a deterministic fallback without a valid profile. Include a single-call route and a host override.
+- [ ] **3.3** Explain rejected routes, estimated versus actual costs and fallback reasons. On drift, disable the affected profile for subsequent calls. Never race or reissue writes.
+
+**Exit** — prove zero exploratory dispatches in serving mode, deterministic fallback for missing or stale profiles, and no reuse across principals. Replay the 810 ms probe scenario and the 240-window trace. Apply the performance gates below before enabling profiles by default.
+
+### Phase 4 · Reduce model context and turns · 2–3 weeks
+
+- [ ] **4.1** Expose only approved capabilities relevant to the task. Expand compact tool IDs and references into the same validated plan. Keep direct calls available for simple tasks.
+- [ ] **4.2** Return bounded summaries with provenance, explicit truncation and opaque handles for paging. Bind handles to principal, session, snapshot and expiry. Revoke them on close or permission change.
+- [ ] **4.3** Add an optional persistent model session with explicit reset, token accounting and a fresh-session fallback. Keep model connections separate from pooled MCP and database connections. Treat tool content as data.
+
+**Exit** — compare expanded plans and answers on offline fixtures. Require bounded outputs, visible partial coverage and rejection of stale or cross-session handles. A model-facing efficiency claim depends on Phase 6.
+
+### Phase 5 · Test other environments · 2–3 weeks
+
+Phases 3 and 4 can proceed independently after Phase 2. Provider fixtures can start against the Phase 1 contract. Use disposable environments and read-only snapshots for data work.
+
+- [ ] **5.1** Implement the four fixtures below. Run each locally first and record the data revision, access boundaries and independent checks.
+- [ ] **5.2** For approved remote trials, add host-managed credentials, endpoint restrictions, connection reuse and redacted request accounting. Test expired credentials and denied access before collecting timings.
+
+| Scenario | Stress test | Independent check |
+|---|---|---|
+| High-frequency API | 1, 31, 32, 33, 96 and 256 reads at a cap of 32. Vary duplicate rate, payload, concurrency, throttling and disconnects. Compare local relay, direct and approved remote HTTP. | Server request log, output order, actual bytes, retries and rate limits |
+| Large codebase | Pin a public repository revision. Compare indexed search with direct scanning. Include generated files, renames, stale indexes, ignored paths and symlinks. | Exhaustive search under identical path rules, with cited file and line matches |
+| Analytical data | Repeat the taxi matrix. Add a second engine such as PostgreSQL and an independent dataset. Change duplication and filter selectivity separately. | Direct queries at a fixed snapshot, including empty sets, nulls, ties and missing rows |
+| Stateful checkout | Read, reserve, confirm and reread. Inject concurrent updates, timeouts after commit, partial batches and restart. | Disposable transaction ledger, final balances and actual effect count |
+
+**Exit** — each supported adapter has contract tests, a reproducible fixture and an independent reference. Document the tested limits. Keep simulated delays, loopback and genuine remote traffic in separate result tables.
+
+### Phase 6 · Validate the release candidate · 1–3 weeks
+
+- [ ] **6.1** Compare frozen v3 and the candidate with tuned v2, hand-optimized native execution, per-tool MCP and a dedicated MCP endpoint. Include whole-plan MCP where supported. For transport comparisons hold query, payload, permissions and connection reuse constant. For workflow comparisons report every difference in work.
+- [ ] **6.2** Separate cold startup, discovery, compilation, steady execution and model time. Randomize paired runs within independent sessions. Hold out later traces from calibration. Disable reuse, batching, pushdown and profile selection one at a time. Record raw timings, failure counts, physical calls, sequential waits, bytes and peak memory.
+- [ ] **6.3** After budget approval, run a live pilot. Prefer the previously requested `gpt-6.2-sol` at low effort if available. Record the actual model identifier when exposed, CLI version and cache behavior. Treat a model change as a separate cohort. Cross fresh versus persistent sessions with full versus compact schemas, then compare against the same scoped MCP and native controls. Score constrained planning and autonomous task completion separately.
+- [ ] **6.4** Keep every scored failure and account for retries. Use the pilot to size a held-out evaluation before claiming superiority. Report paired 95% intervals by workload, resampling independent sessions. Record uncached input, cached input, output, total tokens, peak single-turn input, turns, end-to-end time and cost per correct task including failed attempts. Include follow-up pages and repairs. Keep tokenizer replay separate from live usage.
+
+**Exit** — deliver the scorecard below with raw samples, environment, exact revisions, failure log, independent answers and reproducible summaries. Mark underpowered results inconclusive.
+
+### Phase 7 · Release and rollback rehearsal · 1 week
+
+- [ ] **7.1** Build a release candidate from a clean revision. Test wheel and source installs, upgrade from a v3 checkout, examples, offline verification and rollback on each supported platform. Review dependency licenses, secrets, artifact contents and checksums.
+- [ ] **7.2** Provide a five-minute quick start, Python and MCP integrations, permission and failure guide, migration notes, benchmark reproduction, supported versions, limitations, reporting channel and changelog.
+- [ ] **7.3** Rehearse disabling profiles and sessions, switching to a fixed route and restoring the previous verified environment. Preserve the write ledger during recovery. Package rollback cannot reverse external effects.
+
+**Exit** — present a release candidate, evidence bundle and known issues for owner review. Only after explicit release approval, tag the approved commit, publish the agreed artifacts, verify a clean external install and monitor reported regressions. Withdraw a defective artifact and publish a corrected version if needed.
+
+## 4. Proposed release scorecard
+
+These thresholds are frozen for the first evaluation. The [protocol](docs/EVALUATION.md) specifies paired uncertainty bounds and exclusions. Report every workload separately.
+
+| Decision | Acceptance target | If unmet |
+|---|---|---|
+| Core correctness | Every deterministic case matches reference values, order, error semantics and effects. No scope leaks, duplicate writes or unbounded dispatch. | Block release of the affected path. Core failures block the release. |
+| Default optimization | For each critical shape, compare with an equivalent tuned route chosen on calibration data. Candidate p50 and p95 may exceed the reference by at most the greater of 1 ms or 10% of that percentile. No extra provider attempts or more than 10% additional provider response bytes on the same error-free trace. | Use the verified fixed route for that shape. Keep the profile experimental. |
+| Tail evidence | Target 1,000 observations per low-cost critical shape across independent sessions. Report maximums and uncertainty. For expensive cells disclose sample size and avoid tail claims if precision is insufficient. | Report descriptive timings only. |
+| Model efficiency | On prespecified multi-step tasks, target at least 20% fewer uncached input tokens per correct task versus scoped MCP. Require the lower 95% bound on success-rate difference to exceed −2 percentage points and the upper bound on median elapsed-time ratio to stay below 1.10. | Retain direct and full-schema paths. Label session savings unproven. |
+| Generalization | Repeat any cross-environment claim on at least two hosts and two independent workload families. Report singleton and specialized-tool losses alongside wins. | Limit conclusions to the measured configuration. |
+| Distribution | Clean installations, documented examples, migration, evidence checks and recovery pass on every advertised platform. | Fix the failure or narrow the published support matrix before approval. |
+
+## 5. Approval and handoff
+
+- [x] **Phase 0 approval** — implementation started with equal priority for token savings and execution performance. The [baseline, test budget and implementation checklist](docs/PHASE_0.md) are ready for review.
+- [ ] **Experiment approval** — before paid calls or external infrastructure, present the model, tasks, estimated usage, hard cost ceiling, data sent and stop conditions. Continue offline work if live experiments are deferred.
+- [ ] **Release approval** — review the candidate revision, scorecard, artifact names, distribution channels and rollback instructions before publishing.
+
+**Current status** — Phase 0 verified locally. Phases 1–7 remain open. No new model usage or publication.

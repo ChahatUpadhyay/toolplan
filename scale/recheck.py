@@ -8,9 +8,11 @@ from pathlib import Path
 
 from .harness import open_db, session
 from .live import CASES, EFFORT, MODEL, workflow
+from .provenance import check_capture
 
 
 async def recheck(folder, database):
+    source_id = check_capture(folder)
     with open_db(database) as db:
         for case, (size, task, _, _) in CASES.items():
             origin = folder / f"live-{case}.json"
@@ -29,7 +31,8 @@ async def recheck(folder, database):
                     row = await workflow(h, case, arm, expected)
                     data = {"requested_model": MODEL, "reasoning_effort": EFFORT,
                             "version": subprocess.check_output(["codex", "--version"], text=True).strip(),
-                            "protocol": h.client.protocol, "size": size, "case": case, "runs": [row]}
+                            "protocol": h.client.protocol, "size": size, "case": case, "runs": [row],
+                            "source_id": source_id}
                     dest.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
                     print(case, arm, row["error"] or "verified", flush=True)
 
