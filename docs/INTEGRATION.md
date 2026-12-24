@@ -89,6 +89,6 @@ To let a data source project or filter rows, supply `ReadPolicy(scope, push=push
 
 - `supports(output)` is synchronous. Return `True` only when the provider can reproduce the precise filter and projection. For a provider that projects cents only, use `output.select == "cents" and output.where is None`.
 - `push(args, output)` can be asynchronous. Return a list with one pair per supplied argument, in order. Use `(True, cents)` for a match and `(False, None)` for a filtered row. Preserve scalar error semantics for missing records.
-- Pushdown requires an eligible terminal map. Unsupported expressions stay on ordinary reads. Toolplan can time more than one eligible route across runs, so the first choice may change. Failed calls are not automatically replayed. The host remains responsible for authorization, timeouts and transaction boundaries.
+- Pushdown requires an eligible terminal map. Unsupported expressions stay on ordinary reads. Toolplan can time more than one eligible route across runs, so the first choice may change. Configure [authorization, deadlines, output checks and retry policy](SDK.md#bounded-execution) on the host. Transactions and recovery across process restarts remain provider and host responsibilities.
 
 See the [SQLite provider](../toolplan/source.py) for a working implementation, [plan syntax and the MCP adapter](../MVP.md) for other transports, and [the optimizer guide](../V3.md) for routing and benchmarks.

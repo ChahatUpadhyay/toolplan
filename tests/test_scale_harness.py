@@ -2,6 +2,7 @@
 
 import asyncio
 from collections import Counter
+from threading import get_ident
 
 import duckdb
 import pytest
@@ -53,6 +54,37 @@ def test_provider_mixed_metrics_exact_boundaries_and_nulls(db):
     provider.reset()
     assert (provider.statements, provider.ranges) == (0, 0)
     assert provider.oracle(Task((1, 2, 3), "fare", -50)) == [3, 0, 3]
+
+
+def test_parallel_chunks_and_singletons_share_one_connection_off_loop(db, monkeypatch):
+    async def run():
+        provider = Provider(db, SIZE)
+        fetch = provider.fetch
+        threads = set()
+
+        def observe(*args):
+            threads.add(get_ident())
+            return fetch(*args)
+
+        monkeypatch.setattr(provider, "fetch", observe)
+        task = Task(ORDER, "fare", 100)
+        expected = provider.oracle(task)
+        args = [dict(part=p, **task.params()) for p in ORDER[:CAP]]
+        chunk, projected, *singletons = await asyncio.gather(
+            asyncio.to_thread(provider.batch, args),
+            asyncio.to_thread(provider.push, args, None),
+            *(provider.read_stats(p, **task.params()) for p in ORDER),
+        )
+        assert [row["hits"] for row in singletons] == expected
+        assert [row["hits"] for row in chunk] == expected[:CAP]
+        assert projected == [(True, count) for count in expected[:CAP]]
+        assert (provider.statements, provider.ranges) == (len(ORDER) + 2, len(ORDER) + CAP * 2)
+        assert threads and get_ident() not in threads
+        provider.close()
+        with pytest.raises(RuntimeError, match="closed"):
+            await provider.read_stats(1, **task.params())
+
+    asyncio.run(run())
 
 
 def test_all_arms_reconstruct_order_and_charge_actual_traffic(db):

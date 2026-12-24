@@ -1,16 +1,26 @@
 import asyncio
 import sqlite3
 from contextlib import closing
+from threading import get_ident
 
-from toolplan.scans import measure_scans
+from toolplan.scans import _Scan, measure_scans
 
 
-def test_full_scan_uneven_windows_including_empty_matches(tmp_path):
+def test_full_scan_uneven_windows_including_empty_matches(tmp_path, monkeypatch):
+    threads = set()
+    query = _Scan._query
+
+    def observe(*args):
+        threads.add(get_ident())
+        return query(*args)
+
+    monkeypatch.setattr(_Scan, "_query", observe)
     path = tmp_path / "sample.sqlite"
     with closing(sqlite3.connect(path)) as db, db:
         db.execute("CREATE TABLE records (id INTEGER PRIMARY KEY, value INTEGER NOT NULL)")
         db.executemany("INSERT INTO records VALUES (?, ?)", [(i + 1, i % 7) for i in range(71)])
     summary = asyncio.run(measure_scans(path, threshold=2, runs=1))
+    assert len(threads) == 1 and get_ident() not in threads
     expected = [0] * 32
     for i in range(71):
         expected[i * 32 // 71] += int(i % 7 < 2)

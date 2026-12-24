@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "toolplan-runtime"
-version = "4.0.0a1"
+version = "4.0.0a2"
 description = "Compile checked JSON plans into native Python and MCP tool calls."
 readme = "README.md"
 requires-python = ">=3.12"

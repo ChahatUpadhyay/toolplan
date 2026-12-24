@@ -1,6 +1,6 @@
 # Toolplan architecture
 
-**Working v3 baseline · V4 Phase 1 SDK preview · Later phases proposed**
+**Working v3 baseline · V4 Phase 2 SDK preview · Later phases proposed**
 
 [Source baseline 9007920](https://github.com/ChahatUpadhyay/toolplan/tree/9007920c0c7320638e9542e2dfecb8a904a1aea9) · [Release plan](FINAL_RELEASE_PLAN.md) · [Integration guide](docs/INTEGRATION.md) · [Evidence guide](docs/EVIDENCE.md)
 
@@ -105,7 +105,37 @@ Any validation or dispatch error stops normal progression. In particular, failur
 5. **Select and execute.** V3 favors low request counts on cold routes and uses a rolling median of up to five timings per route. It may explore alternatives. A semaphore bounds concurrent dispatch. Each bulk response must account for every input. Pushdown returns a pair per input indicating whether it matched and the projected value. Rejected positions use `(False, None)`.
 6. **Reconstruct.** Map results back to logical positions before returning the selected values. Preserve order, repeated positions and valid nulls. A group decision distinguishes logical calls, distinct missing inputs and dispatched chunks. Count retries, wire requests and database statements separately.
 
-**Proposed v4 change, Phases 2–3.** Check permissions and physical budgets again at dispatch. Validate declared result schemas across every route. Extend the existing in-memory `freeze()` mechanism with versioned offline profiles, expiry and a deterministic fallback. Ordinary serving traffic should perform no exploratory calls. Reject stale profiles when the provider, permissions, snapshot or plan shape changes. An explanation should show why a route was excluded without calling a provider.
+### Phase 2 execution checks
+
+The [host grant and limits](toolplan/guards.py) are attached to the compiled program. Each invocation creates fresh counters and an outcome for each source step. Static inspection checks tool membership without running permission callbacks. Direct calls skip planning and use the same dispatch checks. The [SDK example](docs/SDK.md#bounded-execution) shows how a live permission change invalidates a prepared operation.
+
+```mermaid
+flowchart TD
+    host["Host registry, grant and limits"] --> resolve["Validate inputs and resolve references"]
+    resolve --> permit{"Current grant permits all rows?"}
+    permit -->|No| stop["Stop the stage and skip dependent work"]
+    permit -->|Yes| reuse{"Approved run-local read available?"}
+    reuse -->|Yes| state["Accept checked values into state"]
+    reuse -->|No| wait["Choose one eligible route and wait for capacity"]
+    wait --> guard{"Time, attempts and live access remain?"}
+    guard -->|No| stop
+    guard -->|Yes| send["Reserve one attempt and dispatch"]
+    send -->|Reply| verify{"Size, schema and correlation valid?"}
+    verify -->|Yes| state
+    verify -->|No| stop
+    send -->|Timeout| retry{"Retry policy permits another attempt?"}
+    retry -->|Yes| backoff["Back off and recheck authorization"]
+    backoff --> guard
+    retry -->|No| stop
+    state -->|Later stage| resolve
+    state -->|Last stage| output["Check final bytes and return selected value"]
+    output --> report["Keep ordinal report on host"]
+    stop --> report
+```
+
+An attempt counts one provider invocation, including each retry. Memo hits consume logical positions without another invocation. The host enforces maximum concurrency across tool groups within a run. Sync providers execute on workers. Async providers must yield control. A stopped run may leave a remote effect in progress. The report records that uncertainty. A failed or unvalidated group cannot release a dependent write.
+
+**Proposed Phase 3 change.** Extend the existing in-memory `freeze()` mechanism with versioned offline profiles, expiry and a deterministic fallback. Ordinary serving traffic should perform no exploratory calls. Reject stale profiles when the provider, permissions, snapshot or plan shape changes. An explanation should show why a route was excluded without calling a provider.
 
 ## 3. Two worked examples
 
@@ -243,7 +273,7 @@ For a large repository, the model could request references to a symbol at one pi
 
 **Working v3.** Each write waits for earlier steps. Later steps wait for that write. The [checkout plan](examples/checkout.json) opens a cart, adds two items and passes the final revision to checkout. [Opt-in retry handling](toolplan/resilience.py) retries eligible reads on a timeout or declared transient failure. A wrapped write timeout raises `OutcomeUnknown`. The runtime cannot roll back an earlier external effect.
 
-**Proposed Phase 2 recovery flow.** Use a durable host-owned operation record for workflows that require restart recovery. Record a stable operation identity before dispatch. The provider must support reconciliation or idempotency before a retry can be considered.
+**Phase 2 recovery flow.** The runtime returns an in-memory report. Durable recording and reconciliation belong to the host. For restart recovery, persist an operation identity before dispatch. A timed-out write may be retried within the run only when the host explicitly configures provider-backed idempotency. All other ambiguous writes stop with an unknown outcome. The diagram includes the host's reconciliation steps after the run ends.
 
 ```mermaid
 stateDiagram-v2
@@ -252,6 +282,7 @@ stateDiagram-v2
     Sent --> Confirmed: Provider confirms effect
     Sent --> Failed: Provider confirms rejection
     Sent --> Unknown: Timeout or lost acknowledgement
+    Unknown --> Sent: Provider deduplicates same key and guards pass
     Unknown --> Reconcile: Block dependent work
     Reconcile --> Confirmed: Effect found
     Reconcile --> Failed: No effect verified
@@ -261,7 +292,7 @@ stateDiagram-v2
     Paused --> [*]
 ```
 
-Only a confirmed effect allows dependent execution to resume. A paused outcome requires reconciliation before another attempt. Cancel future work on deadline or cancellation. A synchronous provider already running may still finish. Report what was completed, failed, skipped or uncertain.
+Only a confirmed effect allows dependent execution to continue. A paused outcome requires reconciliation before another attempt. Deadlines and cancellation stop future work. A synchronous provider already running may still finish. Reports use the statuses `completed`, `failed`, `skipped` and `unknown`. After an aborted run the host decides where to resume. There is no automatic rollback.
 
 ### State lifetimes
 
@@ -285,4 +316,4 @@ For each route, sum `input − cached input` over all attempts and divide by cor
 
 Also publish total and generated tokens, peak single-turn input, model turns, sequential waits, MCP calls, provider attempts, SQL statements, bytes, elapsed time and success rate. The scorecard requires the lower 95% bound on the success-rate difference to exceed −2 percentage points and the upper bound on the median elapsed-time ratio to stay below 1.10. Keep model savings unproven until those conditions and the token target are met.
 
-**Review status** — [Phase 0](docs/PHASE_0.md) verified v3 and established [joint token and execution criteria](docs/EVALUATION.md). [Phase 1](docs/PHASE_1.md) adds the SDK, CLI and package checks. Paid experiments and publication remain ahead.
+**Review status** — [Phase 0](docs/PHASE_0.md) verified v3 and established [joint token and execution criteria](docs/EVALUATION.md). [Phase 1](docs/PHASE_1.md) added the SDK, CLI and package checks. [Phase 2](docs/PHASE_2.md) covers bounded execution, fault testing and local costs. Paid experiments and publication remain ahead.

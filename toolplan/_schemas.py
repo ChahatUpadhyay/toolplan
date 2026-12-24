@@ -33,12 +33,14 @@ def definitions():
                         "elapsed_ms": number})
     trace = _array(decision)
     counts = {"type": "object", "additionalProperties": count}
+    report = _object({"outcomes": _array({"enum": ["completed", "failed", "skipped", "unknown"]}),
+                      "writes": _array(count), "attempts": count, "returned_bytes": count})
     result = _object({"version": version, "value": {}, "operations": counts, "trace": trace,
                       "protocol": string, "requests": counts, "runs": _array(trace),
-                      "provider_totals": counts},
-                     ("trace", "protocol", "requests", "runs", "provider_totals"))
+                      "provider_totals": counts, "report": report},
+                     ("trace", "protocol", "requests", "runs", "provider_totals", "report"))
     error = _object({"version": version, "error": _object({
-        "code": {"enum": list(ERROR_CODES)}, "message": string})})
+        "code": {"enum": list(ERROR_CODES)}, "message": string, "report": report}, ("report",))})
     step = _object({"id": string, "tool": string, "readOnly": flag,
                     "logicalCalls": {"type": ["integer", "null"], "minimum": 0},
                     "references": _array(string), "reuseAllowed": flag})

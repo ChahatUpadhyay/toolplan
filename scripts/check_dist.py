@@ -29,7 +29,7 @@ def cli(*args, fails=False):
 async def installed(version, extra):
     # Runs under the installed interpreter with -I and an unrelated working directory.
     import toolplan
-    from toolplan import ReadPolicy, Toolplan, ToolplanError, schema
+    from toolplan import Authorization, Limits, ReadPolicy, Toolplan, ToolplanError, schema
 
     package = Path(toolplan.__file__).resolve().parent
     assert package.is_relative_to(Path(sys.prefix).resolve()), package
@@ -68,7 +68,9 @@ async def installed(version, extra):
         seen.append(number)
         return number * 2
 
-    app = Toolplan()
+    app = Toolplan(authorization=Authorization(
+        "install-test", {"double"}, "numbers", "v1", lambda _, name, args: args["number"] <= 7),
+        limits=Limits(max_attempts=2))
     app.register(double, read_only=True, policy=ReadPolicy("demo"))
     plan = {"version": "1", "steps": [{"id": "d", "tool": "double",
             "each": [2, 5, 2], "args": {"number": "$item"}}], "output": {"source": "d"}}
@@ -83,9 +85,17 @@ async def installed(version, extra):
         raise AssertionError("Unsupported version accepted")
     assert not seen
     result = await app.run(plan)
+    assert result.report.attempts == 2 and result.report.outcomes == ("completed",)
+    assert result.report.returned_bytes == 3 and "report" not in result.to_dict()
     assert result.value == [4, 10, 4] and result.operations == {"double": 3}
     assert Counter(seen) == Counter([2, 5])
     assert await app.call("double", number=7) == 14
+    try:
+        await app.call("double", number=8)
+    except ToolplanError as exc:
+        assert exc.code == "access_denied" and exc.report.attempts == 0
+    else:
+        raise AssertionError("Disallowed literal reached the provider")
     bad = Path("bad.json")
     bad.write_text(json.dumps(invalid), encoding="utf-8")
     assert cli("run", bad, fails=True)["error"]["code"] == "unsupported_version"

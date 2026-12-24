@@ -2,11 +2,13 @@
 
 from collections.abc import Callable, Iterable
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from importlib.resources import files
 import json
 
-from .bindings import Binding, mcp_bindings, native_bindings, with_bulk
+from .bindings import (Binding, InvalidOutput, mcp_bindings, native_bindings, with_bulk,
+                       with_output_schema)
+from .guards import Authorization, Denied, Limits, LimitExceeded, Report, Run
 from .optimizer import OptimizedProgram, Optimizer, ReadPolicy, Result
 from .resilience import OutcomeUnknown
 from .routing import RouteSelector
@@ -16,18 +18,27 @@ VERSION = "1"
 SCHEMAS = ("plan", "binding", "result", "trace", "error", "explanation")
 ERROR_CODES = ("unsupported_version", "invalid_plan", "invalid_binding", "unknown_tool",
                "invalid_arguments", "execution_failed", "outcome_unknown", "io_error",
-               "missing_dependency")
+               "missing_dependency", "access_denied", "invalid_output", "deadline_exceeded",
+               "attempt_limit", "byte_limit")
 
 
 class ToolplanError(ValueError):
     """A stable code for callers, with the original exception retained as the cause."""
 
-    def __init__(self, code: str, message: str):
+    def __init__(self, code: str, message: str, report: Report | None = None):
         self.code = code
+        self.report = report
         super().__init__(message)
 
     def to_dict(self) -> dict:
-        return {"version": VERSION, "error": {"code": self.code, "message": str(self)}}
+        # Validator exceptions and local paths can contain raw arguments and identifiers.
+        message = {"invalid_arguments": "Invalid tool arguments", "invalid_plan": "Invalid plan",
+                   "invalid_binding": "Invalid binding", "io_error": "File operation failed",
+                   "execution_failed": "Plan execution failed"}.get(self.code, str(self))
+        error = {"code": self.code, "message": message}
+        if self.report is not None:
+            error["report"] = self.report.to_dict()
+        return {"version": VERSION, "error": error}
 
 
 def schema(kind: str) -> dict:
@@ -49,11 +60,27 @@ def check_version(document, allow_legacy=True):
 
 
 def execution_error(exc: Exception) -> ToolplanError:
-    if isinstance(exc, OutcomeUnknown) or (
-        isinstance(exc, ExceptionGroup) and exc.subgroup(OutcomeUnknown) is not None
-    ):
-        return ToolplanError("outcome_unknown", "Write outcome unknown. Reconcile before resuming.")
-    return ToolplanError("execution_failed", "Plan execution failed")
+    report = getattr(exc, "report", None)
+
+    def leaves(error):
+        if isinstance(error, BaseExceptionGroup):
+            for child in error.exceptions:
+                yield from leaves(child)
+        else:
+            yield error
+
+    errors = list(leaves(exc))
+    if (report and "unknown" in report.outcomes) or any(isinstance(e, OutcomeUnknown) for e in errors):
+        return ToolplanError("outcome_unknown", "Write outcome unknown. Reconcile before resuming.",
+                             report)
+    for error in errors:
+        if isinstance(error, Denied):
+            return ToolplanError("access_denied", "Access denied", report)
+        if isinstance(error, LimitExceeded):
+            return ToolplanError(error.code, "Execution limit exceeded", report)
+        if isinstance(error, InvalidOutput):
+            return ToolplanError("invalid_output", "Invalid provider output", report)
+    return ToolplanError("execution_failed", "Plan execution failed", report)
 
 
 @dataclass(frozen=True)
@@ -71,7 +98,12 @@ class PreparedPlan:
 class Toolplan:
     """Use one host-owned registry per principal and resource scope."""
 
-    def __init__(self, *, allow_legacy: bool = True, max_calls: int = 256):
+    def __init__(self, *, allow_legacy: bool = True, max_calls: int = 256,
+                 authorization: Authorization | None = None, limits: Limits = Limits()):
+        if not isinstance(limits, Limits) or (
+                authorization is not None and not isinstance(authorization, Authorization)):
+            raise TypeError("Expected host Authorization and Limits")
+        self._auth, self._limits = authorization, limits
         if type(max_calls) is not int or max_calls < 1 or type(allow_legacy) is not bool:
             raise ValueError("Expected a positive integer max_calls and boolean allow_legacy")
         self._legacy = allow_legacy
@@ -93,6 +125,7 @@ class Toolplan:
         try:
             # Validate atomically. A failed registration must not change prior plans.
             engine = Optimizer(table, policies=rules, max_calls=self._max_calls,
+                               authorization=self._auth, limits=self._limits,
                                selector=RouteSelector(explore=False))
         except (TypeError, ValueError) as exc:
             raise ToolplanError("invalid_binding", str(exc)) from exc
@@ -109,7 +142,8 @@ class Toolplan:
 
     def register(self, function: Callable, *, read_only: bool = False,
                  policy: ReadPolicy | None = None, bulk: Callable | None = None,
-                 bulk_limit: int = 256):
+                 bulk_limit: int = 256, output_schema: dict | None = None,
+                 correlate: Callable | None = None):
         """Register an annotated Python callable. Reads require explicit opt-in."""
         if type(read_only) is not bool:
             raise ToolplanError("invalid_binding", "read_only must be a boolean")
@@ -119,6 +153,10 @@ class Toolplan:
             name = function.__name__
             table = native_bindings([function], reads={name} if read_only else set())
             binding = table[name]
+            if output_schema is not None:
+                binding = with_output_schema(binding, output_schema)
+            if correlate is not None:
+                binding = replace(binding, correlate=correlate)
             if bulk is not None:
                 binding = with_bulk(binding, bulk, limit=bulk_limit)
         except Exception as exc:
@@ -137,6 +175,8 @@ class Toolplan:
         return self._install(bindings, policies or {})
 
     def _lookup(self, name):
+        if self._auth is not None and name not in self._auth.allowed_tools:
+            raise ToolplanError("access_denied", "Access denied")
         if not isinstance(name, str) or name not in self._bindings:
             raise ToolplanError("unknown_tool", "Tool is not registered")
         return self._bindings[name]
@@ -146,7 +186,10 @@ class Toolplan:
         if isinstance(names, str):
             names = [names]
         result = []
-        for name in sorted(self._bindings if names is None else set(names)):
+        visible = self._bindings.keys()
+        if self._auth is not None:
+            visible = visible & self._auth.allowed_tools
+        for name in sorted(visible if names is None else set(names)):
             binding = self._lookup(name)
             entry = {"name": name, "readOnly": binding.read_only,
                      "inputSchema": deepcopy(binding.validator.schema)}
@@ -161,6 +204,8 @@ class Toolplan:
             raise ToolplanError("invalid_plan", "No registered tools")
         try:
             return PreparedPlan(self._engine.compile(document))
+        except Denied as exc:
+            raise execution_error(exc) from exc
         except (TypeError, ValueError, OverflowError, RecursionError) as exc:
             raise ToolplanError("invalid_plan", str(exc)) from exc
 
@@ -198,10 +243,17 @@ class Toolplan:
         """One literal call. No plan schema, expression evaluation or trace envelope."""
         binding = self._lookup(name)
         try:
+            if any(isinstance(v, (dict, list)) for v in arguments.values()):
+                arguments = deepcopy(arguments)
             binding.validate(arguments)
         except Exception as exc:
             raise ToolplanError("invalid_arguments", str(exc)) from exc
         try:
-            return await binding.call(arguments)
+            run = Run(self._limits, self._auth, 1, () if binding.read_only else (0,))
+            async with run.bound():
+                run.start(0, binding.read_only)
+                value = await binding.call(arguments, run=run)
+                run.outcomes[0] = "completed"
+                return value
         except Exception as exc:
             raise execution_error(exc) from exc

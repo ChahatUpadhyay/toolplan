@@ -20,11 +20,54 @@
             "execution_failed",
             "outcome_unknown",
             "io_error",
-            "missing_dependency"
+            "missing_dependency",
+            "access_denied",
+            "invalid_output",
+            "deadline_exceeded",
+            "attempt_limit",
+            "byte_limit"
           ]
         },
         "message": {
           "type": "string"
+        },
+        "report": {
+          "type": "object",
+          "properties": {
+            "outcomes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "completed",
+                  "failed",
+                  "skipped",
+                  "unknown"
+                ]
+              }
+            },
+            "writes": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "returned_bytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "outcomes",
+            "writes",
+            "attempts",
+            "returned_bytes"
+          ]
         }
       },
       "additionalProperties": false,

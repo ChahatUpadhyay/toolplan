@@ -1,11 +1,12 @@
-"""Opt-in retries for explicitly read-only bindings."""
+"""Opt-in read retries and host-attested provider idempotency for writes."""
 
 import asyncio
 import math
+from copy import deepcopy
 from dataclasses import replace
-from inspect import isawaitable
 
 from .bindings import Binding
+from .guards import invoke
 
 
 class TransientReadError(RuntimeError):
@@ -21,13 +22,16 @@ class OutcomeUnknown(RuntimeError):
 
 
 def with_retries(
-    binding: Binding, *, attempts: int = 2, backoff_s: float = 0.0, on_retry=None
+    binding: Binding, *, attempts: int = 2, backoff_s: float = 0.0, on_retry=None,
+    idempotency_key: str | None = None,
 ) -> Binding:
     """Preserve the binding contract while bounding attempts per logical call.
 
     The first call is attempt 1. After a fixed delay, on_retry(name, number)
-    runs just before each additional attempt, starting with 2. The runtime's
-    plan budget counts logical calls. Use the callback to count extra dispatches.
+    runs before each additional attempt, starting with 2. Every provider attempt
+    re-enters the run guard. Supplying idempotency_key attests that this provider
+    deduplicates the named required string field atomically across lost replies.
+    The host must authorize its value for this operation before dispatch.
     """
     if type(attempts) is not int or attempts < 1:
         raise ValueError("attempts must be a positive integer")
@@ -36,29 +40,35 @@ def with_retries(
     if on_retry is not None and not callable(on_retry):
         raise TypeError("on_retry must be callable")
 
-    async def retry(dispatch, args):
+    if idempotency_key is not None:
+        schema = binding.validator.schema
+        if (binding.read_only or not isinstance(idempotency_key, str) or not idempotency_key
+                or idempotency_key not in schema.get("required", ())
+                or schema.get("properties", {}).get(idempotency_key, {}).get("type") != "string"):
+            raise ValueError("idempotency_key must name a required string on a write")
+
+    async def retry(current, args, bulk, run):
+        original = replace(current, retry=None)
+        dispatch = original.call_bulk if bulk else original.call
+        if idempotency_key is not None:
+            key = args.get(idempotency_key)
+            if not isinstance(key, str) or not key.strip():
+                raise ValueError("A nonempty idempotency key is required")
         for attempt in range(1, attempts + 1):
             if attempt > 1:
                 # Even a zero backoff yields to cancellation before retrying.
                 await asyncio.sleep(backoff_s)
                 if on_retry is not None:
-                    result = on_retry(binding.name, attempt)
-                    if isawaitable(result):
-                        await result
+                    await invoke(on_retry, current.name, attempt)
             try:
-                return await dispatch(args)
+                return await dispatch(deepcopy(args), run=run)
             except (TimeoutError, TransientReadError) as exc:
-                if not binding.read_only:
-                    if isinstance(exc, TimeoutError):
-                        raise OutcomeUnknown(binding.name) from exc
-                    raise
+                if not current.read_only:
+                    if not isinstance(exc, TimeoutError):
+                        raise
+                    if idempotency_key is None or attempt == attempts:
+                        raise OutcomeUnknown(current.name) from exc
                 if attempt == attempts:
                     raise
 
-    async def invoke(args):
-        return await retry(binding.call, args)
-
-    async def bulk(args):
-        return await retry(binding.call_bulk, args)
-
-    return replace(binding, invoke=invoke, bulk=bulk if binding.bulk is not None else None)
+    return replace(binding, retry=retry)

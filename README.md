@@ -2,11 +2,11 @@
 
 Compile an LLM's JSON plan into a checked sequence of Python or MCP tool calls. Toolplan v3 can combine duplicate reads, split oversized batches, push supported operations into SQL and choose among equivalent routes using observed latency.
 
-**Python SDK preview 4.0.0a1** · Python 3.12 · [Apache-2.0](LICENSE) · [SDK and CLI guide](docs/SDK.md) · [Benchmark evidence](docs/EVIDENCE.md)
+**Python SDK preview 4.0.0a2** · Python 3.12 · [Apache-2.0](LICENSE) · [SDK and CLI guide](docs/SDK.md) · [Benchmark evidence](docs/EVIDENCE.md)
 
 **V4 development branch** · [Phase 0 verification](docs/PHASE_0.md) · [Evaluation protocol](docs/EVALUATION.md) · [Release plan](FINAL_RELEASE_PLAN.md) · [Architecture](Architecture.md)
 
-Phase 1 adds a versioned Python and CLI interface. [Phase 1 validation](docs/PHASE_1.md) covers compatibility and local measurements. The 100M measurements below are the preserved v3 baseline. A joint improvement requires passing both the token and execution targets.
+[Phase 2](docs/PHASE_2.md) adds host authorization, execution limits, checked provider outputs and explicit write outcomes to the [Phase 1 SDK](docs/PHASE_1.md). Start with the [bounded execution example](docs/SDK.md#bounded-execution). The 100M measurements below are the preserved v3 baseline. A joint improvement requires passing both the token and execution targets.
 
 ## Install the preview from this checkout
 

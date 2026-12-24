@@ -2,10 +2,12 @@
 
 import asyncio
 import json
+import operator
 import socket
 import sqlite3
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager, closing
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +28,35 @@ _MAX_BODY = 128 * 1024
 _INTEGER = {"id": "r.id", "category": "r.category", "value": "r.value"}
 _SELECT = {**_INTEGER, "note": "r.note"}
 _OP = {"lt": "<", "eq": "="}
+_COMPARE = {"lt": operator.lt, "eq": operator.eq}
+
+
+@asynccontextmanager
+async def _snapshot(path):
+    """Serialize queries on one worker and drain it before closing its snapshot."""
+    uri = Path(path).resolve(strict=True).as_uri() + "?mode=ro"
+    db = sqlite3.connect(uri, uri=True, check_same_thread=False)
+    worker = ThreadPoolExecutor(max_workers=1)
+
+    async def read(query, *args):
+        return await asyncio.get_running_loop().run_in_executor(worker, query, db, *args)
+
+    def close():
+        worker.shutdown(cancel_futures=True)
+        db.close()
+
+    try:
+        db.row_factory = sqlite3.Row
+        db.execute("BEGIN")
+        yield db, read
+    finally:
+        await asyncio.to_thread(close)
+
+
+def _valid_field(field, value):
+    if field == "note":
+        return type(value) is str
+    return type(value) is int and -2**63 <= value <= _MAX_ID
 
 
 def supports(output: Output) -> bool:
@@ -97,9 +128,10 @@ async def _payload(request: Request, limit: int) -> tuple[list[int], Output | No
 class RecordService:
     """One pooled HTTP client and provider counters, with no cached records."""
 
-    def __init__(self, client, db, delay_ms, batch_limit):
+    def __init__(self, client, db, delay_ms, batch_limit, read):
         self._client = client
         self._db = db
+        self._read = read
         self._delay = delay_ms / 1000
         self.batch_limit = batch_limit
         self._active = 0
@@ -123,7 +155,7 @@ class RecordService:
                 if self._delay:
                     await asyncio.sleep(self._delay)
                 try:
-                    response = JSONResponse(_query(self._db, ids, output))
+                    response = JSONResponse(await self._read(_query, ids, output))
                 except ValueError as exc:
                     response = JSONResponse({"error": str(exc)}, status_code=400)
             self.response_bytes += len(response.body)
@@ -152,15 +184,47 @@ class RecordService:
         return (await self.batch([{"id": id}]))[0]
 
     async def batch(self, args: list[dict]) -> list[dict]:
-        return await self._post(args, None)
+        rows = await self._post(args, None)
+        if not isinstance(rows, list) or len(rows) != len(args):
+            raise ValueError("unexpected record count")
+        for row, arg in zip(rows, args, strict=True):
+            if (not isinstance(row, dict) or row.keys() != _SELECT.keys()
+                    or row["id"] != arg["id"]
+                    or any(not _valid_field(k, v) for k, v in row.items())):
+                raise ValueError("unexpected record shape or order")
+        return rows
 
     async def push(self, args: list[dict], output: Output) -> list[tuple[bool, object]]:
         if not supports(output):
             raise ValueError("unsupported output")
         matches = await self._post(args, output)
+        if (not isinstance(matches, list) or len(matches) > len(args)
+                or (output.where is None and len(matches) != len(args))):
+            raise ValueError("unexpected projection count")
         result = [(False, None)] * len(args)
-        for ordinal, value in matches:
+        previous = -1
+        for pair in matches:
+            if not isinstance(pair, list) or len(pair) != 2:
+                raise ValueError("unexpected projection shape")
+            ordinal, value = pair
+            if (type(ordinal) is not int or not previous < ordinal < len(args)
+                    or not _valid_field(output.select, value)
+                    or (output.select == "id" and value != args[ordinal]["id"])):
+                raise ValueError("unexpected projection value or order")
             result[ordinal] = (True, value)
+            previous = ordinal
+        # The client knows every ID. Check the full mask for ID predicates
+        # and returned values for predicates on the projected column.
+        where = output.where
+        if where and where.field in ("id", output.select):
+            compare = _COMPARE[where.op]
+            for arg, (keep, value) in zip(args, result, strict=True):
+                if where.field == "id":
+                    valid = keep == compare(arg["id"], where.value)
+                else:
+                    valid = not keep or compare(value, where.value)
+                if not valid:
+                    raise ValueError("unexpected projection match")
         return result
 
 
@@ -173,17 +237,22 @@ async def record_service(
         raise ValueError(f"batch_limit must be between 1 and {_MAX_BATCH}")
     if type(delay_ms) not in (int, float) or not 0 <= delay_ms <= 3_600_000:
         raise ValueError("delay_ms must be between zero and one hour")
-    uri = Path(path).resolve(strict=True).as_uri() + "?mode=ro"
-    with closing(sqlite3.connect(uri, uri=True)) as db, socket.socket() as listener:
-        db.row_factory = sqlite3.Row
-        db.execute("BEGIN")
-        db.execute("SELECT id, category, value, note FROM records LIMIT 0")
+    async with _snapshot(path) as (db, read):
+        query = "SELECT id, category, value, note FROM records LIMIT 0"
+        await read(lambda conn: conn.execute(query).fetchall())
+        async with _serve(db, read, delay_ms, batch_limit) as service:
+            yield service
+
+
+@asynccontextmanager
+async def _serve(db, read, delay_ms, batch_limit):
+    with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         host, port = listener.getsockname()
         async with httpx2.AsyncClient(
             base_url=f"http://{host}:{port}", trust_env=False, timeout=delay_ms / 1000 + 5
         ) as client:
-            service = RecordService(client, db, delay_ms, batch_limit)
+            service = RecordService(client, db, delay_ms, batch_limit, read)
             app = Starlette(routes=[Route("/records", service._handle, methods=["POST"])])
             server = _EmbeddedServer(uvicorn.Config(
                 app, host=host, port=port, log_config=None, access_log=False, workers=1,

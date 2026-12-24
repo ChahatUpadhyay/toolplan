@@ -1,6 +1,5 @@
 """V3 CLI profiles. All data sources are host-configured, never chosen by a plan."""
 
-from dataclasses import asdict
 from pathlib import Path
 
 from .bindings import native_bindings, with_bulk
@@ -16,7 +15,7 @@ async def _execute(optimizer, document, repeat):
     history = []
     for _ in range(repeat):
         result = await program.run()
-        history.append([asdict(decision) for decision in result.decisions])
+        history.append([decision.redacted() for decision in result.decisions])
     return {"value": result.value, "operations": result.operations, "runs": history}
 
 

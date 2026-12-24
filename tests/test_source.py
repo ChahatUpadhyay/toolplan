@@ -3,6 +3,7 @@
 import asyncio
 import sqlite3
 from contextlib import closing
+from threading import get_ident
 from unittest.mock import AsyncMock, Mock, call
 
 import pytest
@@ -53,8 +54,13 @@ def test_reads_and_filtered_projection(database, monkeypatch):
             assert service.response_bytes > 1200
 
             service.reset()
-            queries = []
-            service._db.set_trace_callback(queries.append)
+            queries, threads = [], set()
+
+            def observe(sql):
+                threads.add(get_ident())
+                queries.append(sql)
+
+            service._db.set_trace_callback(observe)
             assert await service.push(args, _output("value")) == [
                 (True, 0), (False, None), (True, 0), (True, -3)
             ]
@@ -76,6 +82,44 @@ def test_reads_and_filtered_projection(database, monkeypatch):
             assert await service.push([{"id": 5}], _output(op="eq", value=2**63 - 1)) == [
                 (True, 5)
             ]
+            assert len(threads) == 1 and get_ident() not in threads
+
+    asyncio.run(run())
+
+
+def test_bad_http_rows_abort_before_reassembly(database, monkeypatch):
+    async def run():
+        async with record_service(database) as service:
+            args = [{"id": 1}, {"id": 2}]
+            first, second = await service.batch(args)
+            post = AsyncMock()
+            monkeypatch.setattr(service, "_post", post)
+            for rows in (
+                None, {}, [first], [first, first], [second, first], [None, second],
+                [dict(first, id=True), second], [dict(first, value="7"), second],
+                [dict(first, category=False), second], [dict(first, note=2), second],
+                [dict(first, extra="unexpected"), second],
+            ):
+                post.return_value = rows
+                with pytest.raises(ValueError):
+                    await service.batch(args)
+            post.return_value = [second]
+            with pytest.raises(ValueError):
+                await service.fetch(1)
+            for pairs in (
+                None, [[0, 1]], [[0, 1], [0, 1]], [[1, 2], [0, 1]],
+                [[False, 1], [1, 2]], [[-1, 2], [0, 1]], [[0, 1], [2, 2]],
+                [[0, 2], [1, 1]], [[0, True], [1, 2]], [[0], [1, 2]],
+            ):
+                post.return_value = pairs
+                with pytest.raises(ValueError):
+                    await service.push(args, Output(source="records", select="id"))
+            post.return_value = [[0, 5]]
+            with pytest.raises(ValueError):
+                await service.push(args, _output("value"))
+            post.return_value = []
+            with pytest.raises(ValueError):
+                await service.push(args, _output(field="id", op="eq", value=1))
 
     asyncio.run(run())
 

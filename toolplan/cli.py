@@ -136,7 +136,8 @@ async def _remote(mode, document):
 
     async def invoke(bridge):
         if mode.endswith("-plan"):
-            result = await bridge.call("execute_plan", {"plan": document})
+            app = Toolplan().register_mcp(bridge, allowed={"execute_plan"}, reads=set())
+            result = await app.call("execute_plan", plan=document)
         else:
             result = await plan_tool(remote(bridge))(document)
         return {**result, "protocol": bridge.protocol, "requests": dict(bridge.counts)}
@@ -194,7 +195,7 @@ async def dispatch(args):
             result = await run_v3(document, args.database, args.repeat)
         else:
             result = await _remote(args.mode, document)
-    except ModuleNotFoundError:
+    except (ModuleNotFoundError, ToolplanError):
         raise
     except Exception as exc:
         raise execution_error(exc) from exc

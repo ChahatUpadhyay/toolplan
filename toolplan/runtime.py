@@ -5,8 +5,7 @@ import json
 import operator
 import re
 from collections.abc import Callable
-from copy import deepcopy
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from graphlib import TopologicalSorter
 from typing import Any, Literal
@@ -14,6 +13,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .bindings import Binding
+from .guards import Authorization, Denied, Limits, Report, Run, copy_args
 
 
 class _Strict(BaseModel):
@@ -85,6 +85,7 @@ def _expression(value, dependencies: set[str], *, mapped: bool) -> Callable:
 @dataclass(frozen=True)
 class _Op:
     id: str
+    index: int
     binding: Binding
     args: dict[str, Callable]
     each: Callable | None
@@ -95,7 +96,7 @@ class _Op:
             if len(self.constants) > remaining:
                 raise ValueError(f"{self.id}: call budget exceeded")
             for args in self.constants:
-                yield self, deepcopy(args)
+                yield self, copy_args(args)
             return
         items = self.each(state, None) if self.each else [None]
         if not isinstance(items, list):
@@ -131,8 +132,9 @@ def _projection(out: Output):
 
 @dataclass(frozen=True)
 class Execution:
-    value: Any
-    waves: list[list[tuple[str, dict, Any]]]
+    value: Any = field(repr=False)
+    waves: list[list[tuple[str, dict, Any]]] = field(repr=False)
+    report: Report | None = None
 
 
 @dataclass(frozen=True)
@@ -141,14 +143,26 @@ class Program:
     finish: Callable
     concurrency: int
     max_calls: int
+    authorization: Authorization | None
+    limits: Limits
+    count: int
+    writes: tuple[int, ...]
+
+    def new_run(self):
+        return Run(self.limits, self.authorization, self.count, self.writes)
 
     async def run(self) -> Execution:
+        run = self.new_run()
+        async with run.bound():
+            return await self._execute(run)
+
+    async def _execute(self, run) -> Execution:
         state, waves = {}, []
         remaining = self.max_calls
         for stage in self.stages:
             pending = []
             for op in stage:
-                expanded = list(op.expand(state, remaining))
+                expanded = run.expand(op, state, remaining)
                 remaining -= len(expanded)
                 pending.extend(expanded)
                 if op.each:
@@ -163,15 +177,17 @@ class Program:
             width = len(pending) if use_bulk else self.concurrency
             for start in range(0, len(pending), width):
                 chunk = pending[start:start + width]
+                for op, _ in chunk:
+                    run.outcomes[op.index] = "failed"
                 if use_bulk:
-                    values = await binding.call_bulk([args for _, args in chunk])
+                    values = await binding.call_bulk([args for _, args in chunk], run=run)
                 elif len(chunk) == 1:
                     op, args = chunk[0]
-                    values = [await op.binding.call(args)]
+                    values = [await op.binding.call(args, run=run)]
                 else:
                     # All parallel calls are declared reads. Cancel siblings on failure.
                     async with asyncio.TaskGroup() as tg:
-                        tasks = [tg.create_task(op.binding.call(args)) for op, args in chunk]
+                        tasks = [tg.create_task(op.binding.call(args, run=run)) for op, args in chunk]
                     values = [t.result() for t in tasks]
                 wave = []
                 for (op, args), value in zip(chunk, values, strict=True):
@@ -179,15 +195,27 @@ class Program:
                         state[op.id].append(value)
                     else:
                         state[op.id] = value
+                        run.outcomes[op.index] = "completed"
                     wave.append((op.binding.name, args, value))
                 waves.append(wave)
-        return Execution(self.finish(state), waves)
+            for op in stage:
+                run.outcomes[op.index] = "completed"
+        answer = self.finish(state)
+        return Execution(answer, waves, run.finish(answer))
 
 
 class Runtime:
     """A bounded compilation cache tied to one binding table and one principal."""
 
-    def __init__(self, bindings: dict[str, Binding], *, max_calls: int = 256):
+    def __init__(self, bindings: dict[str, Binding], *, max_calls: int = 256,
+                 authorization: Authorization | None = None, limits: Limits = Limits()):
+        if not isinstance(limits, Limits) or (
+                authorization is not None and not isinstance(authorization, Authorization)):
+            raise TypeError("Expected host Authorization and Limits")
+        if any(key != binding.name for key, binding in bindings.items()):
+            raise ValueError("binding aliases are not supported")
+        self._auth = authorization
+        self._limits = limits
         if max_calls < 1:
             raise ValueError("max_calls must be positive")
         self._bindings = dict(bindings)
@@ -206,6 +234,8 @@ class Runtime:
         barrier = None
         minimum_calls = 0
         for step in plan.steps:
+            if self._auth is not None and step.tool not in self._auth.allowed_tools:
+                raise Denied("Access denied")
             tool = self._bindings.get(step.tool)
             if tool is None:
                 raise ValueError(f"unavailable tool: {step.tool}")
@@ -225,7 +255,7 @@ class Runtime:
             each = None if step.each is None else _expression(step.each, deps, mapped=False)
             args = {key: _expression(v, deps, mapped=each is not None)
                     for key, v in step.args.items()}
-            op = _Op(step.id, tool, args, each)
+            op = _Op(step.id, len(ops), tool, args, each)
             schema = tool.validator.schema
             missing = set(schema.get("required", [])) - args.keys()
             if missing:
@@ -264,4 +294,7 @@ class Runtime:
             ready = ordering.get_ready()
             stages.append(tuple(ops[key] for key in ready))
             ordering.done(*ready)
-        return Program(tuple(stages), _projection(plan.output), plan.concurrency, self._max_calls)
+        writes = tuple(op.index for op in ops.values() if not op.binding.read_only)
+        return Program(tuple(stages), _projection(plan.output),
+                       min(plan.concurrency, self._limits.max_concurrency), self._max_calls,
+                       self._auth, self._limits, len(ops), writes)

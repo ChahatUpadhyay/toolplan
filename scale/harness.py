@@ -5,6 +5,7 @@ import copy
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from threading import Lock
 from time import perf_counter_ns
 from typing import Literal
 
@@ -60,11 +61,19 @@ class Provider:
         if type(size) is not int or size <= 0 or size % PARTS:
             raise ValueError("size must divide into 20 equal parts")
         self.db, self.size, self.width = db, size, size // PARTS
+        self._lock = Lock()
+        self._closed = False
         self.reset()
 
     def reset(self):
-        self.statements = 0
-        self.ranges = 0
+        with self._lock:
+            self.statements = 0
+            self.ranges = 0
+
+    def close(self):
+        # Drain an in-flight query before the caller closes its connection.
+        with self._lock:
+            self._closed = True
 
     def oracle(self, task):
         # Separate truth path. Group one continuous prefix by ordinal and use
@@ -73,10 +82,13 @@ class Provider:
             predicate = "payment = ?"
         else:
             predicate = "fare >= ?" if task.metric == "fare" else "distance >= ?"
-        rows = self.db.execute(f"""
-            SELECT ((id-1) // ?) + 1 AS part, sum(CASE WHEN {predicate} THEN 1 ELSE 0 END)
-            FROM trips WHERE id BETWEEN 1 AND ? GROUP BY 1
-        """, [self.width, task.threshold, self.size]).fetchall()
+        with self._lock:
+            if self._closed:
+                raise RuntimeError("provider closed")
+            rows = self.db.execute(f"""
+                SELECT ((id-1) // ?) + 1 AS part, sum(CASE WHEN {predicate} THEN 1 ELSE 0 END)
+                FROM trips WHERE id BETWEEN 1 AND ? GROUP BY 1
+            """, [self.width, task.threshold, self.size]).fetchall()
         counts = dict(rows)
         if len(counts) != PARTS:
             raise ValueError("incomplete data")
@@ -100,16 +112,25 @@ class Provider:
             sql.append(f"""SELECT {i} AS slot, count(*) FILTER(WHERE {predicate}) AS hits
                             {extras} FROM trips WHERE id BETWEEN ? AND ?""")
             params.extend([arg["threshold"], (p-1)*self.width+1, p*self.width])
-        self.statements += 1
-        self.ranges += len(args)
-        cursor = self.db.execute(" UNION ALL ".join(sql) + " ORDER BY slot", params)
-        keys = [col[0] for col in cursor.description[1:]]
-        return [dict(zip(keys, row[1:], strict=True)) for row in cursor.fetchall()]
+        # DuckDB's execute returns the shared connection. Hold the lock through
+        # fetchall so a different worker cannot replace our pending result.
+        with self._lock:
+            if self._closed:
+                raise RuntimeError("provider closed")
+            self.statements += 1
+            self.ranges += len(args)
+            cursor = self.db.execute(" UNION ALL ".join(sql) + " ORDER BY slot", params)
+            keys = [col[0] for col in cursor.description[1:]]
+            rows = cursor.fetchall()
+        if len(rows) != len(args) or any(row[0] != i for i, row in enumerate(rows)):
+            raise ValueError("unexpected partition coverage or order")
+        return [dict(zip(keys, row[1:], strict=True)) for row in rows]
 
     async def read_stats(self, part: int, metric: Metric, threshold: int) -> dict[str, int]:
         """Read a numbered partition. hits counts fare cents >= threshold, distance in hundredths
         of a mile >= threshold, or payment code equal to threshold. Other fields are totals."""
-        return self.fetch([dict(part=part, metric=metric, threshold=threshold)], False)[0]
+        args = [dict(part=part, metric=metric, threshold=threshold)]
+        return (await asyncio.to_thread(self.fetch, args, False))[0]
 
     def batch(self, args):
         return self.fetch(args, False)
@@ -126,7 +147,8 @@ class Provider:
         for start in range(0, len(ids), CAP):
             group = ids[start:start+CAP]
             args = [dict(part=p, **task.params()) for p in group]
-            for p, row in zip(group, self.fetch(args, True), strict=True):
+            rows = await asyncio.to_thread(self.fetch, args, True)
+            for p, row in zip(group, rows, strict=True):
                 hits[p] = row["hits"]
         return {"value": [hits[p] for p in parts]}
 
@@ -134,7 +156,8 @@ class Provider:
 def bindings(source, projected=False):
     # A second, query-specific v2 control computes only hits, even for singleton tails.
     async def read_stats(part: int, metric: Metric, threshold: int) -> dict[str, int]:
-        return source.fetch([dict(part=part, metric=metric, threshold=threshold)], True)[0]
+        args = [dict(part=part, metric=metric, threshold=threshold)]
+        return (await asyncio.to_thread(source.fetch, args, True))[0]
     native = native_bindings([read_stats if projected else source.read_stats], reads={"read_stats"})
     bulk = (lambda args: source.fetch(args, True)) if projected else source.batch
     native["read_stats"] = with_bulk(native["read_stats"], bulk, limit=CAP)
@@ -213,5 +236,8 @@ class Harness:
 async def session(db, size):
     source = Provider(db, size)
     execute = plan_tool(Runtime(bindings(source)))
-    async with loopback([source.read_stats, source.query, execute]) as url, connect_http(url) as client:
-        yield Harness(source, client)
+    try:
+        async with loopback([source.read_stats, source.query, execute]) as url, connect_http(url) as client:
+            yield Harness(source, client)
+    finally:
+        await asyncio.to_thread(source.close)

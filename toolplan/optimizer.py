@@ -6,13 +6,16 @@ import math
 from collections import Counter, defaultdict
 from collections.abc import Callable
 from copy import deepcopy
-from dataclasses import asdict, dataclass
-from inspect import isawaitable, iscoroutinefunction
+from dataclasses import dataclass, field
+from inspect import iscoroutinefunction
 from time import perf_counter_ns
 
-from .bindings import Binding
+from .bindings import Binding, can_project, validate_projection
+from .guards import Authorization, Limits, Report, invoke
 from .routing import RouteSelector
 from .runtime import Output, Program, Runtime
+
+_encode_key = json.JSONEncoder(sort_keys=True, allow_nan=False, separators=(",", ":")).encode
 
 
 @dataclass(frozen=True)
@@ -29,6 +32,7 @@ class ReadPolicy:
     supports: Callable[[Output], bool] | None = None
     limit: int = 32
     alternatives: tuple[tuple[str, Binding], ...] = ()
+    correlate_push: Callable | None = None
 
     def __post_init__(self):
         if not isinstance(self.scope, str) or not self.scope.strip():
@@ -37,6 +41,10 @@ class ReadPolicy:
             raise ValueError("invalid pushdown limit")
         if (self.push is None) != (self.supports is None):
             raise ValueError("provide both push and supports")
+        if self.correlate_push is not None and (
+                self.push is None or not callable(self.correlate_push)
+                or iscoroutinefunction(self.correlate_push)):
+            raise ValueError("provide a synchronous push correlation predicate")
         if self.push is not None and (not callable(self.push) or not callable(self.supports)
                                       or iscoroutinefunction(self.supports)):
             raise ValueError("provide a callable push and synchronous supports predicate")
@@ -44,26 +52,36 @@ class ReadPolicy:
 
 @dataclass(frozen=True)
 class Decision:
-    tool: str
-    route: str
+    tool: str = field(repr=False)
+    route: str = field(repr=False)
     logical: int
     dispatched: int
     calls: int
-    estimates_ms: dict[str, float]
+    estimates_ms: dict[str, float] = field(repr=False)
     elapsed_ms: float
+
+    def redacted(self):
+        names = {"scalar", "batch", "push", "reuse"}
+        return {"tool": "redacted", "route": self.route if self.route in names else "alternate",
+                "logical": self.logical, "dispatched": self.dispatched, "calls": self.calls,
+                "estimates_ms": {k: v for k, v in self.estimates_ms.items() if k in names},
+                "elapsed_ms": self.elapsed_ms}
 
 
 @dataclass(frozen=True)
 class Result:
-    value: object
-    operations: dict[str, int]
+    value: object = field(repr=False)
+    operations: dict[str, int] = field(repr=False)
     decisions: list[Decision]
+    report: Report | None = None
 
     def to_dict(self, *, trace: bool = False) -> dict:
         """Return the versioned host receipt. Only serialize decisions on request."""
         receipt = {"version": "1", "value": self.value, "operations": dict(self.operations)}
         if trace:
-            receipt["trace"] = [asdict(d) for d in self.decisions]
+            receipt["trace"] = [d.redacted() for d in self.decisions]
+            if self.report:
+                receipt["report"] = self.report.to_dict()
         return receipt
 
 
@@ -80,7 +98,10 @@ def _candidates(binding, policy, projection, args):
     if policy:
         if binding.bulk and count >= 2:
             routes["batch"] = _Route(binding, binding.bulk_limit, "batch")
-        if projection and policy.push and policy.supports(projection.model_copy(deep=True)) is True:
+        if (projection and policy.push and can_project(binding, projection.select)
+                and (projection.where is None or can_project(binding, projection.where.field))
+                and (binding.correlate is None or policy.correlate_push is not None)
+                and policy.supports(projection.model_copy(deep=True)) is True):
             routes["push"] = _Route(binding, policy.limit, "push")
         for name, alt in policy.alternatives:
             if any(not alt.validator.is_valid(arg) for arg in args):
@@ -102,19 +123,17 @@ def _prior(route, n, concurrency):
     return waves * (1.1 + moved * 0.025)
 
 
-async def _invoke(route, chunk, policy, projection):
+async def _invoke(route, chunk, policy, projection, run, primary):
     if route.kind == "scalar" or (route.kind == "batch" and len(chunk) == 1):
-        return [await route.binding.call(chunk[0])]
-    if route.kind == "batch":
-        return await route.binding.call_bulk(chunk)
-    rows = policy.push(deepcopy(chunk), projection.model_copy(deep=True))
-    if isawaitable(rows):
-        rows = await rows
-    if (not isinstance(rows, list) or len(rows) != len(chunk)
-            or any(not isinstance(row, (list, tuple)) or len(row) != 2
-                   or type(row[0]) is not bool or (not row[0] and row[1] is not None)
-                   for row in rows)):
-        raise ValueError("pushdown must account for every input position")
+        rows = [await route.binding.call(chunk[0], run=run)]
+    elif route.kind == "batch":
+        rows = await route.binding.call_bulk(chunk, run=run)
+    else:
+        rows = await invoke(policy.push, deepcopy(chunk), projection.model_copy(deep=True),
+                            run=run, name=primary.name, rows=chunk)
+        validate_projection(primary, chunk, rows, projection, policy)
+    if route.binding is not primary:
+        primary.validate_batch(chunk, rows)
     return rows
 
 
@@ -137,6 +156,11 @@ class OptimizedProgram:
         """Run once. The optional route override is for supervised read calibration."""
         if force is not None and any(not op.binding.read_only for stage in self.base.stages for op in stage):
             raise ValueError("route calibration cannot run writes")
+        run = self.base.new_run()
+        async with run.bound():
+            return await self._execute(force, run)
+
+    async def _execute(self, force, run):
         state, memo, decisions = {}, {}, []
         remaining = self.base.max_calls
         capacity = asyncio.Semaphore(self.base.concurrency)
@@ -144,7 +168,7 @@ class OptimizedProgram:
         for i, stage in enumerate(self.base.stages):
             groups = defaultdict(list)
             for op in stage:
-                calls = list(op.expand(state, remaining))
+                calls = run.expand(op, state, remaining)
                 remaining -= len(calls)
                 if op.each:
                     state[op.id] = []
@@ -154,7 +178,8 @@ class OptimizedProgram:
             if not stage[0].binding.read_only:
                 memo.clear()
             terminal = i == len(self.base.stages) - 1
-            work = [self._group(calls, memo, capacity, terminal, force) for calls in groups.values()]
+            work = [self._group(calls, memo, capacity, terminal, force, run)
+                    for calls in groups.values()]
             for pending, values, decision in await _gather(work):
                 decisions.append(decision)
                 pushed = decision.route == "push"
@@ -172,9 +197,19 @@ class OptimizedProgram:
         for decision in decisions:
             counts[decision.tool] += decision.logical
         answer = state[self.output.source] if projected else self.base.finish(state)
-        return Result(answer, dict(counts), decisions)
+        return Result(answer, dict(counts), decisions, run.finish(answer))
 
-    async def _group(self, pending, memo, capacity, terminal, force):
+    async def _group(self, pending, memo, capacity, terminal, force, run):
+        # A group is accepted atomically, including all its mapped positions.
+        indices = {op.index for op, _ in pending}
+        for index in indices:
+            run.outcomes[index] = "failed"
+        result = await self._dispatch_group(pending, memo, capacity, terminal, force, run)
+        for index in indices:
+            run.outcomes[index] = "completed"
+        return result
+
+    async def _dispatch_group(self, pending, memo, capacity, terminal, force, run):
         op = pending[0][0]
         binding = op.binding
         policy = self.policies.get(binding.name)
@@ -182,14 +217,13 @@ class OptimizedProgram:
         # Values live for one run and are never stored in the timing selector.
         positions, missing = [], {}
         for index, (_, args) in enumerate(pending):
-            key = ((binding.name, policy.scope, json.dumps(args, sort_keys=True,
-                    separators=(",", ":"), allow_nan=False)) if policy else (binding.name, index))
+            key = ((binding.name, policy.scope, _encode_key(args)) if policy else (binding.name, index))
             positions.append(key)
             if not policy or key not in memo:
                 missing.setdefault(key, args)
         n = len(missing)
         if not n:
-            return pending, [deepcopy(memo[k]) for k in positions], Decision(
+            return pending, run.copies([memo[k] for k in positions]), Decision(
                 binding.name, "reuse", len(pending), 0, 0, {}, 0)
         projection = None
         if (terminal and op.each and op.id == self.output.source and self.output.select is not None
@@ -198,13 +232,15 @@ class OptimizedProgram:
             projection = self.output
         args = list(missing.values())
         routes = _candidates(binding, policy, projection, args)
-        estimates = {name: _prior(r, n, self.base.concurrency) for name, r in routes.items()}
-        profile = (binding.name, policy.scope if policy else "", n.bit_length(), self.base.concurrency,
-                   tuple((name, r.size) for name, r in routes.items()),
-                   (projection.select, projection.where.field, projection.where.op,
-                    type(projection.where.value).__name__) if projection and projection.where
-                   else (projection.select if projection else None))
         if len(routes) > 1:
+            estimates = {name: _prior(r, n, self.base.concurrency) for name, r in routes.items()}
+            auth = run.auth
+            identity = (auth.principal, auth.resource, auth.snapshot) if auth else None
+            profile = (binding.name, policy.scope, n.bit_length(), self.base.concurrency,
+                       tuple((name, r.size) for name, r in routes.items()),
+                       (projection.select, projection.where.field, projection.where.op,
+                        type(projection.where.value).__name__) if projection and projection.where
+                       else (projection.select if projection else None), identity)
             estimates_ms = self.selector.predict(profile, estimates)
             choice = force or self.selector.choose(
                 profile, estimates, calls={name: math.ceil(n / r.size) for name, r in routes.items()}
@@ -218,7 +254,8 @@ class OptimizedProgram:
 
         async def dispatch(start):
             async with capacity:
-                return await _invoke(route, args[start:start + route.size], policy, projection)
+                return await _invoke(route, args[start:start + route.size], policy, projection,
+                                     run, binding)
 
         before = perf_counter_ns()
         try:
@@ -235,7 +272,7 @@ class OptimizedProgram:
             memo.update(returned)
         values = [returned[k] if k in returned else memo[k] for k in positions]
         if policy and n < len(positions):
-            values = [deepcopy(v) for v in values]
+            values = run.copies(values)
         decision = Decision(binding.name, choice, len(pending), n, len(chunks), estimates_ms, elapsed)
         return pending, values, decision
 
@@ -244,7 +281,8 @@ class Optimizer:
     """Compile using the unchanged v2 compiler, then schedule approved read rewrites."""
 
     def __init__(self, bindings: dict[str, Binding], *, policies: dict[str, ReadPolicy],
-                 selector: RouteSelector | None = None, max_calls: int = 256):
+                 selector: RouteSelector | None = None, max_calls: int = 256,
+                 authorization: Authorization | None = None, limits: Limits = Limits()):
         for name, policy in policies.items():
             if name not in bindings or not bindings[name].read_only or bindings[name].name != name:
                 raise ValueError(f"{name}: optimization requires a registered read-only binding")
@@ -256,7 +294,8 @@ class Optimizer:
                 labels.add(label)
         if any(key != binding.name for key, binding in bindings.items()):
             raise ValueError("binding aliases are not supported")
-        self._compiler = Runtime(bindings, max_calls=max_calls)
+        self._compiler = Runtime(bindings, max_calls=max_calls,
+                                 authorization=authorization, limits=limits)
         self._policies = dict(policies)
         self.selector = selector or RouteSelector()
 

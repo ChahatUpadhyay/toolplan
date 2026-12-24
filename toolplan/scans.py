@@ -2,9 +2,7 @@
 
 import asyncio
 import random
-import sqlite3
 from collections import Counter
-from contextlib import closing
 from pathlib import Path
 from time import perf_counter_ns
 
@@ -13,6 +11,7 @@ from .bindings import native_bindings, with_bulk
 from .bridge import connect_http, loopback
 from .optimizer import Optimizer, ReadPolicy
 from .runtime import Runtime
+from .source import _snapshot
 
 
 _BLOCKS = 32
@@ -38,8 +37,8 @@ def _truth(db, threshold):
 
 
 class _Scan:
-    def __init__(self, db, rows, threshold):
-        self.db = db
+    def __init__(self, read, rows, threshold):
+        self._read = read
         bounds = [(i * rows + _BLOCKS - 1) // _BLOCKS for i in range(_BLOCKS + 1)]
         self.args = [{"lo": a + 1, "hi": b, "threshold": threshold}
                      for a, b in zip(bounds, bounds[1:])]
@@ -47,7 +46,7 @@ class _Scan:
         self.visited = Counter()
         self.statements = 0
 
-    def _query(self, args, *, projected=False):
+    def _query(self, db, args, projected):
         # Each SELECT walks one disjoint PRIMARY KEY range. UNION ALL combines
         # the aggregates, never the underlying rows. Bind all input parameters.
         metrics = "count(*) FILTER (WHERE value < ?) AS matches"
@@ -62,35 +61,37 @@ class _Scan:
             parts.append(f"SELECT {i} AS ordinal, {metrics} FROM records WHERE id BETWEEN ? AND ?")
             parameters.extend((arg["threshold"], arg["lo"], arg["hi"]))
         self.statements += 1
-        return self.db.execute(" UNION ALL ".join(parts) + " ORDER BY ordinal", parameters)
+        rows = db.execute(" UNION ALL ".join(parts) + " ORDER BY ordinal", parameters).fetchall()
+        if len(rows) != len(args) or any(row["ordinal"] != i for i, row in enumerate(rows)):
+            raise ValueError("unexpected scan coverage or order")
+        return rows
 
     async def read_stats(self, lo: int, hi: int, threshold: int) -> dict[str, int]:
         """Summarize a closed ID range and count values strictly below threshold."""
-        return self.batch([{"lo": lo, "hi": hi, "threshold": threshold}])[0]
+        return (await self.batch([{"lo": lo, "hi": hi, "threshold": threshold}]))[0]
 
-    def batch(self, args):
-        return [{key: row[key] for key in row.keys() if key != "ordinal"} for row in self._query(args)]
+    async def batch(self, args):
+        rows = await self._read(self._query, args, False)
+        return [{key: row[key] for key in row.keys() if key != "ordinal"} for row in rows]
 
     async def push(self, args, output):
-        return [(True, row["matches"]) for row in self._query(args, projected=True)]
+        rows = await self._read(self._query, args, True)
+        return [(True, row["matches"]) for row in rows]
 
 
 async def measure_scans(path: Path, threshold: int, runs: int = 5, seed: int = 42) -> dict:
     """Measure warm, interleaved runs after three passes per eligible v3 route.
 
     MCP groups up to eight HTTP calls at a time. Every route uses the same
-    SQLite connection and synchronous SQL on the event loop. Calibration,
+    SQLite connection and a single SQL worker. Calibration,
     truth queries, discovery, compilation and correctness checks are untimed.
     """
     if type(runs) is not int or runs < 1 or type(threshold) is not int:
         raise ValueError("expected positive runs and an integer threshold")
     rng = random.Random(seed)
-    uri = path.resolve(strict=True).as_uri() + "?mode=ro"
-    with closing(sqlite3.connect(uri, uri=True)) as db:
-        db.execute("BEGIN")
-        db.row_factory = sqlite3.Row
-        rows, counts, total = _truth(db, threshold)
-        scan = _Scan(db, rows, threshold)
+    async with _snapshot(path) as (_, read):
+        rows, counts, total = await read(_truth, threshold)
+        scan = _Scan(read, rows, threshold)
         doc = {
             "steps": [{"id": "stats", "tool": "read_stats", "each": scan.args,
                        "args": {key: f"$item.{key}" for key in scan.args[0]}}],
