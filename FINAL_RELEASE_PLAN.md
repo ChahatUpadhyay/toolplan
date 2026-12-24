@@ -1,6 +1,6 @@
 # Toolplan final release plan
 
-**Phase 1 implemented · Windows checks passed · [SDK preview](docs/SDK.md) · [Phase 1 evidence](docs/PHASE_1.md)**
+**Phase 2 implemented · Windows checks passed · [SDK preview](docs/SDK.md) · [Phase 2 evidence](docs/PHASE_2.md)**
 
 Baseline [Toolplan v3 at 9007920](https://github.com/ChahatUpadhyay/toolplan/tree/9007920c0c7320638e9542e2dfecb8a904a1aea9) · [Apache-2.0](LICENSE) · [Current quick start](README.md) · [Original design](BLUEPRINT.md) · [Architecture and flow diagrams](Architecture.md)
 
@@ -12,7 +12,7 @@ The proposed first stable release is a Python library and CLI that a developer c
 
 **Joint primary goals** — reduce uncached input tokens per correct task and keep tool execution competitive with an equivalent tuned route. Both must pass the [frozen evaluation protocol](docs/EVALUATION.md). A win on either measure cannot compensate for a loss on the other.
 
-**Next checkpoint** — collect the Linux and macOS matrix results before declaring cross-platform support. The SDK and CLI preview is ready for review. Phase 2 will address execution limits and state recovery. The experiment and release decisions remain separate.
+**Next checkpoint** — review the cost of synchronous dispatch before Phase 3 route selection. Record async, synchronous and provider-batched costs separately. Collect Linux and macOS results before declaring cross-platform support. The experiment and release decisions remain separate.
 
 | Release checkpoint | Phases | Decision |
 |---|---|---|
@@ -103,11 +103,13 @@ Proposed effort for one engineer is **12–18 engineering weeks**, excluding tim
 
 ### Phase 2 · Bound execution and protect state · 2–3 weeks
 
-- [ ] **2.1** Bind authorization to the host principal, allowed tools, resource scope and snapshot. Recheck resolved arguments before dispatch. Validate declared outputs on scalar, batch, pushdown and MCP paths before dependent steps see them.
-- [ ] **2.2** Extend [runtime limits](toolplan/runtime.py) to deadlines, physical attempts including retries, returned bytes and concurrent work. Isolate blocking functions from the event loop. Document when cancellation can only stop future dispatch.
-- [ ] **2.3** Preserve write barriers. Record completed, failed, skipped and unknown outcomes. Require a provider-supported idempotency or reconciliation mechanism before retrying a write. Redact payloads, credentials and identifiers from default traces.
+- [x] **2.1** Added [host grants](toolplan/guards.py) for principal, permitted tools, resource and snapshot. Recheck resolved arguments at dispatch and [validate declared outputs](toolplan/bindings.py) across scalar, batch, pushdown, alternate and MCP paths.
+- [x] **2.2** Added deadlines, physical attempts including retries, provider and final output bytes and per-run concurrency limits. Isolated synchronous providers and documented [cancellation boundaries](docs/SDK.md#bounded-execution).
+- [x] **2.3** Preserved write barriers and added ordinal reports for completed, failed, skipped and unknown outcomes. Serialized traces redact payloads and identifiers. [Write retry and recovery](docs/SDK.md#write-recovery) require provider-backed idempotency or host reconciliation.
 
-**Exit** — inject missing or reordered rows, malformed output, stalled bindings, cancellation, authorization changes and a lost acknowledgement after commit. Require zero unauthorized dispatches, zero duplicate effects and zero dependent writes after invalid or uncertain results. Report earlier effects explicitly.
+**Exit status** — [fault tests](docs/PHASE_2.md#fault-injection) passed for missing or reordered rows, invalid outputs, stalled providers, cancellation, permission changes and lost acknowledgements. No unauthorized calls, duplicate effects or dependent writes after invalid or uncertain results occurred in those tests. Earlier effects remain visible.
+
+**Joint goals** — [paired local diagnostics](docs/PHASE_2.md#execution-costs) found unchanged successful replay counts against Phase 1 and increased execution cost. The 24-row synchronous scalar median was 6.23× Phase 1. A provider batch cut Phase 2 latency by 81.83% compared with its synchronous scalar path. The live token and performance release gates remain open.
 
 ### Phase 3 · Make route selection predictable · 2 weeks
 
@@ -177,4 +179,4 @@ These thresholds are frozen for the first evaluation. The [protocol](docs/EVALUA
 - [ ] **Experiment approval** — before paid calls or external infrastructure, present the model, tasks, estimated usage, hard cost ceiling, data sent and stop conditions. Continue offline work if live experiments are deferred.
 - [ ] **Release approval** — review the candidate revision, scorecard, artifact names, distribution channels and rollback instructions before publishing.
 
-**Current status** — Phase 1 implemented and tested on Windows. Linux and macOS results remain pending. Phases 2–7 have not started. No live model benchmark or publication occurred.
+**Current status** — Phase 2 implemented and tested on Windows. Linux and macOS results remain pending. Phases 3–7 have not started. No live model benchmark or publication occurred.
