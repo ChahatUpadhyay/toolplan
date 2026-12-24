@@ -252,7 +252,7 @@ def test_forced_calibration_freezes_choice_and_separates_other_snapshot(monkeypa
     ticks = iter([0, 1, 1, 9, 9, 50, 50, 100, 100, 101])
     monkeypatch.setattr("toolplan.optimizer.perf_counter_ns", lambda: next(ticks) * 1_000_000)
     bindings = {"read": with_bulk(table()["read"], lambda args: [read(**a) for a in args])}
-    selector = RouteSelector()
+    selector = RouteSelector(explore=True)  # Exercise the legacy v3 research selector explicitly.
     document = plan(many("a", [3, 1, 2, 3]), concurrency=1)
 
     def compile_for(scope):

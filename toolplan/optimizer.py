@@ -1,4 +1,4 @@
-"""V3 execution of v2's checked dependency graph. Only trusted bindings choose routes."""
+"""Schedule checked routes. Serving never dispatches a request to learn its cost."""
 
 import asyncio
 import json
@@ -8,10 +8,11 @@ from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import dataclass, field
 from inspect import iscoroutinefunction
-from time import perf_counter_ns
+from time import monotonic, perf_counter_ns
 
 from .bindings import Binding, can_project, validate_projection
-from .guards import Authorization, Limits, Report, invoke
+from .guards import Authorization, GroupMeter, Limits, Report, invoke
+from .profiles import Selection
 from .routing import RouteSelector
 from .runtime import Output, Program, Runtime
 
@@ -33,10 +34,16 @@ class ReadPolicy:
     limit: int = 32
     alternatives: tuple[tuple[str, Binding], ...] = ()
     correlate_push: Callable | None = None
+    allowed_routes: frozenset[str] | None = None
 
     def __post_init__(self):
         if not isinstance(self.scope, str) or not self.scope.strip():
             raise ValueError("a scoped snapshot identity is required")
+        if self.allowed_routes is not None:
+            if not isinstance(self.allowed_routes, (set, frozenset)) or any(
+                    not isinstance(label, str) or not label for label in self.allowed_routes):
+                raise ValueError("allowed_routes must be a set of route names")
+            object.__setattr__(self, "allowed_routes", frozenset(self.allowed_routes))
         if type(self.limit) is not int or self.limit < 1:
             raise ValueError("invalid pushdown limit")
         if (self.push is None) != (self.supports is None):
@@ -59,13 +66,25 @@ class Decision:
     calls: int
     estimates_ms: dict[str, float] = field(repr=False)
     elapsed_ms: float
+    reason: str = "reuse"
+    rejected: dict[str, str] = field(default_factory=dict, repr=False)
+    estimated_attempts: int = 0
+    estimated_bytes: int | None = None
+    attempts: int = 0
+    returned_bytes: int = 0
+    drift: bool = False
 
     def redacted(self):
         names = {"scalar", "batch", "push", "reuse"}
+        rejected = {k: v for k, v in self.rejected.items() if k in names}
+        for i, value in enumerate(v for k, v in self.rejected.items() if k not in names):
+            rejected[f"alternate_{i}"] = value
         return {"tool": "redacted", "route": self.route if self.route in names else "alternate",
                 "logical": self.logical, "dispatched": self.dispatched, "calls": self.calls,
                 "estimates_ms": {k: v for k, v in self.estimates_ms.items() if k in names},
-                "elapsed_ms": self.elapsed_ms}
+                "elapsed_ms": self.elapsed_ms, "reason": self.reason, "rejected": rejected,
+                "estimated_attempts": self.estimated_attempts, "estimated_bytes": self.estimated_bytes,
+                "attempts": self.attempts, "returned_bytes": self.returned_bytes, "drift": self.drift}
 
 
 @dataclass(frozen=True)
@@ -95,21 +114,50 @@ class _Route:
 def _candidates(binding, policy, projection, args):
     count = len(args)
     routes = {"scalar": _Route(binding, 1, "scalar")}
-    if policy:
-        if binding.bulk and count >= 2:
-            routes["batch"] = _Route(binding, binding.bulk_limit, "batch")
-        if (projection and policy.push and can_project(binding, projection.select)
-                and (projection.where is None or can_project(binding, projection.where.field))
-                and (binding.correlate is None or policy.correlate_push is not None)
-                and policy.supports(projection.model_copy(deep=True)) is True):
+    rejected = {}
+    if not policy:
+        return routes, rejected
+
+    def permitted(name):
+        if policy.allowed_routes is None or name in policy.allowed_routes:
+            return True
+        rejected[name] = "permission"
+        return False
+
+    def batch(name, tool, scalar):
+        if tool.bulk and permitted(name):
+            if count == 1:
+                rejected[name] = "singleton"
+            elif count % tool.bulk_limit == 1 and scalar not in routes:
+                rejected[name] = "scalar_tail_denied"
+            else:
+                routes[name] = _Route(tool, tool.bulk_limit, "batch")
+
+    if not permitted("scalar"):
+        del routes["scalar"]
+    batch("batch", binding, "scalar")
+    if policy.push and permitted("push"):
+        if not projection:
+            rejected["push"] = "requires_terminal_projection"
+        elif not can_project(binding, projection.select) or (
+                projection.where and not can_project(binding, projection.where.field)):
+            rejected["push"] = "output_contract"
+        elif binding.correlate is not None and policy.correlate_push is None:
+            rejected["push"] = "missing_correlation"
+        elif policy.supports(projection.model_copy(deep=True)) is not True:
+            rejected["push"] = "unsupported_projection"
+        else:
             routes["push"] = _Route(binding, policy.limit, "push")
-        for name, alt in policy.alternatives:
-            if any(not alt.validator.is_valid(arg) for arg in args):
-                continue
+    for name, alt in policy.alternatives:
+        if any(not alt.validator.is_valid(arg) for arg in args):
+            rejected[name] = "input_contract"
+            if alt.bulk:
+                rejected[name + ".batch"] = "input_contract"
+            continue
+        if permitted(name):
             routes[name] = _Route(alt, 1, "scalar")
-            if alt.bulk and count >= 2:
-                routes[name + ".batch"] = _Route(alt, alt.bulk_limit, "batch")
-    return routes
+        batch(name + ".batch", alt, name)
+    return routes, rejected
 
 
 def _prior(route, n, concurrency):
@@ -153,12 +201,14 @@ class OptimizedProgram:
     selector: RouteSelector
 
     async def run(self, *, force: str | None = None) -> Result:
-        """Run once. The optional route override is for supervised read calibration."""
-        if force is not None and any(not op.binding.read_only for stage in self.base.stages for op in stage):
-            raise ValueError("route calibration cannot run writes")
+        """A host override is read-only and cannot bypass normal route eligibility."""
+        self.selector.preflight(self.base, force)
         run = self.base.new_run()
         async with run.bound():
-            return await self._execute(force, run)
+            result = await self._execute(force, run)
+        if run.calibration:
+            self.selector.record(run.calibration)
+        return result
 
     async def _execute(self, force, run):
         state, memo, decisions = {}, {}, []
@@ -178,7 +228,8 @@ class OptimizedProgram:
             if not stage[0].binding.read_only:
                 memo.clear()
             terminal = i == len(self.base.stages) - 1
-            work = [self._group(calls, memo, capacity, terminal, force, run)
+            work = [self._group(calls, memo, capacity, terminal, force,
+                                run if len(groups) == 1 else GroupMeter(run))
                     for calls in groups.values()]
             for pending, values, decision in await _gather(work):
                 decisions.append(decision)
@@ -231,25 +282,33 @@ class OptimizedProgram:
                 and all(k in missing for k in positions)):
             projection = self.output
         args = list(missing.values())
-        routes = _candidates(binding, policy, projection, args)
-        if len(routes) > 1:
-            estimates = {name: _prior(r, n, self.base.concurrency) for name, r in routes.items()}
+        routes, rejected = _candidates(binding, policy, projection, args)
+        calls = {name: math.ceil(n / route.size) for name, route in routes.items()}
+        shape = None
+        if self.selector.mode in {"calibration", "serving", "research"}:
+            # Shape excludes values and step identifiers. Match exact cardinalities,
+            # dependencies, projection, available providers and effective concurrency.
+            where = self.output.where
+            shape = (binding.name, policy.scope if policy else None,
+                     len(pending), n, self.base.concurrency, terminal,
+                     tuple((name, route.size) for name, route in routes.items()),
+                     tuple(tuple((step.binding.name, bool(step.each), sorted(step.args))
+                                 for step in stage) for stage in self.base.stages),
+                     self.output.select, bool(projection),
+                     (where.field, where.op, type(where.value).__name__) if where else None,
+                     tuple((k, type(v).__name__) for k, v in sorted(args[0].items())))
+        selected = self.selector.select(run.run if isinstance(run, GroupMeter) else run,
+                                        shape, calls, rejected, force, singleton=n == 1)
+        research = self.selector.mode == "research" and len(routes) > 1
+        if research:
             auth = run.auth
             identity = (auth.principal, auth.resource, auth.snapshot) if auth else None
-            profile = (binding.name, policy.scope, n.bit_length(), self.base.concurrency,
-                       tuple((name, r.size) for name, r in routes.items()),
-                       (projection.select, projection.where.field, projection.where.op,
-                        type(projection.where.value).__name__) if projection and projection.where
-                       else (projection.select if projection else None), identity)
-            estimates_ms = self.selector.predict(profile, estimates)
-            choice = force or self.selector.choose(
-                profile, estimates, calls={name: math.ceil(n / r.size) for name, r in routes.items()}
-            )
-        else:
-            estimates_ms = {}
-            choice = force if policy and force else "scalar"
-        if choice not in routes:
-            raise ValueError(f"route {choice!r} is ineligible for {binding.name}")
+            profile = (identity, _encode_key(shape))
+            priors = {name: _prior(r, n, self.base.concurrency)
+                      for name, r in routes.items() if name not in rejected}
+            choice = force or self.selector.choose(profile, priors, calls=calls)
+            selected = Selection(choice, "research", rejected, self.selector.predict(profile, priors))
+        choice = selected.route
         route = routes[choice]
 
         async def dispatch(start):
@@ -257,23 +316,43 @@ class OptimizedProgram:
                 return await _invoke(route, args[start:start + route.size], policy, projection,
                                      run, binding)
 
+        start_bytes, start_attempts = run.returned_bytes, run.attempts
         before = perf_counter_ns()
         try:
-            chunks = await _gather([dispatch(start) for start in range(0, n, route.size)])
+            if n <= route.size and not isinstance(run, GroupMeter):
+                # No sibling group or second chunk can compete for capacity.
+                chunks = [await _invoke(route, args, policy, projection, run, binding)]
+            else:
+                chunks = await _gather([dispatch(start) for start in range(0, n, route.size)])
+        except asyncio.CancelledError:
+            if monotonic() >= run.deadline:
+                self.selector.failed(selected)
+            raise
         except Exception:
-            if len(routes) > 1:
+            if research:
                 self.selector.reject(profile, choice)
+            self.selector.failed(selected)
             raise
         elapsed = (perf_counter_ns() - before) / 1e6
-        if len(routes) > 1:
+        size = run.returned_bytes - start_bytes
+        attempts = run.attempts - start_attempts
+        if research:
             self.selector.observe(profile, choice, elapsed)
+        if selected.reason == "calibration":
+            run.calibration.append((selected.key, choice, elapsed, size, attempts))
+        drift = self.selector.feedback(selected, elapsed, size, attempts)
         returned = dict(zip(missing, (v for chunk in chunks for v in chunk), strict=True))
         if policy and route.kind != "push":
             memo.update(returned)
         values = [returned[k] if k in returned else memo[k] for k in positions]
         if policy and n < len(positions):
             values = run.copies(values)
-        decision = Decision(binding.name, choice, len(pending), n, len(chunks), estimates_ms, elapsed)
+        cost = selected.cost
+        decision = Decision(binding.name, choice, len(pending), n, len(chunks),
+                            selected.estimates_ms, elapsed,
+                            selected.reason if binding.read_only else "write", rejected,
+                            cost.attempts if cost else calls[choice],
+                            cost.returned_bytes if cost else None, attempts, size, drift)
         return pending, values, decision
 
 

@@ -109,7 +109,7 @@ async def lookup_session(path: Path, delay_ms: float, modes=MODES):
             # forced strategy controls. Only the v3 arm uses learned costs.
             optimizers = {
                 mode: Optimizer(bindings, policies={"fetch": policy},
-                                selector=RouteSelector(explore_fanout=mode == "v3_unbounded"))
+                                selector=RouteSelector(explore=True, explore_fanout=mode == "v3_unbounded"))
                 for mode in modes if mode.startswith("v3")
             }
 

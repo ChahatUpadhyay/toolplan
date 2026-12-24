@@ -9,7 +9,7 @@ KEY = ("inventory", "tenant-A", "snapshot-1", "read", 8, 32)
 
 
 def test_cold_order_then_fastest_measurement_with_one_sample_each():
-    selector = RouteSelector()
+    selector = RouteSelector(explore=True)
     priors = {"scalar": 4, "batch": 1, "local": 2}
     measured = {"scalar": 3, "batch": 12, "local": 0.5}
     assert selector.predict(KEY, priors) == priors
@@ -23,7 +23,7 @@ def test_cold_order_then_fastest_measurement_with_one_sample_each():
 
 
 def test_eligible_set_and_scope_changes_do_not_restore_unavailable_routes():
-    selector = RouteSelector()
+    selector = RouteSelector(explore=True)
     priors = {"local": 1, "remote": 10}
     selector.observe(KEY, "local", 12)
     selector.observe(KEY, "remote", 0.5)
@@ -52,7 +52,7 @@ def test_median_rejects_spike_and_tracks_sustained_incumbent_slowdown():
 
 
 def test_periodic_probes_bound_regret_and_discover_a_faster_alternative():
-    selector = RouteSelector()
+    selector = RouteSelector(explore=True)
     priors = {"bulk": 1, "serial": 10}
 
     def run(count, costs):
@@ -77,7 +77,7 @@ def test_periodic_probes_bound_regret_and_discover_a_faster_alternative():
 
 
 def test_freeze_blocks_learning_and_probes_including_on_unseen_keys():
-    selector = RouteSelector()
+    selector = RouteSelector(explore=True)
     for _ in range(8):
         selector.observe(KEY, "a", 0.1)
         selector.observe(KEY, "b", 10)
@@ -104,7 +104,7 @@ def test_eviction_returns_to_priors_without_cross_profile_leakage():
 
 
 def test_large_candidate_set_does_not_trigger_endless_cold_trials():
-    selector = RouteSelector()
+    selector = RouteSelector(explore=True)
     priors = {str(i): i + 1 for i in range(40)}
     decisions = []
     for _ in range(80):

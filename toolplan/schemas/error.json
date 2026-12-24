@@ -25,7 +25,8 @@
             "invalid_output",
             "deadline_exceeded",
             "attempt_limit",
-            "byte_limit"
+            "byte_limit",
+            "ineligible_route"
           ]
         },
         "message": {

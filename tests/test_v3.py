@@ -41,12 +41,13 @@ def test_demo_does_not_share_read_results_across_runs_or_repeat_writes():
         asyncio.run(run_v3(example("reuse"), repeat=0))
 
 
-def test_records_example_learns_without_probing_per_record_calls(records):
+def test_records_example_uses_deterministic_projection_without_probes(records):
     doc = example("records")
     result = asyncio.run(run_v3(doc, records, repeat=3))
     ids = doc["steps"][0]["each"]
     assert result["value"] == [i for i in ids if i % 3 != 2]
-    assert {run[0]["route"] for run in result["runs"]} == {"push", "batch"}
+    assert [run[0]["route"] for run in result["runs"]] == ["push"] * 3
+    assert {run[0]["reason"] for run in result["runs"]} == {"no_profile"}
     assert result["provider_totals"]["ids"] == 3 * len(set(ids))
     assert result["provider_totals"]["requests"] == 6
 

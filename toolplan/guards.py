@@ -117,6 +117,7 @@ class Run:
         self.writes = writes
         self.write = None
         self.attempts = self.returned_bytes = 0
+        self.calibration = []
         self.deadline = monotonic() + limits.timeout_s
         self.closed = False
 
@@ -159,9 +160,11 @@ class Run:
 
     def received(self, value):
         self.alive()
-        self.returned_bytes += _size(value)
+        size = _size(value)
+        self.returned_bytes += size
         if self.returned_bytes > self.limits.max_return_bytes:
             raise LimitExceeded("byte_limit")
+        return size
 
     def copies(self, values):
         # A single oversized row referenced many times must not be deep-copied
@@ -202,6 +205,24 @@ class Run:
             raise
         finally:
             self.closed = True
+
+
+class GroupMeter:
+    """Attribute parallel groups independently while enforcing the same run limits."""
+
+    def __init__(self, run):
+        self.run = run
+        self.attempts = self.returned_bytes = 0
+
+    def __getattr__(self, name):
+        return getattr(self.run, name)
+
+    def reserve(self, name, rows):
+        self.run.reserve(name, rows)
+        self.attempts += 1
+
+    def received(self, value):
+        self.returned_bytes += self.run.received(value)
 
 
 async def invoke(fn, *args, run=None, name=None, rows=()):

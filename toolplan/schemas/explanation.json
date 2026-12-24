@@ -41,6 +41,12 @@
             },
             "reuseAllowed": {
               "type": "boolean"
+            },
+            "routes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
             }
           },
           "additionalProperties": false,
@@ -64,6 +70,9 @@
       "minimum": 0
     },
     "outputSource": {
+      "type": "string"
+    },
+    "routingMode": {
       "type": "string"
     }
   },

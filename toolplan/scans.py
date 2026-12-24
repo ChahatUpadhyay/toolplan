@@ -11,6 +11,7 @@ from .bindings import native_bindings, with_bulk
 from .bridge import connect_http, loopback
 from .optimizer import Optimizer, ReadPolicy
 from .runtime import Runtime
+from .routing import RouteSelector
 from .source import _snapshot
 
 
@@ -102,7 +103,8 @@ async def measure_scans(path: Path, threshold: int, runs: int = 5, seed: int = 4
         policy = ReadPolicy(scope=f"snapshot:{path.name}", push=scan.push, limit=_BLOCKS,
                             supports=lambda out: out.select == "matches" and out.where is None)
         v2 = Runtime(tools).compile(doc)
-        v3 = Optimizer(tools, policies={"read_stats": policy}).compile(doc)
+        v3 = Optimizer(tools, policies={"read_stats": policy},
+                       selector=RouteSelector(explore=True)).compile(doc)
 
         async with loopback([scan.read_stats]) as url, connect_http(url) as bridge:
             setup = dict(bridge.counts)

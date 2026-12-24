@@ -30,7 +30,12 @@ def definitions():
                        "bulkLimit": {"type": "integer", "minimum": 2}}, ("bulkLimit",))
     decision = _object({"tool": string, "route": string, "logical": count, "dispatched": count,
                         "calls": count, "estimates_ms": {"type": "object", "additionalProperties": number},
-                        "elapsed_ms": number})
+                        "elapsed_ms": number, "reason": string, "drift": flag,
+                        "estimated_attempts": count, "attempts": count, "returned_bytes": count,
+                        "estimated_bytes": {"type": ["integer", "null"], "minimum": 0},
+                        "rejected": {"type": "object", "additionalProperties": string}},
+                       ("reason", "drift", "estimated_attempts", "attempts", "returned_bytes",
+                        "estimated_bytes", "rejected"))
     trace = _array(decision)
     counts = {"type": "object", "additionalProperties": count}
     report = _object({"outcomes": _array({"enum": ["completed", "failed", "skipped", "unknown"]}),
@@ -43,9 +48,11 @@ def definitions():
         "code": {"enum": list(ERROR_CODES)}, "message": string, "report": report}, ("report",))})
     step = _object({"id": string, "tool": string, "readOnly": flag,
                     "logicalCalls": {"type": ["integer", "null"], "minimum": 0},
-                    "references": _array(string), "reuseAllowed": flag})
+                    "references": _array(string), "reuseAllowed": flag,
+                    "routes": {"type": "object", "additionalProperties": string}}, ("routes",))
     explanation = _object({"version": version, "legacy": flag, "stages": _array(_array(step)),
-                           "maxCalls": count, "concurrency": count, "outputSource": string})
+                           "maxCalls": count, "concurrency": count, "outputSource": string,
+                           "routingMode": string}, ("routingMode",))
     for name, body in (("plan", plan), ("binding", binding), ("result", result),
                        ("trace", trace), ("error", error), ("explanation", explanation)):
         yield name, {"$schema": "https://json-schema.org/draft/2020-12/schema",

@@ -33,6 +33,37 @@
       "elapsed_ms": {
         "type": "number",
         "minimum": 0
+      },
+      "reason": {
+        "type": "string"
+      },
+      "drift": {
+        "type": "boolean"
+      },
+      "estimated_attempts": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "attempts": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "returned_bytes": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "estimated_bytes": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "rejected": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
       }
     },
     "additionalProperties": false,

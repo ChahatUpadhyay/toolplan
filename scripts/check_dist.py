@@ -87,8 +87,19 @@ async def installed(version, extra):
     result = await app.run(plan)
     assert result.report.attempts == 2 and result.report.outcomes == ("completed",)
     assert result.report.returned_bytes == 3 and "report" not in result.to_dict()
+    assert result.decisions[0].reason == "no_profile"
+    scope = dict(provider="local", version="1", permissions="numbers")
+    selector = toolplan.RouteSelector.calibration(**scope)
+    host = dict(authorization=Authorization("test", {"double"}, "nums", "v1", lambda *_: True))
+    capture = Toolplan(**host, selector=selector).register(double, read_only=True)
+    for _ in range(3):
+        await capture.run(plan, route="scalar")
+    bundle = toolplan.FrozenProfiles.from_dict(selector.freeze().to_dict())
+    serving = toolplan.RouteSelector.serving(**scope, profiles=bundle)
+    held = await Toolplan(**host, selector=serving).register(double, read_only=True).run(plan)
+    assert held.decisions[0].reason == "profile" and held.value == result.value
     assert result.value == [4, 10, 4] and result.operations == {"double": 3}
-    assert Counter(seen) == Counter([2, 5])
+    assert Counter(seen) == Counter([2, 5] + [2, 5, 2] * 4)
     assert await app.call("double", number=7) == 14
     try:
         await app.call("double", number=8)
