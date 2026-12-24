@@ -1,6 +1,6 @@
 # Toolplan final release plan
 
-**Phase 2 implemented · Windows checks passed · [SDK preview](docs/SDK.md) · [Phase 2 evidence](docs/PHASE_2.md)**
+**Phase 3 implemented · Deterministic serving by default · [SDK preview](docs/SDK.md) · [Phase 3 evidence](docs/PHASE_3.md)**
 
 Baseline [Toolplan v3 at 9007920](https://github.com/ChahatUpadhyay/toolplan/tree/9007920c0c7320638e9542e2dfecb8a904a1aea9) · [Apache-2.0](LICENSE) · [Current quick start](README.md) · [Original design](BLUEPRINT.md) · [Architecture and flow diagrams](Architecture.md)
 
@@ -12,7 +12,7 @@ The proposed first stable release is a Python library and CLI that a developer c
 
 **Joint primary goals** — reduce uncached input tokens per correct task and keep tool execution competitive with an equivalent tuned route. Both must pass the [frozen evaluation protocol](docs/EVALUATION.md). A win on either measure cannot compensate for a loss on the other.
 
-**Next checkpoint** — review the cost of synchronous dispatch before Phase 3 route selection. Record async, synchronous and provider-batched costs separately. Collect Linux and macOS results before declaring cross-platform support. The experiment and release decisions remain separate.
+**Next checkpoint** — Phase 4 addresses model-facing context and turns. Keep direct single calls and dedicated query controls in comparisons. Retain fixed serving while the seven-shape critical gate is outstanding. Collect Linux and macOS results before declaring cross-platform support.
 
 | Release checkpoint | Phases | Decision |
 |---|---|---|
@@ -113,11 +113,15 @@ Proposed effort for one engineer is **12–18 engineering weeks**, excluding tim
 
 ### Phase 3 · Make route selection predictable · 2 weeks
 
-- [ ] **3.1** Extend [the existing selector](toolplan/routing.py) with explicit offline calibration and frozen serving profiles. Exclude exploration from default traffic. Scope profiles by provider, version, permissions, snapshot, plan shape and concurrency. Expire stale profiles.
-- [ ] **3.2** Filter by semantics, permissions and budgets first. Rank eligible routes using observed latency, response bytes and physical requests. Use a deterministic fallback without a valid profile. Include a single-call route and a host override.
-- [ ] **3.3** Explain rejected routes, estimated versus actual costs and fallback reasons. On drift, disable the affected profile for subsequent calls. Never race or reissue writes.
+- [x] **3.1** Separated [offline calibration and frozen profiles](toolplan/profiles.py) from serving. Scope includes provider and permission revisions, principal, resource, snapshot, tool permissions, plan shape and concurrency. Expired and mismatched profiles fall back.
+- [x] **3.2** [The selector](toolplan/routing.py) filters eligibility and checks budgets before ranking measured time, attempts and response bytes. Default serving uses deterministic priorities. Direct calls and eligible read-only overrides remain available.
+- [x] **3.3** [Host diagnostics](docs/SDK.md#offline-calibration-and-serving) expose exclusions, estimated and actual costs, fallback reasons and drift. Drift disables the affected key on subsequent requests. The selector never probes or reissues writes.
 
-**Exit** — prove zero exploratory dispatches in serving mode, deterministic fallback for missing or stale profiles, and no reuse across principals. Replay the 810 ms probe scenario and the 240-window trace. Apply the performance gates below before enabling profiles by default.
+**Exit status** — [serving tests](tests/test_profiles.py) verified zero exploration, expiry, fallback, scope isolation and override restrictions. The [810 ms replay and fresh scans](docs/PHASE_3.md#replaying-the-810-ms-probe) verified all 27 historical choices and nine paired 100M-row trials. All 1,440 [MovieLens regression executions](docs/PHASE_3.md#movielens-event-regression) matched the oracle.
+
+**Joint goals** — the event replay retained 21.08% fewer total tokens than per-tool MCP with no reduction versus v3. The dedicated native query used fewer tokens and bytes. Candidate p95 was 7.93 ms compared with 4.93 ms for native. All 39 singleton windows exceeded the native response-byte tolerance.
+
+- [ ] **Profile promotion** — keep learned selection opt-in. The observed native comparison missed the byte and tail thresholds. The complete prespecified seven-shape critical study and live token gate remain outstanding.
 
 ### Phase 4 · Reduce model context and turns · 2–3 weeks
 
@@ -179,4 +183,4 @@ These thresholds are frozen for the first evaluation. The [protocol](docs/EVALUA
 - [ ] **Experiment approval** — before paid calls or external infrastructure, present the model, tasks, estimated usage, hard cost ceiling, data sent and stop conditions. Continue offline work if live experiments are deferred.
 - [ ] **Release approval** — review the candidate revision, scorecard, artifact names, distribution channels and rollback instructions before publishing.
 
-**Current status** — Phase 2 implemented and tested on Windows. Linux and macOS results remain pending. Phases 3–7 have not started. No live model benchmark or publication occurred.
+**Current status** — Phase 3 implemented and tested on Windows. Linux and macOS results remain pending. Phases 4–7 have not started. No live model benchmark or publication occurred.

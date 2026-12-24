@@ -1,6 +1,6 @@
 # Toolplan Python SDK and command line
 
-**Package 4.0.0a2 · Plan format `"1"` · Python 3.12**
+**Package 4.0.0a3 · Plan format `"1"` · Python 3.12**
 
 [Phase 1 checks](PHASE_1.md) · [Schemas](../toolplan/schemas) · [MCP integration](INTEGRATION.md) · [Architecture](../Architecture.md)
 
@@ -15,7 +15,7 @@ In a Python 3.12 virtual environment use one of these commands from this branch.
 | `python -m pip install ".[research]"` | Also install the tokenizer and DuckDB for local research |
 | `python -m pip install ".[test]"` | Add pytest for checkout tests |
 
-From another directory install the built wheel by path, for example `python -m pip install ./dist/toolplan_runtime-4.0.0a2-py3-none-any.whl`. Use the actual location of the file. Both the wheel and source distribution include schemas and examples. The ScaleLab harness, tests, published results and large datasets stay outside the runtime package.
+From another directory install the built wheel by path, for example `python -m pip install ./dist/toolplan_runtime-4.0.0a3-py3-none-any.whl`. Use the actual location of the file. Both the wheel and source distribution include schemas and examples. The ScaleLab harness, tests, published results and large datasets stay outside the runtime package.
 
 ## One lookup or a workflow
 
@@ -65,7 +65,7 @@ For a single operation, `await app.call(name, **arguments)` validates literal ar
 Use a separate `Toolplan` instance per principal, permission scope and binding table. The host controls registration. A plan cannot import Python modules or choose an MCP endpoint. Registered code runs with host privileges. The runtime does not sandbox it.
 
 - `register(function, read_only=False, policy=None, bulk=None, bulk_limit=256, output_schema=None, correlate=None)` derives an input schema from named, annotated parameters and checks annotated returns strictly. An explicit JSON output schema replaces the inferred return contract. Unmarked operations are ordered writes. Only opt into a scoped `ReadPolicy` for reuse and bulk dispatch if repeated reads have identical permissions, freshness and error behavior.
-- `bind(binding, policy=...)` accepts a host-created [Binding](../toolplan/bindings.py). A bulk callback receives argument dictionaries and must return one value per input, in order. Invalid lengths stop execution. The new high-level SDK disables exploratory probes. The existing lower-level optimizer and CLI v3 demo keep their historical routing behavior.
+- `bind(binding, policy=...)` accepts a host-created [Binding](../toolplan/bindings.py). A bulk callback receives argument dictionaries and must return one value per input, in order. Invalid lengths stop execution. The SDK, lower-level optimizer and v3 CLI demo use deterministic routing by default. Only legacy research harnesses opt into exploration.
 - `register_mcp(bridge, allowed={...}, reads={...}, policies={...})` binds a permitted subset of an already open session. It pins discovered input and declared output schemas. The host opens, authenticates and closes the connection. The demo HTTP connector assumes a trusted endpoint.
 - `catalog(names)` returns detached input descriptions for permitted tools. Omit names to list the permitted registered set. Registration rebuilds the compiler. Previously prepared programs retain their original bindings and grant. Revoke old grants in the live predicate and discard prepared programs when scope changes.
 
@@ -157,6 +157,63 @@ Ordered writes invalidate memoized reads. Inspect `result.report`, `ToolplanErro
 The optional `with_retries(binding, attempts=2)` retries eligible reads. Writes get a single attempt by default. Only use `with_retries(binding, attempts=2, idempotency_key="request_id")` when the provider atomically deduplicates that required string field and returns the original acknowledgement. Bind the value to the intended operation and principal in the host predicate. Both attempts use identical arguments. Without this guarantee, reconcile against provider state before authorizing a new attempt. The runtime report is in memory. Keep a durable operation record in the host before dispatch when crash recovery is required.
 
 Keep normal responses small using `result.value`. The optional serialized trace and execution report omit identifiers, arguments, payloads and custom route names. The surrounding receipt includes the actual value and named operation counts. Treat receipts, original exception causes, low-level `Execution.waves` and raw decisions as private host data.
+
+## Offline calibration and serving
+
+**Use the default first.** `Toolplan()` makes no exploratory calls. With equal physical request counts it favors scalar for a singleton, then pushdown for projected maps, then batching. If the task is already one literal lookup, use `app.call`. A host can select `await app.run(plan, route="batch")` or `await prepared.run(route="push")` for reads. An override must be eligible in every dispatched group. It cannot override an allowlist, a budget or an output contract. Plans cannot set routes or profiles.
+
+The following standalone example collects actual read timings on disposable inputs, freezes the profile, round-trips it through JSON and uses a separate application for serving. The comparison is illustrative. Run the [release evaluation](EVALUATION.md) before relying on a measured speed advantage.
+
+```python
+import asyncio
+import json
+from toolplan import Authorization, FrozenProfiles, ReadPolicy, RouteSelector, Toolplan
+
+identity = dict(provider="stock", version="provider-7", permissions="reader-v2")
+grant = Authorization("reader", {"lookup"}, "store", "catalog-42",
+                      lambda _, name, args: 1 <= args["sku"] <= 100)
+
+async def lookup(sku: int) -> dict[str, int]:
+    return {"sku": sku, "units": sku * 2}
+
+async def batch(rows):
+    return [{"sku": row["sku"], "units": row["sku"] * 2} for row in rows]
+
+def host(selector):
+    return Toolplan(authorization=grant, selector=selector).register(
+        lookup, read_only=True, bulk=batch, policy=ReadPolicy(grant.snapshot),
+        correlate=lambda args, result: args["sku"] == result["sku"])
+
+def workflow(first):
+    return {"version": "1", "steps": [
+        {"id": "items", "tool": "lookup", "each": [first, first + 1, first + 2],
+         "args": {"sku": "$item"}}], "output": {"source": "items", "select": "units"}}
+
+async def main():
+    collector = RouteSelector.calibration(**identity)
+    offline = host(collector)
+    for first in (1, 4, 7):
+        for route in ("batch", "scalar"):
+            result = await offline.run(workflow(first), route=route)
+            assert result.value == [2 * i for i in range(first, first + 3)]
+    payload = json.dumps(collector.freeze(ttl_s=3600, min_samples=3).to_dict())
+    bundle = FrozenProfiles.from_dict(json.loads(payload))
+    app = host(RouteSelector.serving(**identity, profiles=bundle))
+    result = await app.run(workflow(50))
+    decision = result.decisions[0]
+    assert decision.reason == "profile" and result.value == [100, 102, 104]
+    print(decision.route, decision.attempts, decision.returned_bytes)
+
+asyncio.run(main())
+```
+
+**Calibration is explicit.** Use an isolated read-only fixture, a real host grant and an independent oracle. Each forced execution samples one route per dispatched group. Only successful plans contribute. Discard the collector if a returned answer disagrees with the oracle. Freezing seals the collector. The default minimum is three samples per route and the default lifetime is one hour. Keep JSON in trusted host storage. Treat provider names, custom route labels and timings as private. Never accept a model-supplied bundle.
+
+**Scope and ranking.** Change the host version when the implementation or binding contract changes. Change the permissions revision when grants change. The lookup also binds principal, tool allowlist, resource, snapshot, read policy scope, resolved counts, plan structure, eligible routes, chunk sizes, projection and effective concurrency. Shape matching excludes literal IDs and predicate values. Recheck permissions on every dispatch. Measurements cannot confer access. Among eligible calibrated routes the [selector](../toolplan/routing.py) scores median milliseconds plus 0.05 ms per median attempt and 1 ms per 65,536 median returned bytes. These are provisional weights. Counts and bytes use median values rounded up.
+
+**Inspection and drift.** `app.explain(plan)` reports routing mode and static eligibility without invoking callbacks. Inspect `result.decisions` for the chosen route, `reason`, `rejected`, `estimates_ms`, `estimated_bytes`, `estimated_attempts` and actual measurements. Bytes count compact binding results. `calls` counts chunks and `attempts` includes retries. Unknown estimates remain absent or null. `ReadPolicy(..., allowed_routes={"batch", "push"})` excludes scalar calls, including a one-row scalar batch tail. An empty eligible set fails before dispatch. A missing, expired, unscoped or mismatched profile falls back deterministically. If a profiled route fails, takes extra attempts, exceeds its byte estimate by over 10%, or exceeds both twice its estimated latency and that estimate plus 1 ms, that shape falls back on subsequent requests. Recalibrate offline or remove the selector to return to fixed routing. No automatic second route runs after a failure.
+
+**Token use.** Send `result.value` when it answers the task. Profiles, authorization, decisions and host overrides stay off the model interface. See the [Phase 3 measurements](PHASE_3.md).
 
 ## CLI
 

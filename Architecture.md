@@ -1,6 +1,6 @@
 # Toolplan architecture
 
-**Working v3 baseline · V4 Phase 2 SDK preview · Later phases proposed**
+**Working v3 baseline · V4 Phase 3 SDK preview · Later phases proposed**
 
 [Source baseline 9007920](https://github.com/ChahatUpadhyay/toolplan/tree/9007920c0c7320638e9542e2dfecb8a904a1aea9) · [Release plan](FINAL_RELEASE_PLAN.md) · [Integration guide](docs/INTEGRATION.md) · [Evidence guide](docs/EVIDENCE.md)
 
@@ -21,9 +21,9 @@ flowchart TB
     model -.-> facade["Scoped interface · v4"]
     facade -.-> doc
     subgraph host["Trusted application host"]
-        compiler["Compile dependency stages"] --> opt["V3 optimizer and executor"]
+        compiler["Compile dependency stages"] --> opt["Optimizer and bounded executor"]
         reg["Bindings and policies"] --> compiler
-        profiles["Offline profiles · v4"] -.-> opt
+        profiles["Optional frozen profiles"] --> opt
         opt --> native["Native Python binding"]
         opt --> adapter["MCP client binding"]
     end
@@ -37,7 +37,7 @@ flowchart TB
     classDef future fill:#f1eaff,stroke:#7147ad,color:#30204a,stroke-dasharray:5 3
     classDef primary fill:#143856,stroke:#143856,color:#ffffff
     classDef provider fill:#dcf6ed,stroke:#19816c,color:#164438
-    class facade,profiles,view future
+    class facade,view future
     class compiler,opt primary
     class data,server provider
     style host fill:#edf5fc,stroke:#5686ac,color:#143856
@@ -135,7 +135,36 @@ flowchart TD
 
 An attempt counts one provider invocation, including each retry. Memo hits consume logical positions without another invocation. The host enforces maximum concurrency across tool groups within a run. Sync providers execute on workers. Async providers must yield control. A stopped run may leave a remote effect in progress. The report records that uncertainty. A failed or unvalidated group cannot release a dependent write.
 
-**Proposed Phase 3 change.** Extend the existing in-memory `freeze()` mechanism with versioned offline profiles, expiry and a deterministic fallback. Ordinary serving traffic should perform no exploratory calls. Reject stale profiles when the provider, permissions, snapshot or plan shape changes. An explanation should show why a route was excluded without calling a provider.
+### Phase 3 routing
+
+The [serving selector](toolplan/routing.py) chooses one eligible route for a group of equivalent reads. Its default uses request count and a stable priority order. A host can opt into a [frozen bundle](toolplan/profiles.py) after calibrating in a separate read-only application. The normal model interface remains unchanged. The SDK and CLI perform no exploratory requests.
+
+```mermaid
+flowchart TD
+    train["Offline read-only fixture"] --> force["Host forces eligible routes on separate runs"]
+    force --> verify["Verify answers against oracle"]
+    verify --> freeze["Freeze latency, attempts and response bytes with expiry"]
+    freeze --> bundle["Trusted host artifact"]
+    serving["Resolved and authorized group"] --> write{"Write barrier?"}
+    write -->|Yes| ordered["Run ordered write under Phase 2 policy"]
+    write -->|No| filter["Filter semantic, permission and request constraints"]
+    filter --> match{"Valid profile for this scope and shape?"}
+    bundle --> match
+    match -->|Yes| budget["Exclude estimates outside remaining limits"]
+    budget --> ranked["Rank measured candidates by cost"]
+    match -->|No| fixed["Fewest calls, then stable priority"]
+    ranked --> choose["Honor an eligible host override or choose one route"]
+    fixed --> choose
+    choose --> check["Recheck live access and budgets at dispatch"]
+    check --> measure["Validate response and record actual group costs"]
+    measure --> drift{"Drift or provider failure?"}
+    drift -->|Yes| disable["Disable affected key for later requests"]
+    drift -->|No| retain["Keep frozen measurements unchanged"]
+```
+
+An empty eligible set fails closed. Neither ranking nor drift causes a second dispatch to a competing route. The host can retry a transient read under its existing budget. A calibrated profile key covers the provider and permissions revisions, principal, resource, snapshot, allowed tools, plan shape, resolved counts, route capacities and effective concurrency. The key omits literal values, so a new data distribution can still change cost. The host must update its revisions and recalibrate when semantics change.
+
+The [SDK example](docs/SDK.md#offline-calibration-and-serving) shows the ranking weights, redacted traces, host override and drift policy. The [regression report](docs/PHASE_3.md) explains why learned routing remains opt-in.
 
 ## 3. Two worked examples
 
@@ -300,7 +329,7 @@ Only a confirmed effect allows dependent execution to continue. A paused outcome
 |---|---|
 | Compiled program | V3 runtime instance for one binding table and principal. Drop it when bindings or permissions change. |
 | Reusable reads | V3 execution only, within a declared scope and snapshot. Clear before writes and discard at end of run. |
-| Route measurements | V3 selector instance, bounded timing history. V4 would persist calibrated profiles separately from result data. |
+| Route measurements | V3 research selectors use bounded rolling histories. Phase 3 serving reads an optional immutable host bundle until expiry. Drift exclusions live in the serving selector instance. |
 | Model history and handles | Proposed per principal, session and snapshot. Expire and revoke on session close or permission change. Authorize every page. |
 | Operation record | Proposed durable host storage for recovery. Keep it independent of model memory, process restarts and package upgrades. |
 
@@ -316,4 +345,4 @@ For each route, sum `input − cached input` over all attempts and divide by cor
 
 Also publish total and generated tokens, peak single-turn input, model turns, sequential waits, MCP calls, provider attempts, SQL statements, bytes, elapsed time and success rate. The scorecard requires the lower 95% bound on the success-rate difference to exceed −2 percentage points and the upper bound on the median elapsed-time ratio to stay below 1.10. Keep model savings unproven until those conditions and the token target are met.
 
-**Review status** — [Phase 0](docs/PHASE_0.md) verified v3 and established [joint token and execution criteria](docs/EVALUATION.md). [Phase 1](docs/PHASE_1.md) added the SDK, CLI and package checks. [Phase 2](docs/PHASE_2.md) covers bounded execution, fault testing and local costs. Paid experiments and publication remain ahead.
+**Review status** — [Phase 0](docs/PHASE_0.md) verified v3 and established [joint token and execution criteria](docs/EVALUATION.md). [Phase 1](docs/PHASE_1.md) added the SDK, CLI and package checks. [Phase 2](docs/PHASE_2.md) covers bounded execution and fault testing. [Phase 3](docs/PHASE_3.md) covers serving, calibration and regression tests. Paid experiments and publication remain ahead.

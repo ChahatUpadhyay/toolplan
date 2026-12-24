@@ -1,0 +1,811 @@
+{
+  "baseline": "9007920c0c7320638e9542e2dfecb8a904a1aea9",
+  "candidate_head": "81066b79268281816af4e97d2e3a47ba28d794af",
+  "candidate_source_id": "0c3b3ee1a9a58faad5465c77acab4881a01c20237cb3e1ec4445c3c0abc173cf",
+  "platform": "Windows",
+  "python": "3.12.16",
+  "packages": {
+    "mcp": "2.3.0",
+    "duckdb": "2.0.1",
+    "tiktoken": "0.14.0"
+  },
+  "pins": {
+    "scale/results/bench-100m.json": "6e01550a43daf8938a8cf66ae62cf6fc68fed6ac9d535fa83e1215a5a9fa3b86",
+    "scale/results/sources.json": "b3a2383c81590be89f29f9435acb51b177bd3e755f3b073ad434aabdf3898e0a"
+  },
+  "replay": {
+    "method": "Archived v3 wall times feed only the verified v3 selector in original order. Both optimizers dispatch to local answer fixtures. No candidate timing.",
+    "rows": [
+      {
+        "shape": "one",
+        "trial": 0,
+        "v3_route": "scalar",
+        "v3_observed_ns": 42460700,
+        "candidate_route": "scalar",
+        "candidate_calls": 1,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "repeat",
+        "trial": 0,
+        "v3_route": "push",
+        "v3_observed_ns": 276947500,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "full",
+        "trial": 0,
+        "v3_route": "batch",
+        "v3_observed_ns": 810326300,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "one",
+        "trial": 1,
+        "v3_route": "mcp",
+        "v3_observed_ns": 45127300,
+        "candidate_route": "scalar",
+        "candidate_calls": 1,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "repeat",
+        "trial": 1,
+        "v3_route": "push",
+        "v3_observed_ns": 239225600,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "full",
+        "trial": 1,
+        "v3_route": "push",
+        "v3_observed_ns": 266854200,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "repeat",
+        "trial": 2,
+        "v3_route": "push",
+        "v3_observed_ns": 253624300,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "full",
+        "trial": 2,
+        "v3_route": "push",
+        "v3_observed_ns": 252712200,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "one",
+        "trial": 2,
+        "v3_route": "push",
+        "v3_observed_ns": 14545200,
+        "candidate_route": "scalar",
+        "candidate_calls": 1,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "repeat",
+        "trial": 3,
+        "v3_route": "push",
+        "v3_observed_ns": 224712600,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "full",
+        "trial": 3,
+        "v3_route": "push",
+        "v3_observed_ns": 267845400,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "one",
+        "trial": 3,
+        "v3_route": "push",
+        "v3_observed_ns": 13257500,
+        "candidate_route": "scalar",
+        "candidate_calls": 1,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "full",
+        "trial": 4,
+        "v3_route": "push",
+        "v3_observed_ns": 261115800,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "one",
+        "trial": 4,
+        "v3_route": "push",
+        "v3_observed_ns": 16226300,
+        "candidate_route": "scalar",
+        "candidate_calls": 1,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "repeat",
+        "trial": 4,
+        "v3_route": "push",
+        "v3_observed_ns": 230316800,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "one",
+        "trial": 5,
+        "v3_route": "push",
+        "v3_observed_ns": 15266800,
+        "candidate_route": "scalar",
+        "candidate_calls": 1,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "repeat",
+        "trial": 5,
+        "v3_route": "push",
+        "v3_observed_ns": 219647000,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "full",
+        "trial": 5,
+        "v3_route": "push",
+        "v3_observed_ns": 250994900,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "full",
+        "trial": 6,
+        "v3_route": "push",
+        "v3_observed_ns": 251105200,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "repeat",
+        "trial": 6,
+        "v3_route": "push",
+        "v3_observed_ns": 213548400,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "one",
+        "trial": 6,
+        "v3_route": "push",
+        "v3_observed_ns": 13303900,
+        "candidate_route": "scalar",
+        "candidate_calls": 1,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "full",
+        "trial": 7,
+        "v3_route": "push",
+        "v3_observed_ns": 240131500,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "repeat",
+        "trial": 7,
+        "v3_route": "push",
+        "v3_observed_ns": 216583700,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "one",
+        "trial": 7,
+        "v3_route": "push",
+        "v3_observed_ns": 15271500,
+        "candidate_route": "scalar",
+        "candidate_calls": 1,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "one",
+        "trial": 8,
+        "v3_route": "push",
+        "v3_observed_ns": 14540200,
+        "candidate_route": "scalar",
+        "candidate_calls": 1,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "repeat",
+        "trial": 8,
+        "v3_route": "batch",
+        "v3_observed_ns": 721435400,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      },
+      {
+        "shape": "full",
+        "trial": 8,
+        "v3_route": "push",
+        "v3_observed_ns": 242672100,
+        "candidate_route": "push",
+        "candidate_calls": 3,
+        "reason": "no_profile"
+      }
+    ]
+  },
+  "measured": {
+    "database_sha256": "4545d9b74a367a901e5543d93d7766adf131436f0e13167e02d31fe070a00e5d",
+    "same_file_bytes": true,
+    "prefix_fingerprints": {
+      "10000000": 2116103713974217894,
+      "50000000": 18218990299136081646,
+      "100000000": 13167070379011590467
+    },
+    "rows": 100000000,
+    "threads": 4,
+    "width": 8,
+    "cap": 8,
+    "order_seed": 40102,
+    "timing": "Warm DuckDB with compilation and execution. Distinct arm connections. Oracle, setup, discovery and tokenization excluded. Nine pairs only. Nearest-rank p95 equals the maximum. Descriptive diagnostic.",
+    "calibration": [
+      {
+        "threshold": 1750,
+        "ns": 869652200,
+        "route": "batch",
+        "reason": "calibration",
+        "drift": false,
+        "mcp": 0,
+        "sql": 3,
+        "ranges": 20,
+        "elapsed_group_ms": 866.9531,
+        "estimates_ms": {},
+        "estimated_attempts": 3,
+        "estimated_bytes": null,
+        "returned_bytes": 2205,
+        "tokens": 1228,
+        "peak_input": 625
+      },
+      {
+        "threshold": 1750,
+        "ns": 256888100,
+        "route": "push",
+        "reason": "calibration",
+        "drift": false,
+        "mcp": 0,
+        "sql": 3,
+        "ranges": 20,
+        "elapsed_group_ms": 255.6689,
+        "estimates_ms": {},
+        "estimated_attempts": 3,
+        "estimated_bytes": null,
+        "returned_bytes": 303,
+        "tokens": 1228,
+        "peak_input": 625
+      },
+      {
+        "threshold": 1850,
+        "ns": 737291100,
+        "route": "batch",
+        "reason": "calibration",
+        "drift": false,
+        "mcp": 0,
+        "sql": 3,
+        "ranges": 20,
+        "elapsed_group_ms": 734.5739,
+        "estimates_ms": {},
+        "estimated_attempts": 3,
+        "estimated_bytes": null,
+        "returned_bytes": 2205,
+        "tokens": 1228,
+        "peak_input": 625
+      },
+      {
+        "threshold": 1850,
+        "ns": 275937200,
+        "route": "push",
+        "reason": "calibration",
+        "drift": false,
+        "mcp": 0,
+        "sql": 3,
+        "ranges": 20,
+        "elapsed_group_ms": 274.1761,
+        "estimates_ms": {},
+        "estimated_attempts": 3,
+        "estimated_bytes": null,
+        "returned_bytes": 303,
+        "tokens": 1228,
+        "peak_input": 625
+      },
+      {
+        "threshold": 1950,
+        "ns": 264488700,
+        "route": "push",
+        "reason": "calibration",
+        "drift": false,
+        "mcp": 0,
+        "sql": 3,
+        "ranges": 20,
+        "elapsed_group_ms": 262.8895,
+        "estimates_ms": {},
+        "estimated_attempts": 3,
+        "estimated_bytes": null,
+        "returned_bytes": 303,
+        "tokens": 1228,
+        "peak_input": 625
+      },
+      {
+        "threshold": 1950,
+        "ns": 737457000,
+        "route": "batch",
+        "reason": "calibration",
+        "drift": false,
+        "mcp": 0,
+        "sql": 3,
+        "ranges": 20,
+        "elapsed_group_ms": 736.5325,
+        "estimates_ms": {},
+        "estimated_attempts": 3,
+        "estimated_bytes": null,
+        "returned_bytes": 2205,
+        "tokens": 1228,
+        "peak_input": 625
+      }
+    ],
+    "observations": [
+      {
+        "trial": 0,
+        "threshold": 2000,
+        "order": [
+          "fallback",
+          "frozen"
+        ],
+        "fallback": {
+          "ns": 236163300,
+          "route": "push",
+          "reason": "no_profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 234.6291,
+          "estimates_ms": {},
+          "estimated_attempts": 3,
+          "estimated_bytes": null,
+          "returned_bytes": 303,
+          "tokens": 1228,
+          "peak_input": 625
+        },
+        "frozen": {
+          "ns": 231602000,
+          "route": "push",
+          "reason": "profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 230.0757,
+          "estimates_ms": {
+            "batch": 736.5325,
+            "push": 262.8895
+          },
+          "estimated_attempts": 3,
+          "estimated_bytes": 303,
+          "returned_bytes": 303,
+          "tokens": 1228,
+          "peak_input": 625
+        }
+      },
+      {
+        "trial": 1,
+        "threshold": 2050,
+        "order": [
+          "fallback",
+          "frozen"
+        ],
+        "fallback": {
+          "ns": 245346400,
+          "route": "push",
+          "reason": "no_profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 242.9787,
+          "estimates_ms": {},
+          "estimated_attempts": 3,
+          "estimated_bytes": null,
+          "returned_bytes": 303,
+          "tokens": 1228,
+          "peak_input": 625
+        },
+        "frozen": {
+          "ns": 251712100,
+          "route": "push",
+          "reason": "profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 250.0525,
+          "estimates_ms": {
+            "batch": 736.5325,
+            "push": 262.8895
+          },
+          "estimated_attempts": 3,
+          "estimated_bytes": 303,
+          "returned_bytes": 303,
+          "tokens": 1228,
+          "peak_input": 625
+        }
+      },
+      {
+        "trial": 2,
+        "threshold": 2100,
+        "order": [
+          "fallback",
+          "frozen"
+        ],
+        "fallback": {
+          "ns": 253323800,
+          "route": "push",
+          "reason": "no_profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 251.4033,
+          "estimates_ms": {},
+          "estimated_attempts": 3,
+          "estimated_bytes": null,
+          "returned_bytes": 303,
+          "tokens": 1228,
+          "peak_input": 625
+        },
+        "frozen": {
+          "ns": 259477700,
+          "route": "push",
+          "reason": "profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 257.6385,
+          "estimates_ms": {
+            "batch": 736.5325,
+            "push": 262.8895
+          },
+          "estimated_attempts": 3,
+          "estimated_bytes": 303,
+          "returned_bytes": 303,
+          "tokens": 1228,
+          "peak_input": 625
+        }
+      },
+      {
+        "trial": 3,
+        "threshold": 2150,
+        "order": [
+          "frozen",
+          "fallback"
+        ],
+        "frozen": {
+          "ns": 246256000,
+          "route": "push",
+          "reason": "profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 243.596,
+          "estimates_ms": {
+            "batch": 736.5325,
+            "push": 262.8895
+          },
+          "estimated_attempts": 3,
+          "estimated_bytes": 303,
+          "returned_bytes": 303,
+          "tokens": 1228,
+          "peak_input": 625
+        },
+        "fallback": {
+          "ns": 240443200,
+          "route": "push",
+          "reason": "no_profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 239.0146,
+          "estimates_ms": {},
+          "estimated_attempts": 3,
+          "estimated_bytes": null,
+          "returned_bytes": 303,
+          "tokens": 1228,
+          "peak_input": 625
+        }
+      },
+      {
+        "trial": 4,
+        "threshold": 2200,
+        "order": [
+          "fallback",
+          "frozen"
+        ],
+        "fallback": {
+          "ns": 258665100,
+          "route": "push",
+          "reason": "no_profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 256.0065,
+          "estimates_ms": {},
+          "estimated_attempts": 3,
+          "estimated_bytes": null,
+          "returned_bytes": 302,
+          "tokens": 1226,
+          "peak_input": 624
+        },
+        "frozen": {
+          "ns": 254274300,
+          "route": "push",
+          "reason": "profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 252.7966,
+          "estimates_ms": {
+            "batch": 736.5325,
+            "push": 262.8895
+          },
+          "estimated_attempts": 3,
+          "estimated_bytes": 303,
+          "returned_bytes": 302,
+          "tokens": 1226,
+          "peak_input": 624
+        }
+      },
+      {
+        "trial": 5,
+        "threshold": 2250,
+        "order": [
+          "fallback",
+          "frozen"
+        ],
+        "fallback": {
+          "ns": 244732600,
+          "route": "push",
+          "reason": "no_profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 242.3464,
+          "estimates_ms": {},
+          "estimated_attempts": 3,
+          "estimated_bytes": null,
+          "returned_bytes": 302,
+          "tokens": 1226,
+          "peak_input": 624
+        },
+        "frozen": {
+          "ns": 243684600,
+          "route": "push",
+          "reason": "profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 241.5028,
+          "estimates_ms": {
+            "batch": 736.5325,
+            "push": 262.8895
+          },
+          "estimated_attempts": 3,
+          "estimated_bytes": 303,
+          "returned_bytes": 302,
+          "tokens": 1226,
+          "peak_input": 624
+        }
+      },
+      {
+        "trial": 6,
+        "threshold": 2300,
+        "order": [
+          "fallback",
+          "frozen"
+        ],
+        "fallback": {
+          "ns": 246567400,
+          "route": "push",
+          "reason": "no_profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 244.0725,
+          "estimates_ms": {},
+          "estimated_attempts": 3,
+          "estimated_bytes": null,
+          "returned_bytes": 302,
+          "tokens": 1226,
+          "peak_input": 624
+        },
+        "frozen": {
+          "ns": 244949600,
+          "route": "push",
+          "reason": "profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 243.2056,
+          "estimates_ms": {
+            "batch": 736.5325,
+            "push": 262.8895
+          },
+          "estimated_attempts": 3,
+          "estimated_bytes": 303,
+          "returned_bytes": 302,
+          "tokens": 1226,
+          "peak_input": 624
+        }
+      },
+      {
+        "trial": 7,
+        "threshold": 2350,
+        "order": [
+          "frozen",
+          "fallback"
+        ],
+        "frozen": {
+          "ns": 239457800,
+          "route": "push",
+          "reason": "profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 237.7374,
+          "estimates_ms": {
+            "batch": 736.5325,
+            "push": 262.8895
+          },
+          "estimated_attempts": 3,
+          "estimated_bytes": 303,
+          "returned_bytes": 300,
+          "tokens": 1222,
+          "peak_input": 622
+        },
+        "fallback": {
+          "ns": 248543600,
+          "route": "push",
+          "reason": "no_profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 246.314,
+          "estimates_ms": {},
+          "estimated_attempts": 3,
+          "estimated_bytes": null,
+          "returned_bytes": 300,
+          "tokens": 1222,
+          "peak_input": 622
+        }
+      },
+      {
+        "trial": 8,
+        "threshold": 2400,
+        "order": [
+          "frozen",
+          "fallback"
+        ],
+        "frozen": {
+          "ns": 302766100,
+          "route": "push",
+          "reason": "profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 300.0008,
+          "estimates_ms": {
+            "batch": 736.5325,
+            "push": 262.8895
+          },
+          "estimated_attempts": 3,
+          "estimated_bytes": 303,
+          "returned_bytes": 300,
+          "tokens": 1222,
+          "peak_input": 622
+        },
+        "fallback": {
+          "ns": 266557300,
+          "route": "push",
+          "reason": "no_profile",
+          "drift": false,
+          "mcp": 0,
+          "sql": 3,
+          "ranges": 20,
+          "elapsed_group_ms": 264.8028,
+          "estimates_ms": {},
+          "estimated_attempts": 3,
+          "estimated_bytes": null,
+          "returned_bytes": 300,
+          "tokens": 1222,
+          "peak_input": 622
+        }
+      }
+    ],
+    "paired_frozen_over_fallback": [
+      0.9806858220561789,
+      1.0259457648451333,
+      1.02429262469614,
+      1.0241753561755957,
+      0.9830251549203971,
+      0.9957177752371363,
+      0.9934387108758093,
+      0.9634438384251295,
+      1.135838710851288
+    ],
+    "summary": {
+      "fallback": {
+        "p50_ms": 246.5674,
+        "p95_ms": 266.5573,
+        "min_ms": 236.1633,
+        "max_ms": 266.5573,
+        "routes": {
+          "push": 9
+        },
+        "reasons": {
+          "no_profile": 9
+        },
+        "total_tokens": 11034
+      },
+      "frozen": {
+        "p50_ms": 246.256,
+        "p95_ms": 302.7661,
+        "min_ms": 231.602,
+        "max_ms": 302.7661,
+        "routes": {
+          "push": 9
+        },
+        "reasons": {
+          "profile": 9
+        },
+        "total_tokens": 11034
+      }
+    }
+  }
+}
