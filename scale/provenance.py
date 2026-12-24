@@ -26,6 +26,10 @@ def snapshot():
     paths = [ROOT / name for name in ("requirements.lock", "requirements.txt", "docs/EVALUATION.md")]
     for directory in ("toolplan", "scale"):
         paths.extend((ROOT / directory).rglob("*.py"))
+    paths.extend((ROOT / "toolplan/schemas").glob("*.json"))
+    paths.extend((ROOT / "examples").glob("*.json"))
+    if (ROOT / "pyproject.toml").exists():
+        paths.append(ROOT / "pyproject.toml")
     files = {p.relative_to(ROOT).as_posix(): sha(p.read_bytes()) for p in sorted(paths)}
     return {
         "format": "toolplan-candidate-1", "head": head, "files": files,

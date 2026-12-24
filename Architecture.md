@@ -1,6 +1,6 @@
 # Toolplan architecture
 
-**Working v3 · Phase 0 verification complete · V4 runtime design proposed**
+**Working v3 baseline · V4 Phase 1 SDK preview · Later phases proposed**
 
 [Source baseline 9007920](https://github.com/ChahatUpadhyay/toolplan/tree/9007920c0c7320638e9542e2dfecb8a904a1aea9) · [Release plan](FINAL_RELEASE_PLAN.md) · [Integration guide](docs/INTEGRATION.md) · [Evidence guide](docs/EVIDENCE.md)
 
@@ -9,6 +9,8 @@ Toolplan lets a model or application describe a task once. A host compiles that 
 [System diagram](#1-system-architecture) · [Execution flow](#2-execution-flow) · [Worked examples](#3-two-worked-examples) · [Token evidence](#4-token-evidence) · [Proposed model interface](#5-proposed-model-interface) · [Recovery](#6-state-and-recovery) · [Verification](#7-verification-and-release-criteria)
 
 ## 1. System architecture
+
+**Phase 1 entry points.** The [SDK and CLI](docs/SDK.md) accept versioned plans and unversioned v3 documents. A host can already scope a catalog explicitly, make one checked literal call or return only a plan's selected value. Automatic task selection, compact tool IDs, paging and persistent model sessions remain Phase 4 work.
 
 The solid path runs today. Dashed connections show proposed v4 components. The model is optional. A Python application can submit a plan without invoking an LLM.
 
@@ -64,7 +66,7 @@ The **host** chooses the principal, accessible resources, callable names, schema
 | Whole-plan MCP | A server explicitly exposes [`execute_plan`](toolplan/demo.py) and runs the plan with its own bindings. | One plan request, potentially many downstream calls |
 | Dedicated MCP query | A server implements a domain operation such as the [taxi query](scale/harness.py). | One task-specific request with a compact schema |
 
-The demo CLI's `native`, `mcp` and `mcp-plan` modes use the base runtime. Its [`v3` mode](toolplan/v3.py) uses the optimizer. An embedding application can register an equivalent MCP binding as an alternative inside the optimizer. A standard MCP server needs a specific plan tool to accept whole plans.
+The CLI's `native` mode uses the new SDK without a reuse policy. The [`v3` mode](toolplan/v3.py) uses the historical optimizer settings. The demo MCP modes use the base runtime on the host or server, over stdio or HTTP. An embedding application can register an equivalent MCP binding as an alternative inside the optimizer. A standard MCP server needs a specific plan tool to accept whole plans.
 
 ## 2. Execution flow
 
@@ -283,4 +285,4 @@ For each route, sum `input − cached input` over all attempts and divide by cor
 
 Also publish total and generated tokens, peak single-turn input, model turns, sequential waits, MCP calls, provider attempts, SQL statements, bytes, elapsed time and success rate. The scorecard requires the lower 95% bound on the success-rate difference to exceed −2 percentage points and the upper bound on the median elapsed-time ratio to stay below 1.10. Keep model savings unproven until those conditions and the token target are met.
 
-**Review status** — [Phase 0](docs/PHASE_0.md) verified v3 and established [joint token and execution criteria](docs/EVALUATION.md). V4 runtime changes, paid experiments and publication remain ahead.
+**Review status** — [Phase 0](docs/PHASE_0.md) verified v3 and established [joint token and execution criteria](docs/EVALUATION.md). [Phase 1](docs/PHASE_1.md) adds the SDK, CLI and package checks. Paid experiments and publication remain ahead.

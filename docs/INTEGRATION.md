@@ -1,5 +1,7 @@
 # Connect your own tools to Toolplan v3
 
+For the new versioned interface, start with the [Python SDK and CLI](SDK.md). The lower-level examples here remain supported.
+
 Start in the repository root with a Python 3.12 virtual environment activated. Run `python -m pip install -r requirements.txt`. The examples use an in-memory catalog and a local MCP server. They need no model credentials or downloaded datasets.
 
 ## Bind a typed Python read

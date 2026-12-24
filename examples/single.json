@@ -1,0 +1,5 @@
+{
+  "version": "1",
+  "steps": [{"id": "stock", "tool": "inventory_get", "args": {"sku": 5}}],
+  "output": {"source": "stock"}
+}

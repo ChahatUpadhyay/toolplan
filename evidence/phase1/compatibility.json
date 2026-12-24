@@ -1,0 +1,278 @@
+{
+  "encoding": "o200k_base",
+  "errors": {
+    "bad_literal": {
+      "http": {
+        "mcp_calls": 0,
+        "message": "inventory_get: invalid literal for sku",
+        "type": "ValueError"
+      },
+      "http_plan": {
+        "mcp_calls": 1,
+        "message": "MCP tool 'execute_plan' failed: Error executing tool execute_plan",
+        "type": "RuntimeError"
+      },
+      "native": {
+        "mcp_calls": 0,
+        "message": "inventory_get: invalid literal for sku",
+        "type": "ValueError"
+      },
+      "stdio": {
+        "mcp_calls": 0,
+        "message": "inventory_get: invalid literal for sku",
+        "type": "ValueError"
+      },
+      "stdio_plan": {
+        "mcp_calls": 1,
+        "message": "MCP tool 'execute_plan' failed: Error executing tool execute_plan",
+        "type": "RuntimeError"
+      },
+      "v3": {
+        "mcp_calls": 0,
+        "message": "inventory_get: invalid literal for sku",
+        "type": "ValueError"
+      }
+    },
+    "bad_sku": {
+      "http": {
+        "mcp_calls": 1,
+        "message": "MCP tool 'inventory_get' failed: Error executing tool inventory_get",
+        "type": "RuntimeError"
+      },
+      "http_plan": {
+        "mcp_calls": 1,
+        "message": "MCP tool 'execute_plan' failed: Error executing tool execute_plan",
+        "type": "RuntimeError"
+      },
+      "native": {
+        "mcp_calls": 0,
+        "message": "sku must be an integer from 1 to 24",
+        "type": "ValueError"
+      },
+      "stdio": {
+        "mcp_calls": 1,
+        "message": "MCP tool 'inventory_get' failed: Error executing tool inventory_get",
+        "type": "RuntimeError"
+      },
+      "stdio_plan": {
+        "mcp_calls": 1,
+        "message": "MCP tool 'execute_plan' failed: Error executing tool execute_plan",
+        "type": "RuntimeError"
+      },
+      "v3": {
+        "mcp_calls": 0,
+        "message": "sku must be an integer from 1 to 24",
+        "type": "ValueError"
+      }
+    }
+  },
+  "examples": {
+    "checkout": {
+      "catalog_sha256": "111111bed5c689c20f30204c6510517feb38f220788f06279401d7d93f37215d",
+      "logical_calls": 4,
+      "physical": {
+        "http": {
+          "tools/call": 4
+        },
+        "http_plan": {
+          "tools/call": 1
+        },
+        "native": {
+          "python_calls": 4
+        },
+        "stdio": {
+          "tools/call": 4
+        },
+        "stdio_plan": {
+          "tools/call": 1
+        },
+        "v3": {
+          "python_calls": 4
+        }
+      },
+      "plan_sha256": "598cc7150a3b875623011720860d9a1948a3ddad80913f1857f7f90ba86ce055",
+      "receipt": {
+        "operations": {
+          "cart_add": 2,
+          "cart_checkout": 1,
+          "cart_open": 1
+        },
+        "value": {
+          "items": 5,
+          "total": 1825
+        }
+      },
+      "tokens": {
+        "catalog_tokens": 672,
+        "peak_input_tokens": 876,
+        "total_tokens": 1720
+      }
+    },
+    "inventory": {
+      "catalog_sha256": "111111bed5c689c20f30204c6510517feb38f220788f06279401d7d93f37215d",
+      "logical_calls": 24,
+      "physical": {
+        "http": {
+          "tools/call": 24
+        },
+        "http_plan": {
+          "tools/call": 1
+        },
+        "native": {
+          "python_calls": 24
+        },
+        "stdio": {
+          "tools/call": 24
+        },
+        "stdio_plan": {
+          "tools/call": 1
+        },
+        "v3": {
+          "python_calls": 24
+        }
+      },
+      "plan_sha256": "59156d2208ab94fd2a8c433f07d72cffde347d36fa5ae1614d3fbf75c50a24f9",
+      "receipt": {
+        "operations": {
+          "inventory_get": 24
+        },
+        "value": [
+          5,
+          9,
+          18
+        ]
+      },
+      "tokens": {
+        "catalog_tokens": 672,
+        "peak_input_tokens": 853,
+        "total_tokens": 1684
+      }
+    },
+    "records": {
+      "catalog_sha256": "ffd4d23aa8715097d3ee72f7425bbccd6e5b1d06301694869aba46e8c5d71809",
+      "logical_calls": 40,
+      "physical": {
+        "v3_record_http": {
+          "provider_requests": 2,
+          "ranges": 36
+        }
+      },
+      "plan_sha256": "17e87df0bd432713a566db9ab10343046ce61616cbaca97d9e1e728359a7d588",
+      "receipt": {
+        "operations": {
+          "fetch": 40
+        },
+        "value": [
+          542,
+          544,
+          546,
+          548,
+          550,
+          552,
+          554,
+          556,
+          558,
+          560,
+          562,
+          564,
+          566,
+          568,
+          570,
+          572,
+          574,
+          576,
+          554,
+          572
+        ]
+      },
+      "tokens": {
+        "catalog_tokens": 260,
+        "peak_input_tokens": 496,
+        "total_tokens": 971
+      }
+    },
+    "repository": {
+      "catalog_sha256": "111111bed5c689c20f30204c6510517feb38f220788f06279401d7d93f37215d",
+      "logical_calls": 4,
+      "physical": {
+        "http": {
+          "tools/call": 4
+        },
+        "http_plan": {
+          "tools/call": 1
+        },
+        "native": {
+          "python_calls": 4
+        },
+        "stdio": {
+          "tools/call": 4
+        },
+        "stdio_plan": {
+          "tools/call": 1
+        },
+        "v3": {
+          "python_calls": 4
+        }
+      },
+      "plan_sha256": "be427ad872be8616ecc37869115f21b94d74c3ff330cc343ee82f6bdfd31cfea",
+      "receipt": {
+        "operations": {
+          "repo_read": 3,
+          "repo_search": 1
+        },
+        "value": [
+          "src/checkout.py",
+          "tests/test_checkout.py"
+        ]
+      },
+      "tokens": {
+        "catalog_tokens": 672,
+        "peak_input_tokens": 833,
+        "total_tokens": 1638
+      }
+    },
+    "reuse": {
+      "catalog_sha256": "111111bed5c689c20f30204c6510517feb38f220788f06279401d7d93f37215d",
+      "logical_calls": 8,
+      "physical": {
+        "http": {
+          "tools/call": 8
+        },
+        "http_plan": {
+          "tools/call": 1
+        },
+        "native": {
+          "python_calls": 8
+        },
+        "stdio": {
+          "tools/call": 8
+        },
+        "stdio_plan": {
+          "tools/call": 1
+        },
+        "v3": {
+          "python_calls": 4
+        }
+      },
+      "plan_sha256": "32bb5366c3649329252583d973fb4ae4c55afda8ee504fa4c1419d4f35fd4805",
+      "receipt": {
+        "operations": {
+          "inventory_get": 8
+        },
+        "value": [
+          5,
+          9,
+          9,
+          18,
+          5
+        ]
+      },
+      "tokens": {
+        "catalog_tokens": 672,
+        "peak_input_tokens": 839,
+        "total_tokens": 1656
+      }
+    }
+  },
+  "revision": "9007920c0c7320638e9542e2dfecb8a904a1aea9"
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:toolplan:1:explanation",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1",
+      "type": "string"
+    },
+    "legacy": {
+      "type": "boolean"
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "tool": {
+              "type": "string"
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "logicalCalls": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "references": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "reuseAllowed": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "tool",
+            "readOnly",
+            "logicalCalls",
+            "references",
+            "reuseAllowed"
+          ]
+        }
+      }
+    },
+    "maxCalls": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "concurrency": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "outputSource": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "legacy",
+    "stages",
+    "maxCalls",
+    "concurrency",
+    "outputSource"
+  ]
+}

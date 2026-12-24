@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:toolplan:1:binding",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "readOnly": {
+      "type": "boolean"
+    },
+    "inputSchema": {
+      "type": "object"
+    },
+    "bulkLimit": {
+      "type": "integer",
+      "minimum": 2
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "readOnly",
+    "inputSchema"
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:toolplan:1:result",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1",
+      "type": "string"
+    },
+    "value": {},
+    "operations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "trace": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "logical": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dispatched": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "calls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "estimates_ms": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "elapsed_ms": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "route",
+          "logical",
+          "dispatched",
+          "calls",
+          "estimates_ms",
+          "elapsed_ms"
+        ]
+      }
+    },
+    "protocol": {
+      "type": "string"
+    },
+    "requests": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "tool": {
+              "type": "string"
+            },
+            "route": {
+              "type": "string"
+            },
+            "logical": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "dispatched": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "estimates_ms": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "elapsed_ms": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "tool",
+            "route",
+            "logical",
+            "dispatched",
+            "calls",
+            "estimates_ms",
+            "elapsed_ms"
+          ]
+        }
+      }
+    },
+    "provider_totals": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "value",
+    "operations"
+  ]
+}

@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "toolplan-runtime"
+version = "4.0.0a1"
+description = "Compile checked JSON plans into native Python and MCP tool calls."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "jsonschema>=4.26,<5",
+    "pydantic>=2.14.3,<3",
+    "referencing>=0.37,<1",
+]
+
+[project.optional-dependencies]
+mcp = [
+    "anyio>=4.9,<5",
+    "httpx2>=2.18.1,<3",
+    "mcp==2.3.0",
+    "starlette>=1.11,<2",
+    "uvicorn>=0.58,<1",
+]
+research = [
+    "toolplan-runtime[mcp]",
+    "certifi>=2026.11.20",
+    "duckdb==2.0.1",
+    "tiktoken==0.14.0",
+]
+test = ["toolplan-runtime[research]", "pytest>=9.2,<10"]
+
+[project.scripts]
+toolplan = "toolplan.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/ChahatUpadhyay/toolplan"
+Issues = "https://github.com/ChahatUpadhyay/toolplan/issues"
+
+[tool.setuptools]
+packages = ["toolplan", "toolplan.examples"]
+package-dir = {"toolplan.examples" = "examples"}
+include-package-data = false
+
+[tool.setuptools.package-data]
+toolplan = ["schemas/*.json"]
+"toolplan.examples" = ["*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

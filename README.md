@@ -2,15 +2,28 @@
 
 Compile an LLM's JSON plan into a checked sequence of Python or MCP tool calls. Toolplan v3 can combine duplicate reads, split oversized batches, push supported operations into SQL and choose among equivalent routes using observed latency.
 
-**Working research prototype** · Python 3.12 · [Apache-2.0](LICENSE) · [Connect your tools](docs/INTEGRATION.md) · [Benchmark evidence](docs/EVIDENCE.md)
+**Python SDK preview 4.0.0a1** · Python 3.12 · [Apache-2.0](LICENSE) · [SDK and CLI guide](docs/SDK.md) · [Benchmark evidence](docs/EVIDENCE.md)
 
 **V4 development branch** · [Phase 0 verification](docs/PHASE_0.md) · [Evaluation protocol](docs/EVALUATION.md) · [Release plan](FINAL_RELEASE_PLAN.md) · [Architecture](Architecture.md)
 
-Phase 0 preserves the v3 baseline. Future candidates must meet both the token and execution targets. All measured performance below is from v3.
+Phase 1 adds a versioned Python and CLI interface. [Phase 1 validation](docs/PHASE_1.md) covers compatibility and local measurements. The 100M measurements below are the preserved v3 baseline. A joint improvement requires passing both the token and execution targets.
+
+## Install the preview from this checkout
+
+Use a Python 3.12 virtual environment. The alpha is a local build. Run these commands from the development tree that contains `pyproject.toml`.
+
+```sh
+python -m pip install .
+toolplan validate examples/single.json --strict
+toolplan explain examples/reuse.json --mode v3
+toolplan run examples/inventory.json --value-only
+```
+
+The last command returns `[5,9,18]`. Install `python -m pip install ".[mcp]"` to use stdio and Streamable HTTP. For development and the full research suite use `python -m pip install ".[test]"`. The public [SDK examples](docs/SDK.md) cover a single literal call, scoped read reuse, compact outputs and host-side traces.
 
 ## Quick start
 
-Use Git and Python 3.12. Run commands from the cloned directory. The examples below use synthetic data, an in-memory database and a local MCP server. No API key, account, external database or inference call is needed.
+For the original research proof, use Git and Python 3.12. A plain clone follows the published default branch. The examples below use synthetic data, an in-memory database and a local MCP server. No API key, account, external database or inference call is needed.
 
 ```sh
 git clone https://github.com/ChahatUpadhyay/toolplan.git

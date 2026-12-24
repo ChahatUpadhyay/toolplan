@@ -17,7 +17,9 @@ from .demo import ALLOWED, native, plan_tool, receipt, remote
 from .runtime import Execution
 from .tokens import ENCODING_NAME, replay, transcript
 
-EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
+EXAMPLES = Path(__file__).resolve().parent / "examples"
+if not EXAMPLES.is_dir():  # The source checkout keeps examples beside the package.
+    EXAMPLES = EXAMPLES.parent.parent / "examples"
 MODES = ("mcp_tools", "mcp_compiled", "mcp_plan", "native")
 PROMPTS = {
     "inventory": "Read SKUs 1 through 24. Return an ordered array of SKUs with fewer than 5 units.",

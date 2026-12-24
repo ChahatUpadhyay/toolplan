@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:toolplan:1:error",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1",
+      "type": "string"
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "enum": [
+            "unsupported_version",
+            "invalid_plan",
+            "invalid_binding",
+            "unknown_tool",
+            "invalid_arguments",
+            "execution_failed",
+            "outcome_unknown",
+            "io_error",
+            "missing_dependency"
+          ]
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "error"
+  ]
+}

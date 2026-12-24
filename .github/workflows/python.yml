@@ -1,0 +1,46 @@
+name: Python package and compatibility
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Python 3.12 on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    env:
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Stage platform wheels and verified vocabulary
+        run: |
+          python -m pip download --only-binary=:all: --dest .scratch/wheels -r requirements.txt "setuptools>=77.0.3" "build>=1.2.2" wheel
+          python -m scale.token_cache --download
+      - name: Install build and test dependencies offline
+        run: |
+          python -m pip install --no-index --find-links=.scratch/wheels "setuptools>=77.0.3" "build>=1.2.2" wheel
+          python -m pip install --no-index --find-links=.scratch/wheels --no-build-isolation ".[test]"
+          python -m pip check
+      - name: Verify pinned source and run offline suite
+        run: |
+          python -m scale.audit --summary-only
+          python -m scale.token_cache --pytest -q -p no:cacheprovider
+      - name: Build both artifacts and test outside the checkout
+        run: |
+          python -m build --no-isolation
+          python scripts/check_dist.py --wheelhouse .scratch/wheels

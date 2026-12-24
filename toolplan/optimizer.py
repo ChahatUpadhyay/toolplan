@@ -6,7 +6,7 @@ import math
 from collections import Counter, defaultdict
 from collections.abc import Callable
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from inspect import isawaitable, iscoroutinefunction
 from time import perf_counter_ns
 
@@ -58,6 +58,13 @@ class Result:
     value: object
     operations: dict[str, int]
     decisions: list[Decision]
+
+    def to_dict(self, *, trace: bool = False) -> dict:
+        """Return the versioned host receipt. Only serialize decisions on request."""
+        receipt = {"version": "1", "value": self.value, "operations": dict(self.operations)}
+        if trace:
+            receipt["trace"] = [asdict(d) for d in self.decisions]
+        return receipt
 
 
 @dataclass(frozen=True)

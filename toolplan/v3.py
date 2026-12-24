@@ -7,7 +7,6 @@ from .bindings import native_bindings, with_bulk
 from .demo import READS
 from .fixtures import FUNCTIONS
 from .optimizer import Optimizer, ReadPolicy
-from .source import record_service, supports
 
 
 async def _execute(optimizer, document, repeat):
@@ -28,6 +27,7 @@ async def run_v3(document: dict, database: Path | None = None, repeat: int = 1):
         table = native_bindings(FUNCTIONS, reads=READS)
         policies = {name: ReadPolicy("demo") for name in READS}
         return await _execute(Optimizer(table, policies=policies), document, repeat)
+    from .source import record_service, supports
     async with record_service(database) as service:
         table = native_bindings([service.fetch], reads={"fetch"})
         table["fetch"] = with_bulk(table["fetch"], service.batch, limit=service.batch_limit)

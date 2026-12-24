@@ -1,0 +1,6 @@
+# The integration suite requires Git history and the original research tree.
+# Keep datasets, trial captures and these checkout-only tests out of the sdist.
+prune tests
+prune scale
+prune results
+prune evidence

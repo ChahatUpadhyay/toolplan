@@ -40,6 +40,8 @@ class Output(_Strict):
 
 
 class Plan(_Strict):
+    # Unversioned v3 inputs retain their original wire shape and cache key.
+    version: Literal["1"] = "1"
     steps: list[Step] = Field(min_length=1, max_length=64)
     output: Output
     concurrency: int = Field(default=8, ge=1, le=32)
