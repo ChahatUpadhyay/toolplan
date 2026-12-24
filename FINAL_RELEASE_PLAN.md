@@ -1,6 +1,6 @@
 # Toolplan final release plan
 
-**Phase 0 complete · Proposed release v4.0.0 · [Verification record](docs/PHASE_0.md)**
+**Phase 1 implemented · Windows checks passed · [SDK preview](docs/SDK.md) · [Phase 1 evidence](docs/PHASE_1.md)**
 
 Baseline [Toolplan v3 at 9007920](https://github.com/ChahatUpadhyay/toolplan/tree/9007920c0c7320638e9542e2dfecb8a904a1aea9) · [Apache-2.0](LICENSE) · [Current quick start](README.md) · [Original design](BLUEPRINT.md) · [Architecture and flow diagrams](Architecture.md)
 
@@ -12,7 +12,7 @@ The proposed first stable release is a Python library and CLI that a developer c
 
 **Joint primary goals** — reduce uncached input tokens per correct task and keep tool execution competitive with an equivalent tuned route. Both must pass the [frozen evaluation protocol](docs/EVALUATION.md). A win on either measure cannot compensate for a loss on the other.
 
-**Next checkpoint** — Phase 1 starts with the public contract and v3 compatibility fixtures. The [handoff](docs/PHASE_0.md#phase-1-checklist) lists the work before any change in runtime behavior. The experiment and release decisions remain separate.
+**Next checkpoint** — collect the Linux and macOS matrix results before declaring cross-platform support. The SDK and CLI preview is ready for review. Phase 2 will address execution limits and state recovery. The experiment and release decisions remain separate.
 
 | Release checkpoint | Phases | Decision |
 |---|---|---|
@@ -93,11 +93,13 @@ Proposed effort for one engineer is **12–18 engineering weeks**, excluding tim
 
 ### Phase 1 · Stabilize the developer contract · 1–2 weeks
 
-- [ ] **1.1** Specify plan, binding, result, error and trace schemas. Accept existing unversioned v3 examples through a documented compatibility path. Reject unsupported versions before dispatch.
-- [ ] **1.2** Define the public Python API and CLI for registration, validation, explanation and execution. An explanation may show unresolved data dependencies and must make zero provider calls.
-- [ ] **1.3** Add package metadata, wheel and source builds, optional research dependencies and continuous integration. Start with Python 3.12 on Windows, Linux and macOS.
+- [x] **1.1** Added [versioned schemas](toolplan/schemas), [v3 compatibility fixtures](evidence/phase1/compatibility.json) and pre-dispatch checks for unsupported versions.
+- [x] **1.2** Added [public Python and CLI contracts](docs/SDK.md) for registration, validation, explanation and execution. Inspection tests verify zero provider calls and preserve unresolved dynamic counts.
+- [x] **1.3** Added package metadata, optional dependencies, wheel and source builds and a [three-platform Python 3.12 workflow](.github/workflows/python.yml).
 
-**Exit** — install outside the checkout and run native, stdio and HTTP examples. Check matching values, errors and call counts. Execute the core suite offline on the supported matrix.
+**Exit status** — both distributions installed outside the checkout on Windows. Native, stdio and HTTP checks passed. All 223 development tests and 166 archived v3 tests passed offline. [Local diagnostics](docs/PHASE_1.md) report both token and execution costs.
+
+- [ ] **Matrix verification** — collect Linux and macOS offline suite and install results. No remote CI job was started during the local implementation.
 
 ### Phase 2 · Bound execution and protect state · 2–3 weeks
 
@@ -175,4 +177,4 @@ These thresholds are frozen for the first evaluation. The [protocol](docs/EVALUA
 - [ ] **Experiment approval** — before paid calls or external infrastructure, present the model, tasks, estimated usage, hard cost ceiling, data sent and stop conditions. Continue offline work if live experiments are deferred.
 - [ ] **Release approval** — review the candidate revision, scorecard, artifact names, distribution channels and rollback instructions before publishing.
 
-**Current status** — Phase 0 verified locally. Phases 1–7 remain open. No new model usage or publication.
+**Current status** — Phase 1 implemented and tested on Windows. Linux and macOS results remain pending. Phases 2–7 have not started. No live model benchmark or publication occurred.
