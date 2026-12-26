@@ -26,7 +26,13 @@
             "deadline_exceeded",
             "attempt_limit",
             "byte_limit",
-            "ineligible_route"
+            "ineligible_route",
+            "stale_catalog",
+            "page_limit",
+            "invalid_handle",
+            "session_closed",
+            "model_protocol",
+            "incomplete_result"
           ]
         },
         "message": {

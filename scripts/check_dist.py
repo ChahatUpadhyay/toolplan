@@ -101,6 +101,14 @@ async def installed(version, extra):
     assert result.value == [4, 10, 4] and result.operations == {"double": 3}
     assert Counter(seen) == Counter([2, 5] + [2, 5, 2] * 4)
     assert await app.call("double", number=7) == 14
+    async with app.session({"double"}, pages=toolplan.PageLimits(max_items=2)) as session:
+        compact = session.compact(plan)
+        assert session.expand(compact)["steps"][0]["args"] == {"number": "$item"}
+        first = await session.run(compact)
+        assert first["truncated"] and session.last_report.attempts == 2
+        last = session.page(first["next"])
+        assert first["value"] + last["value"] == result.value and not last["truncated"]
+        assert (await session.call("double", number=7))["value"] == 14
     try:
         await app.call("double", number=8)
     except ToolplanError as exc:

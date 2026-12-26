@@ -200,10 +200,12 @@ class OptimizedProgram:
     policies: dict[str, ReadPolicy]
     selector: RouteSelector
 
-    async def run(self, *, force: str | None = None) -> Result:
+    async def run(self, *, force: str | None = None, _capture=None, _scope_check=None) -> Result:
         """A host override is read-only and cannot bypass normal route eligibility."""
         self.selector.preflight(self.base, force)
         run = self.base.new_run()
+        run.capture = _capture
+        run.scope_check = _scope_check
         async with run.bound():
             result = await self._execute(force, run)
         if run.calibration:

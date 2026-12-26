@@ -118,6 +118,8 @@ class Run:
         self.write = None
         self.attempts = self.returned_bytes = 0
         self.calibration = []
+        self.capture = None
+        self.scope_check = None
         self.deadline = monotonic() + limits.timeout_s
         self.closed = False
 
@@ -141,12 +143,16 @@ class Run:
         if self.auth is not None:
             for _, args in calls:
                 self.auth.require(op.binding.name, args)
+                if self.capture is not None:
+                    self.capture(op.binding.name, args)
         # Until preflight has passed for the entire stage, no calls can start.
         self.outcomes[op.index] = "skipped" if calls else "completed"
         return calls
 
     def reserve(self, name, rows):
         self.alive()
+        if self.scope_check is not None:
+            self.scope_check()
         if self.attempts >= self.limits.max_attempts:
             raise LimitExceeded("attempt_limit")
         if self.auth is not None:
@@ -236,6 +242,8 @@ async def invoke(fn, *args, run=None, name=None, rows=()):
             if run is not None:
                 if run.closed or monotonic() >= run.deadline:
                     raise LimitExceeded("deadline_exceeded")
+                if run.scope_check is not None:
+                    run.scope_check()
                 if run.auth is not None:
                     for row in rows:
                         run.auth.require(name, row)

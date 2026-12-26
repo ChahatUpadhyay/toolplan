@@ -19,7 +19,8 @@ SCHEMAS = ("plan", "binding", "result", "trace", "error", "explanation")
 ERROR_CODES = ("unsupported_version", "invalid_plan", "invalid_binding", "unknown_tool",
                "invalid_arguments", "execution_failed", "outcome_unknown", "io_error",
                "missing_dependency", "access_denied", "invalid_output", "deadline_exceeded",
-               "attempt_limit", "byte_limit", "ineligible_route")
+               "attempt_limit", "byte_limit", "ineligible_route", "stale_catalog", "page_limit",
+               "invalid_handle", "session_closed", "model_protocol", "incomplete_result")
 
 
 class ToolplanError(ValueError):
@@ -91,8 +92,11 @@ class PreparedPlan:
     _program: OptimizedProgram
 
     async def run(self, *, route: str | None = None) -> Result:
+        return await self._execute(route)
+
+    async def _execute(self, route=None, capture=None, scope_check=None):
         try:
-            return await self._program.run(force=route)
+            return await self._program.run(force=route, _capture=capture, _scope_check=scope_check)
         except Exception as exc:
             raise execution_error(exc) from exc
 
@@ -118,6 +122,11 @@ class Toolplan:
         self._bindings: dict[str, Binding] = {}
         self._policies: dict[str, ReadPolicy] = {}
         self._engine: Optimizer | None = None
+
+    def session(self, tools: Iterable[str], **options):
+        """Pin the host-selected task capabilities and create isolated model and paging state."""
+        from .session import ToolSession
+        return ToolSession(self, tools, **options)
 
     def _install(self, bindings, policies):
         duplicate = self._bindings.keys() & bindings.keys()
@@ -266,6 +275,9 @@ class Toolplan:
 
     async def call(self, name: str, /, **arguments):
         """One literal call. No plan schema, expression evaluation or trace envelope."""
+        return await self._call(name, arguments)
+
+    async def _call(self, name, arguments, *, report=False, scope_check=None):
         binding = self._lookup(name)
         if self._selector.mode == "calibration":
             raise ToolplanError("ineligible_route", "Use a read-only calibration plan")
@@ -280,10 +292,11 @@ class Toolplan:
             raise ToolplanError("invalid_arguments", str(exc)) from exc
         try:
             run = Run(self._limits, self._auth, 1, () if binding.read_only else (0,))
+            run.scope_check = scope_check
             async with run.bound():
                 run.start(0, binding.read_only)
                 value = await binding.call(arguments, run=run)
                 run.outcomes[0] = "completed"
-                return value
+                return (value, run.report()) if report else value
         except Exception as exc:
             raise execution_error(exc) from exc

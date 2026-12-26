@@ -176,6 +176,10 @@ def test_mcp_session_inspection_is_local_and_execution_uses_only_allowed_tools()
             result = await app.run(plan())
             assert result.value == [2, 3, 2]
             assert client.counts["tools/call"] == 2
+            async with app.session("lookup") as session:
+                assert (await session.run(session.compact(plan())))["value"] == [2, 3, 2]
+            assert (await app.call("lookup", n=3))["id"] == 3
+            assert client.counts["tools/call"] == 5
             with pytest.raises(ToolplanError):
                 app.register_mcp(client, allowed={"other"}, reads=set())
             assert len(app.catalog()) == 1

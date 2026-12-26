@@ -2,11 +2,13 @@
 
 Compile an LLM's JSON plan into a checked sequence of Python or MCP tool calls. Toolplan v3 can combine duplicate reads, split oversized batches, push supported operations into SQL and choose among equivalent routes using observed latency.
 
-**Python SDK preview 4.0.0a3** · Python 3.12 · [Apache-2.0](LICENSE) · [SDK and CLI guide](docs/SDK.md) · [Benchmark evidence](docs/EVIDENCE.md)
+**Python SDK preview 4.0.0a4** · Python 3.12 · [Apache-2.0](LICENSE) · [SDK and CLI guide](docs/SDK.md) · [Benchmark evidence](docs/EVIDENCE.md)
 
 **V4 development branch** · [Phase 0 verification](docs/PHASE_0.md) · [Evaluation protocol](docs/EVALUATION.md) · [Release plan](FINAL_RELEASE_PLAN.md) · [Architecture](Architecture.md)
 
-[Phase 3](docs/PHASE_3.md) makes serving deterministic and separates offline route calibration from live requests. Start with [bounded execution](docs/SDK.md#bounded-execution). [Frozen profiles](docs/SDK.md#offline-calibration-and-serving) are optional. The 100M measurements below are the preserved v3 baseline. See the Phase 3 report for the new scan and event regressions.
+[Phase 4](docs/PHASE_4.md) adds [task sessions](docs/SDK.md#task-sessions) for scoped direct calls, compact plans and bounded results. A host can optionally supply a persistent model connection. The offline comparison shows where compact plans save tokens and where paging costs more. Use a dedicated query when the answer is a count over many rows.
+
+[Phase 3](docs/PHASE_3.md) made serving deterministic and separated offline route calibration from live requests. Start with [bounded execution](docs/SDK.md#bounded-execution). [Frozen profiles](docs/SDK.md#offline-calibration-and-serving) are optional. The 100M measurements below are the preserved v3 baseline. See the Phase 3 report for the new scan and event regressions.
 
 ## Install the preview from this checkout
 
