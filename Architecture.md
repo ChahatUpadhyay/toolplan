@@ -1,25 +1,28 @@
 # Toolplan architecture
 
-**Working v3 baseline · V4 Phase 3 SDK preview · Later phases proposed**
+**Working v3 baseline · V4 Phase 4 SDK preview · Later phases proposed**
 
 [Source baseline 9007920](https://github.com/ChahatUpadhyay/toolplan/tree/9007920c0c7320638e9542e2dfecb8a904a1aea9) · [Release plan](FINAL_RELEASE_PLAN.md) · [Integration guide](docs/INTEGRATION.md) · [Evidence guide](docs/EVIDENCE.md)
 
 Toolplan lets a model or application describe a task once. A host compiles that description into checked operations, runs them through registered tools and returns the requested result. **The model-facing contract controls token use. The execution strategy controls requests, bytes and latency.** Either can change while the other stays fixed.
 
-[System diagram](#1-system-architecture) · [Execution flow](#2-execution-flow) · [Worked examples](#3-two-worked-examples) · [Token evidence](#4-token-evidence) · [Proposed model interface](#5-proposed-model-interface) · [Recovery](#6-state-and-recovery) · [Verification](#7-verification-and-release-criteria)
+[System diagram](#1-system-architecture) · [Execution flow](#2-execution-flow) · [Worked examples](#3-two-worked-examples) · [Token evidence](#4-token-evidence) · [Model interface](#5-model-interface) · [Recovery](#6-state-and-recovery) · [Verification](#7-verification-and-release-criteria)
 
 ## 1. System architecture
 
-**Phase 1 entry points.** The [SDK and CLI](docs/SDK.md) accept versioned plans and unversioned v3 documents. A host can already scope a catalog explicitly, make one checked literal call or return only a plan's selected value. Automatic task selection, compact tool IDs, paging and persistent model sessions remain Phase 4 work.
+**Phase 1 entry points.** The [SDK and CLI](docs/SDK.md) accept versioned plans and unversioned v3 documents. A host can already scope a catalog explicitly, make one checked literal call or return only a plan's selected value. The [Phase 4 SDK](docs/SDK.md#task-sessions) lets the host choose a relevant subset, expand compact IDs and page results with an optional persistent model adapter.
 
-The solid path runs today. Dashed connections show proposed v4 components. The model is optional. A Python application can submit a plan without invoking an LLM.
+The model is optional. A Python application can submit a plan without invoking an LLM.
 
 ```mermaid
 flowchart TB
     app["Python or CLI"] --> doc["JSON plan"]
     model["Model"] --> doc
-    model -.-> facade["Scoped interface · v4"]
-    facade -.-> doc
+    model --> facade["Task session and scoped tools"]
+    facade -->|Expand| doc
+    facade -->|Direct| literal["Validate and dispatch one call"]
+    literal --> native
+    literal --> adapter
     subgraph host["Trusted application host"]
         compiler["Compile dependency stages"] --> opt["Optimizer and bounded executor"]
         reg["Bindings and policies"] --> compiler
@@ -33,11 +36,10 @@ flowchart TB
     server --> data
     data -->|Results via binding| result["Host restores order and selects output"]
     result --> caller["Caller receives result"]
-    result -.-> view["Model summary and handles · v4"]
-    classDef future fill:#f1eaff,stroke:#7147ad,color:#30204a,stroke-dasharray:5 3
+    result --> view["Bounded result and optional continuation"]
+    view -->|Tool data| model
     classDef primary fill:#143856,stroke:#143856,color:#ffffff
     classDef provider fill:#dcf6ed,stroke:#19816c,color:#164438
-    class facade,view future
     class compiler,opt primary
     class data,server provider
     style host fill:#edf5fc,stroke:#5686ac,color:#143856
@@ -262,9 +264,9 @@ The dedicated query has the smallest transcript in every row. V2 and v3 expose t
 
 **Peak context is a separate constraint.** In the [checkout replay](results/measurements.json), a plan cut five model turns to two and total tokens from 3,230 to 1,720. Yet the largest single input grew from 731 to 876 tokens. All three compiled paths, including client-side MCP, whole-plan MCP and native execution, used 1,720 tokens. Cutting transport hops alone left that number unchanged.
 
-## 5. Proposed model interface
+## 5. Model interface
 
-**Draft for Phase 4.** The host should make the smallest adequate tool interface available before the model generates a request. Rewriting a plan after generation cannot recover tokens already spent. The following flow describes the proposed behavior.
+**Phase 4 SDK.** The host selects the smallest sufficient interface before generation. A [task session](toolplan/session.py) binds one principal, revision and registry. Its [vocabulary](toolplan/compact.py) maps sorted tool indices and short references to a version 1 document. The same compiler and validation rules still apply. A direct call can skip the plan. Rewriting a plan after generation cannot recover tokens already spent.
 
 ```mermaid
 flowchart TD
@@ -288,13 +290,47 @@ flowchart TD
     class blocked warning
 ```
 
-| Mechanism | Proposed contract | Failure behavior |
+| Mechanism | SDK contract | Failure behavior |
 |---|---|---|
 | Scoped catalog | Restrict by permissions first. Choose relevant tools from that set. Expand an ID against a pinned catalog version and validate using the full binding schema. | Reject unknown IDs or changed meanings. Refresh the permitted catalog when needed. |
 | Direct call | For one lookup or a known dedicated query, omit generic plan instructions. Apply the same input, authorization and budget checks. | Ask for missing inputs or expose the relevant plan syntax if multiple steps are needed. |
 | Compact plan | Keep references between steps inside the executor. Suppress intermediate rows and internal traces from prompts. | Surface errors with the failed step and safe diagnostic fields. Avoid returning raw payloads. |
-| Bounded result | Select needed fields and return source revision, coverage, truncation and an optional next-page handle. | A truncated search cannot support an exhaustive claim. State what remains unchecked. |
+| Bounded result | Select needed fields and return a source alias, coverage, truncation and an optional next-page handle. | A truncated search cannot support an exhaustive claim. State what remains unchecked. |
 | Persistent session | Reuse instructions within an authorized session. Keep the conversation lifetime independent from MCP connections and pooled database clients. | Reset on principal or permission changes. Fall back to a fresh session when history grows too large. Count that cost. |
+
+The [page store](toolplan/pages.py) retains a detached result and the arguments required to recheck access. Handles are single-use with a fixed expiry. The store checks the original grant on every continuation. A changed host revision invalidates the whole task. A page never reissues the operation. See the [SDK reference](docs/SDK.md#coverage-and-revocation) for row, text and JSON fragment handling.
+
+### One task across a model reconnect
+
+```mermaid
+sequenceDiagram
+    participant H as Host task
+    participant M as Model connection
+    participant P as Provider
+    H->>M: Prompt and one scoped interface
+    M-->>H: One structured operation
+    H->>P: Validate and execute
+    P-->>H: Result and host report
+    H->>H: Recheck access and shape result
+    H->>M: Tool data with original role
+    alt Confirmed unavailable session
+        H->>H: Open fresh connection and recheck access
+        H->>M: Full transcript including the same result
+    else Ambiguous model error
+        H->>H: Stop and retain the execution report
+    end
+    opt Session active
+        loop While the model requests the current page within budget
+            M-->>H: Single-use continuation
+            H->>H: Reauthorize and advance local cursor
+            H->>M: Next segment as tool data
+        end
+        M-->>H: Final answer
+        H->>H: Check coverage before accepting
+    end
+```
+
+[ModelClient](toolplan/model.py) opens fresh connections by default. Persistent mode retains a prefix digest and expects the adapter to retain the messages and reply. An exact match permits a delta. A catalog change, divergent history or excess history size forces a fresh request. Reset drops history and preserves attempt accounting. A separate application-owned MCP or database connection can outlive every model session. The [Phase 4 experiment](docs/PHASE_4.md) measures transport and accepted context separately.
 
 For a large repository, the model could request references to a symbol at one pinned commit. The host would search the authorized tree, return matching file paths, line ranges, a small excerpt and a coverage count, then serve further pages on demand. A changed commit would invalidate the handle. This is a proposed indexed provider. The current [repository example](examples/repository.json) uses a small in-memory fixture.
 
@@ -330,7 +366,7 @@ Only a confirmed effect allows dependent execution to continue. A paused outcome
 | Compiled program | V3 runtime instance for one binding table and principal. Drop it when bindings or permissions change. |
 | Reusable reads | V3 execution only, within a declared scope and snapshot. Clear before writes and discard at end of run. |
 | Route measurements | V3 research selectors use bounded rolling histories. Phase 3 serving reads an optional immutable host bundle until expiry. Drift exclusions live in the serving selector instance. |
-| Model history and handles | Proposed per principal, session and snapshot. Expire and revoke on session close or permission change. Authorize every page. |
+| Model history and handles | One conversation per ask. Handles expire within a principal, session and snapshot. Recheck grants at dispatch and page access. Close or reset to release provider history. |
 | Operation record | Proposed durable host storage for recovery. Keep it independent of model memory, process restarts and package upgrades. |
 
 ## 7. Verification and release criteria
@@ -338,7 +374,7 @@ Only a confirmed effect allows dependent execution to continue. A paused outcome
 The [release scorecard](FINAL_RELEASE_PLAN.md#4-proposed-release-scorecard) proposes **at least 20% fewer uncached input tokens per correct multi-step task versus scoped MCP**. This is a target. The three-task pilot showed 9,047 versus 9,334 uncached input tokens per correct answer, rounded. It has too few observations to establish the target or a reliable success-rate difference.
 
 - **Phase 0** fixes workload definitions, eligible baselines, cost limits and reporting rules before the held-out evaluation.
-- **Phase 4** tests direct calls, scoped catalogs, compact requests, output bounds, paging and session reset. Keep the same underlying tools and verify the expanded arguments and results.
+- [Phase 4](docs/PHASE_4.md) tests direct calls, scoped catalogs, compact requests, output bounds, paging and session reset. Keep the same underlying tools and verify the expanded arguments and results.
 - **Phase 6** crosses full and compact schemas with fresh and persistent sessions. Compare with scoped MCP, a dedicated query where applicable and tuned native execution. Randomize order, separate cache conditions and keep failures. Score constrained planning separately from autonomous work.
 
 For each route, sum `input − cached input` over all attempts and divide by correct tasks. Include failed attempts, repairs, retries and page requests. With zero correct tasks the ratio is undefined and the route fails the comparison. Compute savings as `1 − candidate / baseline`. Report missing usage explicitly.

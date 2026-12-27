@@ -1,6 +1,6 @@
 # Toolplan Python SDK and command line
 
-**Package 4.0.0a3 · Plan format `"1"` · Python 3.12**
+**Package 4.0.0a4 · Plan format `"1"` · Python 3.12**
 
 [Phase 1 checks](PHASE_1.md) · [Schemas](../toolplan/schemas) · [MCP integration](INTEGRATION.md) · [Architecture](../Architecture.md)
 
@@ -15,7 +15,7 @@ In a Python 3.12 virtual environment use one of these commands from this branch.
 | `python -m pip install ".[research]"` | Also install the tokenizer and DuckDB for local research |
 | `python -m pip install ".[test]"` | Add pytest for checkout tests |
 
-From another directory install the built wheel by path, for example `python -m pip install ./dist/toolplan_runtime-4.0.0a3-py3-none-any.whl`. Use the actual location of the file. Both the wheel and source distribution include schemas and examples. The ScaleLab harness, tests, published results and large datasets stay outside the runtime package.
+From another directory install the built wheel by path, for example `python -m pip install ./dist/toolplan_runtime-4.0.0a4-py3-none-any.whl`. Use the actual location of the file. Both the wheel and source distribution include schemas and examples. The ScaleLab harness, tests, published results and large datasets stay outside the runtime package.
 
 ## One lookup or a workflow
 
@@ -59,6 +59,92 @@ asyncio.run(main())
 For a single operation, `await app.call(name, **arguments)` validates literal arguments and returns just the provider value. A string beginning with `$` stays literal. This path bypasses plan compilation and plan-level optimizations. For a workflow, `await app.run(plan)` compiles and executes in one call. Reuse a prepared program for repeated execution of the same plan with the same bindings. Every execution gets fresh read state.
 
 **Keep model inputs small.** Use `app.catalog(["lookup"])` for the relevant input contract. Send only `result.value` when it fully answers the request. Keep `result.to_dict(trace=True)` for host diagnostics. A complete plan schema helps developers and validators but can outweigh the benefit of a short workflow. A model can only omit the schema if it already understands the chosen interface.
+
+## Task sessions
+
+Use the Python SDK to keep a short-lived capability list and a private page store together. Create one session per task and principal. The host chooses relevant names from its authorized registry. Pass a live `Authorization` in a shared service. The example uses a local fixture with no external model.
+
+```python
+import asyncio
+from toolplan import PageLimits, ReadPolicy, Toolplan
+from toolplan.fixtures import inventory_get
+
+async def example():
+    app = Toolplan().register(inventory_get, read_only=True, policy=ReadPolicy("stock-v1"))
+    async with app.session({"inventory_get"}, pages=PageLimits(max_items=2)) as task:
+        assert (await task.call("inventory_get", sku=5))["value"]["units"] == 4
+        request = {"v": task.tag, "s": [[0, {"sku": "$"}, [5, 9, 9, 18, 21]]],
+                   "o": [0, "sku", ["units", "lt", 5]]}
+        assert task.expand(request)["steps"][0]["tool"] == "inventory_get"
+        page = await task.run(request)
+        result = list(page["value"])
+        while page["truncated"]:
+            page = task.page(page["next"])
+            result.extend(page["value"])
+        assert result == [5, 9, 9, 18] and task.last_report.attempts == 4
+
+asyncio.run(example())
+```
+
+Send `task.tools("direct")` for a literal lookup or a dedicated query. For a workflow, send `task.tools()` to expose one plan tool with the scoped signatures. Add `paging=True` to advertise a continuation. The direct name `page` is reserved when paging is advertised. A plan uses the following fields.
+
+| Field | Meaning |
+|---|---|
+| `v` | Task vocabulary tag from the descriptor. It detects changed mappings and carries no authority. |
+| `s` | One to 64 steps. Each is `[tool_index, arguments?, each?]`. Indices start at zero in sorted tool order. A leading `!` in a signature marks a write. Supply an empty arguments object before an explicit map input. |
+| References | Top-level argument strings use `$` for the current item, `$.id` for an item field and `$0.id` for step zero. Use `$$` to escape a dollar. A map input may be an array or an earlier result reference. |
+| `o` | Optional `[source_step, selected_field?, [field, operator, value]?]`. Operators are `lt`, `eq` and `contains`. Use null for no projection with a filter. Defaults to the last step. |
+| `c` | Optional concurrency cap subject to host limits. |
+
+`task.compact(document)` helps migrate a validated plan. `task.expand(request)` returns a checked version 1 document with canonical IDs such as `s0`. Both run without dispatch. Model authors should use the short form from the first turn to save generation tokens. Keep trace data, scope details and credentials in the host.
+
+### Coverage and revocation
+
+Each response has `source` (catalog tag and tool index), `value` and `truncated`. Paged responses include `start` and `total`. Only a partial page has `next`. A list normally uses row offsets. Text uses character offsets. For an oversized object or individual row, `format="json"` means concatenate all string chunks in order and parse the joined JSON once. Coverage describes the selected result. The provider is responsible for upstream completeness and snapshot consistency.
+
+`PageLimits` defaults to 4,096 envelope bytes, 32 top-level items, eight outstanding continuations, 8 MiB of retained serialized results and authorization arguments, and a 300-second absolute lifetime. The byte check uses conservative ASCII JSON. Very small envelopes can fail with `page_limit`. The provider result is materialized first. Use host execution limits and provider-side filtering or aggregation to bound that work.
+
+Handles are opaque and single-use. Every page rechecks the original resolved arguments. Supply a fast thread-safe synchronous `revision=lambda: current_grant_version()` returning a nonempty string that changes whenever access or the data revision changes. A revision change, denied page, or registry replacement invalidates the session. Open a new one with current permissions. A reset rotates the vocabulary and drops handles. Closing releases pages and the optional model connection. Keep MCP and database pools under host control.
+
+### Optional model adapter
+
+Supply an async factory returning a fresh connection with `async send(messages, *, tools)` and `async close()`. Return a `ModelReply(content, ModelUsage(...))` containing a JSON object. The adapter preserves message roles, keeps tool output as data and performs no tool dispatch itself. Here is a complete offline adapter that exercises the real orchestration path.
+
+```python
+import asyncio
+from toolplan import ModelClient, ModelReply, Toolplan
+from toolplan.fixtures import inventory_get
+
+class Scripted:
+    async def send(self, messages, *, tools):
+        if tools is not None:
+            return ModelReply({"name": "inventory_get", "arguments": {"sku": 5}})
+        assert messages[-1]["role"] == "tool"
+        return ModelReply({"answer": messages[-1]["content"]["value"]["units"]})
+
+    async def close(self):
+        pass
+
+async def connect():
+    return Scripted()
+
+async def example():
+    app = Toolplan().register(inventory_get, read_only=True)
+    model = ModelClient(connect, persistent=True)
+    async with app.session({"inventory_get"}, model=model) as task:
+        answer = await task.ask("How many units of SKU 5?", mode="direct")
+        assert answer.value == 4 and answer.complete
+        assert [a.mode for a in model.attempts] == ["start", "delta"]
+        assert model.usage.total_tokens is None
+
+asyncio.run(example())
+```
+
+Each `ask` starts a separate conversation. Default mode is `plan`. The first reply must be `{"name":"plan","arguments":compact_request}` or the equivalent single named action in direct mode. After execution only the current `page` handle or a final `{"answer":value}` is accepted. A second execution request fails with `model_protocol`. The default `max_pages=1` and `require_complete=True` reject incomplete coverage. Raise the page budget for exhaustive tasks. Allow `require_complete=False` for prefix questions and check `answer.complete`. An answer can be wrong even after all pages were seen. Unused model handles are discarded when the task ends.
+
+Fresh connections are the default. Opt in to persistence only if the adapter retains each input catalog, message and assistant reply. With an exact prefix match it receives the new suffix and `tools=None`. A mismatch or retained history over 65,536 bytes requires a fresh full request. By default each full request and reply must fit 262,144 bytes and each conversation permits 32 model attempts. A confirmed `SessionUnavailable` permits one fresh replay of that model request, including the existing tool result. Ambiguous errors and cancellation propagate. Inspect `task.last_report` before any manual retry of a write.
+
+`await task.reset()` clears history while preserving cumulative attempts and usage. `model.usage` sums reported counts, including failed attempts. Missing fields remain unknown. `model.known_usage` sums only reported values. Provider input includes cached input. Adapter request size cannot establish provider charges. See the [offline measurements](PHASE_4.md).
 
 ## Registration and trust
 

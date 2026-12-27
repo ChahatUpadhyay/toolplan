@@ -12,7 +12,7 @@ Compile an LLM's JSON plan into a checked sequence of Python or MCP tool calls. 
 
 ## Install the preview from this checkout
 
-Use a Python 3.12 virtual environment. The alpha is a local build. Run these commands from the development tree that contains `pyproject.toml`.
+Use a Python 3.12 virtual environment. The alpha is built from source on the development branch. For a fresh checkout run `git clone --branch codex/toolplan-v4 https://github.com/ChahatUpadhyay/toolplan.git` and then `cd toolplan`. To update an existing checkout of this branch use `git pull --ff-only`. Run the following commands from the directory containing `pyproject.toml`.
 
 ```sh
 python -m pip install .

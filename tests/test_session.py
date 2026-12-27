@@ -145,6 +145,17 @@ def test_scope_expiry_reset_close_and_permission_revision():
         s.tools()
 
 
+def test_expired_handle_does_not_report_an_unrelated_write():
+    s = Toolplan().register(rows, read_only=True).register(echo).session(
+        {"rows", "echo"}, pages=PageLimits(max_items=1))
+    first = run(s.call("rows"))
+    s.page(first["next"])
+    run(s.call("echo", value="confirmed"))
+    with error("invalid_handle") as exc:
+        s.page(first["next"])
+    assert exc.value.report is None and s.last_report.writes == (0,)
+
+
 def test_recheck_resolved_args_before_disclosing_a_page():
     allowed = {"a", "b", "c"}
     s = authorized(lambda _, name, args: name != "echo" or args["value"] in allowed)

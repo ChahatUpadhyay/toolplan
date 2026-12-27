@@ -152,11 +152,11 @@ class ToolSession:
     def _access(self):
         return _Access(self._auth, self._limits.max_stored_bytes) if self._auth else None
 
-    def _page_error(self, exc):
+    def _page_error(self, exc, report=None):
         if exc.code == "access_denied":
             self._revoked = True
             self._pages.clear()
-        return ToolplanError(exc.code, "Result unavailable", self.last_report)
+        return ToolplanError(exc.code, "Result unavailable", report)
 
     def _publish(self, value, name, access):
         try:
@@ -166,7 +166,7 @@ class ToolSession:
                 value, source=source, check=access.allowed if access else None,
                 witness_bytes=self._limits.max_stored_bytes - access.remaining if access else 0)
         except PageError as exc:
-            raise self._page_error(exc) from exc
+            raise self._page_error(exc, self.last_report) from exc
         except ToolplanError as exc:
             exc.report = self.last_report
             raise

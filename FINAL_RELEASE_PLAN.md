@@ -1,6 +1,6 @@
 # Toolplan final release plan
 
-**Phase 3 implemented · Deterministic serving by default · [SDK preview](docs/SDK.md) · [Phase 3 evidence](docs/PHASE_3.md)**
+**Phase 4 implemented · Scoped sessions and bounded results · [SDK preview](docs/SDK.md) · [Phase 4 evidence](docs/PHASE_4.md)**
 
 Baseline [Toolplan v3 at 9007920](https://github.com/ChahatUpadhyay/toolplan/tree/9007920c0c7320638e9542e2dfecb8a904a1aea9) · [Apache-2.0](LICENSE) · [Current quick start](README.md) · [Original design](BLUEPRINT.md) · [Architecture and flow diagrams](Architecture.md)
 
@@ -12,7 +12,7 @@ The proposed first stable release is a Python library and CLI that a developer c
 
 **Joint primary goals** — reduce uncached input tokens per correct task and keep tool execution competitive with an equivalent tuned route. Both must pass the [frozen evaluation protocol](docs/EVALUATION.md). A win on either measure cannot compensate for a loss on the other.
 
-**Next checkpoint** — Phase 4 addresses model-facing context and turns. Keep direct single calls and dedicated query controls in comparisons. Retain fixed serving while the seven-shape critical gate is outstanding. Collect Linux and macOS results before declaring cross-platform support.
+**Next checkpoint** — Phase 5 tests other environments. Freeze separate local protocols before measuring them. Keep direct calls and dedicated queries as controls. Retain fixed serving while the seven-shape critical gate is outstanding. Collect Linux and macOS results before declaring cross-platform support.
 
 | Release checkpoint | Phases | Decision |
 |---|---|---|
@@ -125,11 +125,13 @@ Proposed effort for one engineer is **12–18 engineering weeks**, excluding tim
 
 ### Phase 4 · Reduce model context and turns · 2–3 weeks
 
-- [ ] **4.1** Expose only approved capabilities relevant to the task. Expand compact tool IDs and references into the same validated plan. Keep direct calls available for simple tasks.
-- [ ] **4.2** Return bounded summaries with provenance, explicit truncation and opaque handles for paging. Bind handles to principal, session, snapshot and expiry. Revoke them on close or permission change.
-- [ ] **4.3** Add an optional persistent model session with explicit reset, token accounting and a fresh-session fallback. Keep model connections separate from pooled MCP and database connections. Treat tool content as data.
+- [x] **4.1** Expose only approved capabilities relevant to the task. Expand compact tool IDs and references into the same validated plan. Keep direct calls available for simple tasks.
+- [x] **4.2** Return bounded summaries with provenance, explicit truncation and opaque handles for paging. Bind handles to principal, session, snapshot and expiry. Revoke them on close or permission change.
+- [x] **4.3** Add an optional persistent model session with explicit reset, token accounting and a fresh-session fallback. Keep model connections separate from pooled MCP and database connections. Treat tool content as data.
 
 **Exit** — compare expanded plans and answers on offline fixtures. Require bounded outputs, visible partial coverage and rejection of stale or cross-session handles. A model-facing efficiency claim depends on Phase 6.
+
+**Offline result** — [Phase 4 report](docs/PHASE_4.md) covers canonical plan equality, handle rejection, bounded coverage, and a reconnect after a confirmed write. The four plan workflows used 19.34% fewer replay input tokens and took more host time. Exhaustive paging raised the seven-task total. The live token and execution gates remain open.
 
 ### Phase 5 · Test other environments · 2–3 weeks
 
@@ -183,4 +185,4 @@ These thresholds are frozen for the first evaluation. The [protocol](docs/EVALUA
 - [ ] **Experiment approval** — before paid calls or external infrastructure, present the model, tasks, estimated usage, hard cost ceiling, data sent and stop conditions. Continue offline work if live experiments are deferred.
 - [ ] **Release approval** — review the candidate revision, scorecard, artifact names, distribution channels and rollback instructions before publishing.
 
-**Current status** — Phase 3 implemented and tested on Windows. Linux and macOS results remain pending. Phases 4–7 have not started. No live model benchmark or publication occurred.
+**Current status** — Phase 4 implemented and tested locally on Windows. Phase 5 is next. Cross-platform verification, live model validation and release approval remain open.

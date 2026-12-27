@@ -1,5 +1,7 @@
 # Verify the proof of concept
 
+The v4 development branch includes [baseline verification](PHASE_0.md), [SDK measurements](PHASE_1.md), [execution limits and fault tests](PHASE_2.md), [routing measurements](PHASE_3.md) and [scoped sessions and token costs](PHASE_4.md). Each report links to captured evidence and reproduction instructions. The original v3 proof follows.
+
 Run from the [repository root](../README.md#quick-start) using the Python 3.12 environment. The first two checks require neither a source dataset nor model credits.
 
 ## Check the execution logic
