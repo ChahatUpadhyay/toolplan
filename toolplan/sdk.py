@@ -264,7 +264,7 @@ class Toolplan:
                 group.append({"id": op.id, "tool": op.binding.name, "readOnly": op.binding.read_only,
                               "logicalCalls": count, "references": references,
                               "routes": routes,
-                              "reuseAllowed": op.binding.name in program.policies})
+                              "reuseAllowed": bool(policy and policy.reuse)})
             stages.append(group)
         return {"version": VERSION, "legacy": "version" not in document, "stages": stages,
                 "maxCalls": self._max_calls, "concurrency": program.base.concurrency,

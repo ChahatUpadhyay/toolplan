@@ -34,8 +34,8 @@ SEED = 40104
 THREADS, MEMORY = 4, "448MB"
 
 
-def schedule(sizes=SIZES, runs=9):
-    rng = random.Random(SEED)
+def schedule(sizes=SIZES, runs=9, *, seed=SEED):
+    rng = random.Random(seed)
     rows = []
     for size in sizes:
         for shapes in (WORKLOADS, CONTROL):
@@ -158,11 +158,46 @@ async def trial(h, scoped, mode, task, expected, catalog):
 
 def _worker(pipe, mode, path, size, archive, cache):
     async def serve(old):
+        from toolplan import bridge
+        catalog = bridge._catalog
+        discovery = 0
+
+        async def discover(client):
+            nonlocal discovery
+            start = perf_counter_ns()
+            result = await catalog(client)
+            discovery += perf_counter_ns() - start
+            return result
+
+        with patch.object(bridge, "_catalog", discover):
+            await measure(old, lambda: discovery)
+
+    async def measure(old, elapsed):
         async with opened(mode, path, size, old) as (h, scoped, setup):
+            setup["discovery_ns"] = elapsed()
+            engine = (scoped._app._engine if mode == "candidate" else
+                      h.v3 if mode == "v3" else h.v2.get(mode))
+            compile_ns = 0
+            if engine is not None:
+                compile_plan = engine.compile
+
+                def timed(doc):
+                    nonlocal compile_ns
+                    start = perf_counter_ns()
+                    result = compile_plan(doc)
+                    compile_ns += perf_counter_ns() - start
+                    return result
+
+                engine.compile = timed
             pipe.send(setup)
             while (request := await asyncio.to_thread(pipe.recv)) is not None:
                 current, expected = request
-                pipe.send(await trial(h, scoped, mode, current, expected, setup["catalog"]))
+                compile_ns = 0
+                row = await trial(h, scoped, mode, current, expected, setup["catalog"])
+                route = row["route"]
+                waves = ((row["mcp"] + WIDTH - 1) // WIDTH if route == "mcp"
+                         else row["sql"] if mode in ("v2_tuned", "v2_project", "mcp_query") else 1)
+                pipe.send(dict(row, compile_ns=compile_ns, waves=waves, retries=0))
         pipe.send({"peak_rss_bytes": _peak_rss()})
 
     try:
@@ -224,13 +259,13 @@ def summary(rows):
                     for mode in ARMS} for shape in sorted({r["shape"] for r in rows})}
 
 
-def capture(path, archive, cache, data, checkpoint):
+def capture(path, archive, cache, data, checkpoint, *, seed=SEED, before=None):
     meta = _read(SOURCES)
     if verify_database(path, meta) != meta["database_sha256"]:
         raise ValueError("Pinned TLC file digest mismatch")
     data.update(database_sha256=meta["database_sha256"], prefixes=meta["prefix_fingerprints"],
                 reference=REVISION, threads=THREADS, memory_limit=MEMORY, concurrency=WIDTH,
-                cap=CAP, seed=SEED, schedule=schedule(), by_size={})
+                cap=CAP, seed=seed, schedule=schedule(seed=seed), by_size={})
     # Resolve all independently verified answers before any timed request.
     with db_for(path) as db:
         for row in data["schedule"]:
@@ -254,6 +289,8 @@ def capture(path, archive, cache, data, checkpoint):
                 results["observations"].append(obs)
                 for mode in row["order"]:
                     data["active"] = {"index": i, "mode": mode}
+                    if before is not None:
+                        before()
                     obs["samples"][mode] = trials[mode](task, row["answer"])
                 checkpoint()
                 if len(results["observations"]) % 9 == 0:

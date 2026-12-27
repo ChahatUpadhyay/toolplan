@@ -35,8 +35,11 @@ class ReadPolicy:
     alternatives: tuple[tuple[str, Binding], ...] = ()
     correlate_push: Callable | None = None
     allowed_routes: frozenset[str] | None = None
+    reuse: bool = True
 
     def __post_init__(self):
+        if type(self.reuse) is not bool:
+            raise ValueError("reuse must be boolean")
         if not isinstance(self.scope, str) or not self.scope.strip():
             raise ValueError("a scoped snapshot identity is required")
         if self.allowed_routes is not None:
@@ -266,13 +269,14 @@ class OptimizedProgram:
         op = pending[0][0]
         binding = op.binding
         policy = self.policies.get(binding.name)
+        reuse = policy is not None and policy.reuse
         # Deduplicate only fully validated arguments for deterministic, scoped reads.
         # Values live for one run and are never stored in the timing selector.
         positions, missing = [], {}
         for index, (_, args) in enumerate(pending):
-            key = ((binding.name, policy.scope, _encode_key(args)) if policy else (binding.name, index))
+            key = ((binding.name, policy.scope, _encode_key(args)) if reuse else (binding.name, index))
             positions.append(key)
-            if not policy or key not in memo:
+            if not reuse or key not in memo:
                 missing.setdefault(key, args)
         n = len(missing)
         if not n:
@@ -344,10 +348,10 @@ class OptimizedProgram:
             run.calibration.append((selected.key, choice, elapsed, size, attempts))
         drift = self.selector.feedback(selected, elapsed, size, attempts)
         returned = dict(zip(missing, (v for chunk in chunks for v in chunk), strict=True))
-        if policy and route.kind != "push":
+        if reuse and route.kind != "push":
             memo.update(returned)
         values = [returned[k] if k in returned else memo[k] for k in positions]
-        if policy and n < len(positions):
+        if reuse and n < len(positions):
             values = run.copies(values)
         cost = selected.cost
         decision = Decision(binding.name, choice, len(pending), n, len(chunks),
