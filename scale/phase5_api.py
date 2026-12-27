@@ -11,11 +11,9 @@ from dataclasses import dataclass, field
 from hashlib import sha256
 import json
 import math
-import os
 import random
 import re
 from time import perf_counter_ns, time
-from unittest.mock import patch
 from urllib.parse import urlsplit
 
 import httpx2
@@ -24,7 +22,7 @@ from toolplan import Authorization, Limits, PageLimits, ReadPolicy, Toolplan, wi
 from toolplan.bindings import native_bindings, with_bulk
 from toolplan.resilience import TransientReadError
 from toolplan.tokens import replay
-from .token_cache import prepare
+from .token_cache import use_verified_cache
 
 CAP = 32
 PATH = "/v1/stock"
@@ -251,7 +249,7 @@ async def preflight():
 
 
 def schedule():
-    gen, order = random.Random(40101), random.Random(40102)
+    gen, order = random.Random(40103), random.Random(40104)
     cases = []
     for n in (1, 31, 32, 33, 96, 256):
         ids = gen.sample(range(1, 4097), n)
@@ -430,7 +428,7 @@ def check(data):
                                      "oversized_status": 400}):
         raise AssertionError("Changed schedule, snapshot or preflight")
     planned = [(case, arm) for case in data["schedule"] for arm in case["arms"]]
-    with patch.dict(os.environ, TIKTOKEN_CACHE_DIR=str(prepare())):
+    with use_verified_cache():
         for (case, arm), row in zip(planned, data["samples"], strict=True):
             if row["arm"] != arm or row["tokens"] != _recount(case, arm):
                 raise AssertionError("Changed arm order or replay")
@@ -443,7 +441,7 @@ async def capture(*, progress=None):
             "accounting": "HTTP body bytes on each leg. HTTP headers and transport framing excluded.",
             "timer": "Submission through selected answer. Excludes connection prime, oracle and replay.",
             "tokens": "Fresh o200k_base. One scalar wave or one compact action and its result, then answer."}
-    with patch.dict(os.environ, TIKTOKEN_CACHE_DIR=str(prepare())):
+    with use_verified_cache():
         if progress:
             progress(data)
         for case in data["schedule"]:

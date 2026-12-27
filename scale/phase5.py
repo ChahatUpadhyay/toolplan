@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 from .baseline import ROOT
 from .provenance import fingerprint, sha, snapshot
-from .token_cache import prepare
+from .token_cache import use_verified_cache
 
 FIXTURES = ("api", "repository", "checkout", "power", "taxi")
 PROTOCOL = ROOT / "docs" / "PHASE_5_PROTOCOL.md"
@@ -29,8 +29,9 @@ def provenance():
 
 def run(name, output, source_file=None, archive=None):
     module = import_module(f"scale.phase5_{name}")
-    cache = prepare()
     source = provenance()
+    if source["head"] is None:
+        raise RuntimeError("Git revision required to bind measurement")
     data = {
         "fixture": name, "candidate_source": source, "candidate_source_id": fingerprint(source),
         "started_utc": datetime.now(timezone.utc).isoformat(), "platform": platform.platform(),
@@ -56,7 +57,7 @@ def run(name, output, source_file=None, archive=None):
         checkpoint()
         start = monotonic()
         try:
-            with patch.dict(os.environ, TIKTOKEN_CACHE_DIR=str(cache)), patch(
+            with use_verified_cache() as cache, patch(
                     "tiktoken.load.read_file", side_effect=RuntimeError("Offline cache miss")):
                 if name == "taxi":
                     module.capture(source_file, archive, cache, data["result"], checkpoint)

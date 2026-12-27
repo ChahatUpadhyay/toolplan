@@ -1,12 +1,14 @@
 # Phase 5 local test protocol
 
-**Revision 1 · Frozen before local measurements · 2026-12-26 UTC**
+**Revision 2 · 2026-12-27 UTC · Before the second schedule**
+
+Revision 1 was committed on 2026-12-27 UTC at `588ae1e`. Its original date label was one day early. On Windows, restoring the entire process environment after token counting removed an empty Git configuration variable. The final commit lookup could no longer read HEAD. The resulting failed captures stay [archived](../evidence/phase5/attempt-1). They are excluded from results. Revision 2 changes only the tokenizer environment handling, checks that a commit ID is available before timing and uses fresh seeds. Recheck the same fixed regression tasks once each using a new order, with new synthetic stock IDs. These are diagnostic reruns of known tasks. Do not treat them as a second independent host or a live holdout. The same per-run budgets and four-hour overall ceiling apply.
 
 [Phase 5 goals](../FINAL_RELEASE_PLAN.md) · [Frozen release protocol](EVALUATION.md) · [Candidate SDK](SDK.md#task-sessions)
 
 These diagnostics exercise the current task interface with independent oracles. They use a single host. No live model, paid traffic, real credentials, production writes or genuine remote HTTP service trials. Separate timers by fixture and transport. Keep every failed capture, document any revision before rerunning and use a new identifier. The release gates still require the prespecified independent sessions and live evaluation. Contract tests on synthetic cases are outside the scored budget.
 
-Record the commit, source and lock digests, Python and package versions, host and CPU, data pins, deterministic inputs and schedule. Run fixtures sequentially. Use Python 3.12, seed 40101 for generated inputs and a separate 40102 for randomized arm order. Count ordinary `o200k_base` tokens over fresh, complete JSON transcripts including calls, tool data and final answers. Keep measurements of model context separate from network body bytes and host times. Keep raw source archives, logs containing data and database files out of Git. No significance or generalization claim from single-host diagnostics. Stop after four hours.
+Record the commit, source and lock digests, Python and package versions, host and CPU, data pins, deterministic inputs and schedule. Run fixtures sequentially. Use Python 3.12, seed 40103 for generated inputs and a separate 40104 for randomized arm order. Count ordinary `o200k_base` tokens over fresh, complete JSON transcripts including calls, tool data and final answers. Keep measurements of model context separate from network body bytes and host times. Keep raw source archives, logs containing data and database files out of Git. No significance or generalization claim from single-host diagnostics. Stop after four hours.
 
 ## Loopback HTTP
 

@@ -30,7 +30,7 @@ from .provenance import fingerprint
 
 ARMS = ("candidate", *ORIGINAL)
 CONTROL = ("fare_once", "fare_twice")
-SEED = 40102
+SEED = 40104
 THREADS, MEMORY = 4, "448MB"
 
 

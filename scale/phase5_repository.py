@@ -6,7 +6,6 @@ from dataclasses import dataclass
 import hashlib
 from io import BytesIO
 import json
-import os
 from pathlib import Path
 from random import Random
 import re
@@ -20,7 +19,7 @@ from toolplan import Authorization, Limits, PageLimits, Toolplan, ToolplanError
 from toolplan.tokens import ENCODING_NAME, replay
 from .phase4_cost import page_waves
 from .provenance import fingerprint, sha
-from .token_cache import prepare
+from .token_cache import use_verified_cache
 
 
 REVISION = "2dc476bcb9142cd25d7e1d52392b73a3dcdf1756"
@@ -209,7 +208,7 @@ async def edge_cases():
 
 
 def schedule():
-    rng = Random(40102)
+    rng = Random(40104)
     return {symbol: [rng.sample(ARMS, 2) for _ in range(6)] for symbol in QUERIES}
 
 
@@ -266,7 +265,7 @@ async def measure(snapshot, index, orders, answers, progress=None):
             case["paired_ns"] = samples
             case["median_ns"] = {arm: median(times) for arm, times in samples.items()}
     # Keep tokenization outside every timed block. Charge actual catalog and all page turns.
-    with patch.dict(os.environ, TIKTOKEN_CACHE_DIR=str(prepare())), patch(
+    with use_verified_cache(), patch(
             "tiktoken.load.read_file", side_effect=RuntimeError("Offline tokenizer cache miss")):
         for case in cases.values():
             case["replay"] = replay(case["prompt"], catalog, case["waves"], case["answer"])

@@ -97,7 +97,7 @@ def test_single_frozen_schedule_and_shared_transcript(monkeypatch, tmp_path):
     monkeypatch.setattr(repo, "pinned", lambda _: (data, counts))
     result = asyncio.run(repo.capture(tmp_path / "not-read.zip"))
     assert "private-content" not in json.dumps(result)
-    rng = Random(40102)
+    rng = Random(40104)
     for term in repo.QUERIES:
         assert result["schedule"][term] == [rng.sample(repo.ARMS, 2) for _ in range(6)]
         case = result["cases"][term]

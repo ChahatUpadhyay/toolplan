@@ -5,6 +5,7 @@ Download is opt-in. The cache contains data only and stays outside Git.
 """
 
 import argparse
+from contextlib import contextmanager
 import hashlib
 import os
 from pathlib import Path
@@ -67,6 +68,26 @@ def prepare(cache_dir=DEFAULT_DIR, *, download=False) -> Path:
     finally:
         Path(temp.name).unlink(missing_ok=True)
     return root
+
+
+@contextmanager
+def use_verified_cache():
+    """Temporarily point tiktoken at verified bytes without rewriting the host environment.
+
+    On Windows resetting all of os.environ can discard unrelated empty variables,
+    including a Git configuration value needed for provenance checks.
+    """
+    key = "TIKTOKEN_CACHE_DIR"
+    original = os.environ.get(key)
+    cache = prepare()
+    os.environ[key] = str(cache)
+    try:
+        yield cache
+    finally:
+        if original is None:
+            os.environ.pop(key, None)
+        else:
+            os.environ[key] = original
 
 
 def main(argv=None):

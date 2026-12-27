@@ -38,7 +38,7 @@ COLUMNS = [b"Date", b"Time", b"Global_active_power"]
 
 
 def schedule():
-    rng = random.Random(40102)
+    rng = random.Random(40104)
     return [{"trial": trial, "task": name, "arms": rng.sample(ARMS, 2)}
             for trial in range(3) for name in rng.sample(list(CASES), len(CASES))]
 
