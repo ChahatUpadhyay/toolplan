@@ -2,7 +2,7 @@
 
 **Package 4.0.0a4 · Plan format `"1"` · Python 3.12**
 
-[Phase 1 checks](PHASE_1.md) · [Schemas](../toolplan/schemas) · [MCP integration](INTEGRATION.md) · [Architecture](../Architecture.md)
+[Phase 1 checks](PHASE_1.md) · [Environment fixtures](ENVIRONMENTS.md) · [Schemas](../toolplan/schemas) · [MCP integration](INTEGRATION.md) · [Architecture](../Architecture.md)
 
 ## Install
 

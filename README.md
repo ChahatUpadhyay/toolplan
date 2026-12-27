@@ -6,6 +6,8 @@ Compile an LLM's JSON plan into a checked sequence of Python or MCP tool calls. 
 
 **V4 development branch** · [Phase 0 verification](docs/PHASE_0.md) · [Evaluation protocol](docs/EVALUATION.md) · [Release plan](FINAL_RELEASE_PLAN.md) · [Architecture](Architecture.md)
 
+[Phase 5](docs/PHASE_5.md) tests high-frequency HTTP, CPython source search, DuckDB taxi trips, SQLite power readings and transaction recovery. Across the original 81 taxi tasks per route, the candidate used 54.9% fewer replay tokens than per-part MCP. A dedicated MCP query used 21.7% fewer than the candidate. At 100M rows the median full fare scan took 269 ms for the candidate, 871 ms for per-part MCP and 272 ms for dedicated MCP. [Reproduce the experiments](docs/ENVIRONMENTS.md). These local checks leave live model usage and billing unmeasured.
+
 [Phase 4](docs/PHASE_4.md) adds [task sessions](docs/SDK.md#task-sessions) for scoped direct calls, compact plans and bounded results. A host can optionally supply a persistent model connection. The offline comparison shows where compact plans save tokens and where paging costs more. Use a dedicated query when the answer is a count over many rows.
 
 [Phase 3](docs/PHASE_3.md) made serving deterministic and separated offline route calibration from live requests. Start with [bounded execution](docs/SDK.md#bounded-execution). [Frozen profiles](docs/SDK.md#offline-calibration-and-serving) are optional. The 100M measurements below are the preserved v3 baseline. See the Phase 3 report for the new scan and event regressions.

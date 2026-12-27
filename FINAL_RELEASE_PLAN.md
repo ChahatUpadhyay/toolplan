@@ -1,6 +1,6 @@
 # Toolplan final release plan
 
-**Phase 4 implemented · Scoped sessions and bounded results · [SDK preview](docs/SDK.md) · [Phase 4 evidence](docs/PHASE_4.md)**
+**Phase 5 local fixtures implemented · [SDK preview](docs/SDK.md) · [Phase 5 evidence](docs/PHASE_5.md) · [Reproduction guide](docs/ENVIRONMENTS.md)**
 
 Baseline [Toolplan v3 at 9007920](https://github.com/ChahatUpadhyay/toolplan/tree/9007920c0c7320638e9542e2dfecb8a904a1aea9) · [Apache-2.0](LICENSE) · [Current quick start](README.md) · [Original design](BLUEPRINT.md) · [Architecture and flow diagrams](Architecture.md)
 
@@ -12,7 +12,7 @@ The proposed first stable release is a Python library and CLI that a developer c
 
 **Joint primary goals** — reduce uncached input tokens per correct task and keep tool execution competitive with an equivalent tuned route. Both must pass the [frozen evaluation protocol](docs/EVALUATION.md). A win on either measure cannot compensate for a loss on the other.
 
-**Next checkpoint** — Phase 5 tests other environments. Freeze separate local protocols before measuring them. Keep direct calls and dedicated queries as controls. Retain fixed serving while the seven-shape critical gate is outstanding. Collect Linux and macOS results before declaring cross-platform support.
+**Next checkpoint** — Phase 6 validates the release candidate. Keep deterministic serving, scoped MCP and dedicated queries as controls. Run the seven-shape critical gate separately. Live inference needs a metered budget and explicit approval. Cross-host measurements and release approval remain open.
 
 | Release checkpoint | Phases | Decision |
 |---|---|---|
@@ -137,8 +137,8 @@ Proposed effort for one engineer is **12–18 engineering weeks**, excluding tim
 
 Phases 3 and 4 can proceed independently after Phase 2. Provider fixtures can start against the Phase 1 contract. Use disposable environments and read-only snapshots for data work.
 
-- [ ] **5.1** Implement the four fixtures below. Run each locally first and record the data revision, access boundaries and independent checks.
-- [ ] **5.2** For approved remote trials, add host-managed credentials, endpoint restrictions, connection reuse and redacted request accounting. Test expired credentials and denied access before collecting timings.
+- [x] **5.1** Implement the four fixtures below. Run each locally first and record the data revision, access boundaries and independent checks.
+- [x] **5.2** For approved remote trials, add host-managed credentials, endpoint restrictions, connection reuse and redacted request accounting. Test expired credentials and denied access before collecting timings.
 
 | Scenario | Stress test | Independent check |
 |---|---|---|
@@ -148,6 +148,8 @@ Phases 3 and 4 can proceed independently after Phase 2. Provider fixtures can st
 | Stateful checkout | Read, reserve, confirm and reread. Inject concurrent updates, timeouts after commit, partial batches and restart. | Disposable transaction ledger, final balances and actual effect count |
 
 **Exit** — each supported adapter has contract tests, a reproducible fixture and an independent reference. Document the tested limits. Keep simulated delays, loopback and genuine remote traffic in separate result tables.
+
+**Local result** — [Phase 5 report](docs/PHASE_5.md) and [frozen protocol](docs/PHASE_5_PROTOCOL.md). The four local fixtures and restricted client controls are implemented. The HTTPS client has local contract tests. No genuine remote trial was approved or run. The synthetic HTTP observations measure loopback only. Repository indexing reduced lookup time while leaving identical model transcripts. The dedicated power query beat the general plan on replay tokens.
 
 ### Phase 6 · Validate the release candidate · 1–3 weeks
 
@@ -185,4 +187,4 @@ These thresholds are frozen for the first evaluation. The [protocol](docs/EVALUA
 - [ ] **Experiment approval** — before paid calls or external infrastructure, present the model, tasks, estimated usage, hard cost ceiling, data sent and stop conditions. Continue offline work if live experiments are deferred.
 - [ ] **Release approval** — review the candidate revision, scorecard, artifact names, distribution channels and rollback instructions before publishing.
 
-**Current status** — Phase 4 implemented and tested locally on Windows. Phase 5 is next. Cross-platform verification, live model validation and release approval remain open.
+**Current status** — Phase 5 local diagnostics complete on Windows. Phase 6 has not started. Generalization across hosts, genuine remote HTTP, live model validation and release approval remain open.

@@ -332,7 +332,31 @@ sequenceDiagram
 
 [ModelClient](toolplan/model.py) opens fresh connections by default. Persistent mode retains a prefix digest and expects the adapter to retain the messages and reply. An exact match permits a delta. A catalog change, divergent history or excess history size forces a fresh request. Reset drops history and preserves attempt accounting. A separate application-owned MCP or database connection can outlive every model session. The [Phase 4 experiment](docs/PHASE_4.md) measures transport and accepted context separately.
 
-For a large repository, the model could request references to a symbol at one pinned commit. The host would search the authorized tree, return matching file paths, line ranges, a small excerpt and a coverage count, then serve further pages on demand. A changed commit would invalidate the handle. This is a proposed indexed provider. The current [repository example](examples/repository.json) uses a small in-memory fixture.
+The [Phase 5 repository provider](scale/phase5_repository.py) searches a pinned CPython snapshot. It admits only selected regular source files, indexes identifier positions and returns path and line pairs. One read can lead to many local pages. A new revision invalidates the old index and its handles. The original [small repository example](examples/repository.json) remains available without an archive.
+
+### Phase 5 provider boundaries
+
+```mermaid
+flowchart TD
+    task["Host selects grant and task"] --> sdk["Direct call or compiled plan"]
+    sdk --> stock["HTTP stock adapter"]
+    stock -->|Optional| relay["Loopback relay"]
+    stock --> origin["Stock service with cap of 32"]
+    relay --> origin
+    sdk --> tree["Read-only repository snapshot"]
+    tree --> search["Direct scan or revision-bound index"]
+    sdk --> sql["Read-only analytics"]
+    sql --> duck["DuckDB partition counts"]
+    sql --> sqlite["SQLite hourly counts"]
+    sdk --> order["Single-order transaction"]
+    order --> journal["Commit balance and journal together"]
+    journal -->|Lost reply| stop["Stop with unknown outcome"]
+    stop --> check["Reopen and inspect durable journal"]
+    check -->|Confirmed state| suffix["Execute missing suffix"]
+    check -->|Contradictory state| manual["Require host reconciliation"]
+```
+
+These are [research fixtures](docs/ENVIRONMENTS.md). Each provider supplies its own correlation checks, resource boundaries and independent verification. The checkout journal demonstrates one provider's recovery contract. MCP and native bindings alone cannot supply exactly-once effects.
 
 ## 6. State and recovery
 
@@ -367,7 +391,7 @@ Only a confirmed effect allows dependent execution to continue. A paused outcome
 | Reusable reads | V3 execution only, within a declared scope and snapshot. Clear before writes and discard at end of run. |
 | Route measurements | V3 research selectors use bounded rolling histories. Phase 3 serving reads an optional immutable host bundle until expiry. Drift exclusions live in the serving selector instance. |
 | Model history and handles | One conversation per ask. Handles expire within a principal, session and snapshot. Recheck grants at dispatch and page access. Close or reset to release provider history. |
-| Operation record | Proposed durable host storage for recovery. Keep it independent of model memory, process restarts and package upgrades. |
+| Operation record | Provider-owned durable storage. The Phase 5 checkout fixture validates recovery after a runtime restart. Production reconciliation remains host-specific. |
 
 ## 7. Verification and release criteria
 
@@ -375,10 +399,11 @@ The [release scorecard](FINAL_RELEASE_PLAN.md#4-proposed-release-scorecard) prop
 
 - **Phase 0** fixes workload definitions, eligible baselines, cost limits and reporting rules before the held-out evaluation.
 - [Phase 4](docs/PHASE_4.md) tests direct calls, scoped catalogs, compact requests, output bounds, paging and session reset. Keep the same underlying tools and verify the expanded arguments and results.
+- [Phase 5](docs/PHASE_5.md) checks provider behavior against independent oracles on loopback, local snapshots and disposable transactional fixtures.
 - **Phase 6** crosses full and compact schemas with fresh and persistent sessions. Compare with scoped MCP, a dedicated query where applicable and tuned native execution. Randomize order, separate cache conditions and keep failures. Score constrained planning separately from autonomous work.
 
 For each route, sum `input − cached input` over all attempts and divide by correct tasks. Include failed attempts, repairs, retries and page requests. With zero correct tasks the ratio is undefined and the route fails the comparison. Compute savings as `1 − candidate / baseline`. Report missing usage explicitly.
 
 Also publish total and generated tokens, peak single-turn input, model turns, sequential waits, MCP calls, provider attempts, SQL statements, bytes, elapsed time and success rate. The scorecard requires the lower 95% bound on the success-rate difference to exceed −2 percentage points and the upper bound on the median elapsed-time ratio to stay below 1.10. Keep model savings unproven until those conditions and the token target are met.
 
-**Review status** — [Phase 0](docs/PHASE_0.md) verified v3 and established [joint token and execution criteria](docs/EVALUATION.md). [Phase 1](docs/PHASE_1.md) added the SDK, CLI and package checks. [Phase 2](docs/PHASE_2.md) covers bounded execution and fault testing. [Phase 3](docs/PHASE_3.md) covers serving, calibration and regression tests. Paid experiments and publication remain ahead.
+**Review status** — [Phase 0](docs/PHASE_0.md) verified v3 and established [joint token and execution criteria](docs/EVALUATION.md). [Phase 1](docs/PHASE_1.md) added the SDK, CLI and package checks. [Phase 2](docs/PHASE_2.md) covers bounded execution and fault testing. [Phase 3](docs/PHASE_3.md) covers serving, calibration and regression tests. [Phase 4](docs/PHASE_4.md) adds bounded model sessions. [Phase 5](docs/PHASE_5.md) exercises four application environments. Live release validation and package publication remain ahead.
