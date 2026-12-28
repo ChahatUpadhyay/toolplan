@@ -1,0 +1,311 @@
+{
+  "mode": "scripted_replay",
+  "cohort": "constrained",
+  "autonomous": "not_run",
+  "head": "6259412346b611fd72aa05fa3f990b7bf7b54e80",
+  "schedule_id": "1488fb58dcd85782507bef6072057ea58c4558e6a894d451d308c188459067a9",
+  "model": null,
+  "by_case": {
+    "fare": {
+      "arms": {
+        "compact_fresh": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 2118,
+          "replay_wire_tokens": 2118,
+          "replay_output_tokens": 174,
+          "replay_total_tokens": 2292,
+          "peak_replay_input_tokens": 597
+        },
+        "compact_persistent": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 2118,
+          "replay_wire_tokens": 1044,
+          "replay_output_tokens": 174,
+          "replay_total_tokens": 2292,
+          "peak_replay_input_tokens": 597
+        },
+        "full_fresh": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 4242,
+          "replay_wire_tokens": 4242,
+          "replay_output_tokens": 198,
+          "replay_total_tokens": 4440,
+          "peak_replay_input_tokens": 1134
+        },
+        "full_persistent": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 4242,
+          "replay_wire_tokens": 2094,
+          "replay_output_tokens": 198,
+          "replay_total_tokens": 4440,
+          "peak_replay_input_tokens": 1134
+        },
+        "mcp": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 2678,
+          "replay_wire_tokens": 1474,
+          "replay_output_tokens": 508,
+          "replay_total_tokens": 3186,
+          "peak_replay_input_tokens": 979
+        },
+        "mcp_query": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 1644,
+          "replay_wire_tokens": 822,
+          "replay_output_tokens": 110,
+          "replay_total_tokens": 1754,
+          "peak_replay_input_tokens": 454
+        },
+        "v2_tuned": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 2652,
+          "replay_wire_tokens": 1292,
+          "replay_output_tokens": 192,
+          "replay_total_tokens": 2844,
+          "peak_replay_input_tokens": 730
+        },
+        "v3": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 2652,
+          "replay_wire_tokens": 1292,
+          "replay_output_tokens": 192,
+          "replay_total_tokens": 2844,
+          "peak_replay_input_tokens": 730
+        }
+      }
+    },
+    "distance": {
+      "arms": {
+        "compact_fresh": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 2112,
+          "replay_wire_tokens": 2112,
+          "replay_output_tokens": 190,
+          "replay_total_tokens": 2302,
+          "peak_replay_input_tokens": 594
+        },
+        "compact_persistent": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 2112,
+          "replay_wire_tokens": 1042,
+          "replay_output_tokens": 190,
+          "replay_total_tokens": 2302,
+          "peak_replay_input_tokens": 594
+        },
+        "full_fresh": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 4242,
+          "replay_wire_tokens": 4242,
+          "replay_output_tokens": 216,
+          "replay_total_tokens": 4458,
+          "peak_replay_input_tokens": 1133
+        },
+        "full_persistent": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 4242,
+          "replay_wire_tokens": 2094,
+          "replay_output_tokens": 216,
+          "replay_total_tokens": 4458,
+          "peak_replay_input_tokens": 1133
+        },
+        "mcp": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 2658,
+          "replay_wire_tokens": 1476,
+          "replay_output_tokens": 504,
+          "replay_total_tokens": 3162,
+          "peak_replay_input_tokens": 968
+        },
+        "mcp_query": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 1646,
+          "replay_wire_tokens": 824,
+          "replay_output_tokens": 128,
+          "replay_total_tokens": 1774,
+          "peak_replay_input_tokens": 454
+        },
+        "v2_tuned": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 2654,
+          "replay_wire_tokens": 1294,
+          "replay_output_tokens": 210,
+          "replay_total_tokens": 2864,
+          "peak_replay_input_tokens": 730
+        },
+        "v3": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 2654,
+          "replay_wire_tokens": 1294,
+          "replay_output_tokens": 210,
+          "replay_total_tokens": 2864,
+          "peak_replay_input_tokens": 730
+        }
+      }
+    },
+    "card": {
+      "arms": {
+        "compact_fresh": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 2272,
+          "replay_wire_tokens": 2272,
+          "replay_output_tokens": 252,
+          "replay_total_tokens": 2524,
+          "peak_replay_input_tokens": 651
+        },
+        "compact_persistent": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 2272,
+          "replay_wire_tokens": 1122,
+          "replay_output_tokens": 252,
+          "replay_total_tokens": 2524,
+          "peak_replay_input_tokens": 651
+        },
+        "full_fresh": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 4396,
+          "replay_wire_tokens": 4396,
+          "replay_output_tokens": 276,
+          "replay_total_tokens": 4672,
+          "peak_replay_input_tokens": 1188
+        },
+        "full_persistent": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 4396,
+          "replay_wire_tokens": 2172,
+          "replay_output_tokens": 276,
+          "replay_total_tokens": 4672,
+          "peak_replay_input_tokens": 1188
+        },
+        "mcp": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 3530,
+          "replay_wire_tokens": 2000,
+          "replay_output_tokens": 836,
+          "replay_total_tokens": 4366,
+          "peak_replay_input_tokens": 1382
+        },
+        "mcp_query": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 1798,
+          "replay_wire_tokens": 900,
+          "replay_output_tokens": 188,
+          "replay_total_tokens": 1986,
+          "peak_replay_input_tokens": 508
+        },
+        "v2_tuned": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 2806,
+          "replay_wire_tokens": 1370,
+          "replay_output_tokens": 270,
+          "replay_total_tokens": 3076,
+          "peak_replay_input_tokens": 784
+        },
+        "v3": {
+          "attempts": 2,
+          "correct": 2,
+          "failures": 0,
+          "turns": 4,
+          "retries": 0,
+          "replay_input_tokens": 2806,
+          "replay_wire_tokens": 1370,
+          "replay_output_tokens": 270,
+          "replay_total_tokens": 3076,
+          "peak_replay_input_tokens": 784
+        }
+      }
+    }
+  },
+  "capture_sha256": "7965edd95858f5cec7afb07d99ba9ea207230631936e108af26fbd8b79d13a30"
+}

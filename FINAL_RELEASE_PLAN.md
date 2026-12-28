@@ -1,6 +1,6 @@
 # Toolplan final release plan
 
-**Phase 5 local fixtures implemented · [SDK preview](docs/SDK.md) · [Phase 5 evidence](docs/PHASE_5.md) · [Reproduction guide](docs/ENVIRONMENTS.md)**
+**Phase 6 offline study complete · [SDK preview](docs/SDK.md) · [Validation results](docs/PHASE_6.md) · [Reproduction guide](docs/PHASE_6_GUIDE.md)**
 
 Baseline [Toolplan v3 at 9007920](https://github.com/ChahatUpadhyay/toolplan/tree/9007920c0c7320638e9542e2dfecb8a904a1aea9) · [Apache-2.0](LICENSE) · [Current quick start](README.md) · [Original design](BLUEPRINT.md) · [Architecture and flow diagrams](Architecture.md)
 
@@ -12,7 +12,7 @@ The proposed first stable release is a Python library and CLI that a developer c
 
 **Joint primary goals** — reduce uncached input tokens per correct task and keep tool execution competitive with an equivalent tuned route. Both must pass the [frozen evaluation protocol](docs/EVALUATION.md). A win on either measure cannot compensate for a loss on the other.
 
-**Next checkpoint** — Phase 6 validates the release candidate. Keep deterministic serving, scoped MCP and dedicated queries as controls. Run the seven-shape critical gate separately. Live inference needs a metered budget and explicit approval. Cross-host measurements and release approval remain open.
+**Next checkpoint** — Keep profiles opt-in. Diagnose singleton response size and the timing gap versus native projections. Freeze a new holdout before testing any changes. Live inference requires separate spending approval and metering. Cross-host measurements and release approval remain open.
 
 | Release checkpoint | Phases | Decision |
 |---|---|---|
@@ -153,12 +153,14 @@ Phases 3 and 4 can proceed independently after Phase 2. Provider fixtures can st
 
 ### Phase 6 · Validate the release candidate · 1–3 weeks
 
-- [ ] **6.1** Compare frozen v3 and the candidate with tuned v2, hand-optimized native execution, per-tool MCP and a dedicated MCP endpoint. Include whole-plan MCP where supported. For transport comparisons hold query, payload, permissions and connection reuse constant. For workflow comparisons report every difference in work.
-- [ ] **6.2** Separate cold startup, discovery, compilation, steady execution and model time. Randomize paired runs within independent sessions. Hold out later traces from calibration. Disable reuse, batching, pushdown and profile selection one at a time. Record raw timings, failure counts, physical calls, sequential waits, bytes and peak memory.
+- [x] **6.1** Compare frozen v3 and the candidate with tuned v2, hand-optimized native execution, per-tool MCP and a dedicated MCP endpoint. Include whole-plan MCP where supported. For transport comparisons hold query, payload, permissions and connection reuse constant. For workflow comparisons report every difference in work.
+- [x] **6.2** Separate cold startup, discovery, compilation, steady execution and model time. Randomize paired runs within independent sessions. Hold out later traces from calibration. Disable reuse, batching, pushdown and profile selection one at a time. Record raw timings, failure counts, physical calls, sequential waits, bytes and peak memory.
 - [ ] **6.3** After budget approval, run a live pilot. Prefer the previously requested `gpt-6.2-sol` at low effort if available. Record the actual model identifier when exposed, CLI version and cache behavior. Treat a model change as a separate cohort. Cross fresh versus persistent sessions with full versus compact schemas, then compare against the same scoped MCP and native controls. Score constrained planning and autonomous task completion separately.
 - [ ] **6.4** Keep every scored failure and account for retries. Use the pilot to size a held-out evaluation before claiming superiority. Report paired 95% intervals by workload, resampling independent sessions. Record uncached input, cached input, output, total tokens, peak single-turn input, turns, end-to-end time and cost per correct task including failed attempts. Include follow-up pages and repairs. Keep tokenizer replay separate from live usage.
 
 **Exit** — deliver the scorecard below with raw samples, environment, exact revisions, failure log, independent answers and reproducible summaries. Mark underpowered results inconclusive.
+
+**Offline result** — [Phase 6 evidence](docs/PHASE_6.md) and [machine-readable scorecard](evidence/phase6/scorecard.json). All 33,190 executions finished with matching answers. Each critical pattern missed a timing or size requirement. The candidate used 52.0% fewer replay input tokens than per-part MCP on the original taxi tasks. Dedicated MCP used fewer than the candidate. The separate rehearsal passed 48 scripted attempts. Model time and live usage are unknown. The [pilot proposal](docs/PHASE_6_GUIDE.md#live-pilot) covers GPT-6.2 Sol at low effort, estimated USD 3.08 with an upper reservation of USD 8.85. Items 6.3 and 6.4 remain open.
 
 ### Phase 7 · Release and rollback rehearsal · 1 week
 
@@ -187,4 +189,4 @@ These thresholds are frozen for the first evaluation. The [protocol](docs/EVALUA
 - [ ] **Experiment approval** — before paid calls or external infrastructure, present the model, tasks, estimated usage, hard cost ceiling, data sent and stop conditions. Continue offline work if live experiments are deferred.
 - [ ] **Release approval** — review the candidate revision, scorecard, artifact names, distribution channels and rollback instructions before publishing.
 
-**Current status** — Phase 5 local diagnostics complete on Windows. Phase 6 has not started. Generalization across hosts, genuine remote HTTP, live model validation and release approval remain open.
+**Current status** — Phase 6 offline validation complete on Windows. The execution gate failed and the live token gate remains inconclusive. No paid pilot or release was authorized. The next review needs an execution fix, an independent holdout and live evidence.

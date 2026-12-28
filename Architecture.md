@@ -1,6 +1,6 @@
 # Toolplan architecture
 
-**Working v3 baseline · V4 Phase 4 SDK preview · Later phases proposed**
+**Working v3 baseline · V4 SDK preview · Phase 6 offline validation complete**
 
 [Source baseline 9007920](https://github.com/ChahatUpadhyay/toolplan/tree/9007920c0c7320638e9542e2dfecb8a904a1aea9) · [Release plan](FINAL_RELEASE_PLAN.md) · [Integration guide](docs/INTEGRATION.md) · [Evidence guide](docs/EVIDENCE.md)
 
@@ -400,10 +400,32 @@ The [release scorecard](FINAL_RELEASE_PLAN.md#4-proposed-release-scorecard) prop
 - **Phase 0** fixes workload definitions, eligible baselines, cost limits and reporting rules before the held-out evaluation.
 - [Phase 4](docs/PHASE_4.md) tests direct calls, scoped catalogs, compact requests, output bounds, paging and session reset. Keep the same underlying tools and verify the expanded arguments and results.
 - [Phase 5](docs/PHASE_5.md) checks provider behavior against independent oracles on loopback, local snapshots and disposable transactional fixtures.
-- **Phase 6** crosses full and compact schemas with fresh and persistent sessions. Compare with scoped MCP, a dedicated query where applicable and tuned native execution. Randomize order, separate cache conditions and keep failures. Score constrained planning separately from autonomous work.
+- [Phase 6](docs/PHASE_6.md) compares tuned execution and replay usage on paired requests. The scripted pilot crosses full and compact schemas with fresh and persistent sessions. Actual model usage, autonomous work and live timing remain open.
 
 For each route, sum `input − cached input` over all attempts and divide by correct tasks. Include failed attempts, repairs, retries and page requests. With zero correct tasks the ratio is undefined and the route fails the comparison. Compute savings as `1 − candidate / baseline`. Report missing usage explicitly.
 
 Also publish total and generated tokens, peak single-turn input, model turns, sequential waits, MCP calls, provider attempts, SQL statements, bytes, elapsed time and success rate. The scorecard requires the lower 95% bound on the success-rate difference to exceed −2 percentage points and the upper bound on the median elapsed-time ratio to stay below 1.10. Keep model savings unproven until those conditions and the token target are met.
 
-**Review status** — [Phase 0](docs/PHASE_0.md) verified v3 and established [joint token and execution criteria](docs/EVALUATION.md). [Phase 1](docs/PHASE_1.md) added the SDK, CLI and package checks. [Phase 2](docs/PHASE_2.md) covers bounded execution and fault testing. [Phase 3](docs/PHASE_3.md) covers serving, calibration and regression tests. [Phase 4](docs/PHASE_4.md) adds bounded model sessions. [Phase 5](docs/PHASE_5.md) exercises four application environments. Live release validation and package publication remain ahead.
+### Phase 6 measurement boundaries
+
+```mermaid
+flowchart TD
+    A[Verify snapshots and frozen source] --> B[Build independent answers and shuffled schedule]
+    B --> C[Calibrate routes and lock native or v2 for each shape]
+    C --> D[Start independent workers and warm each session]
+    D --> E[Time compilation through checked results]
+    E --> F[Validate answers and record attempts, bytes and elapsed time]
+    F --> G[Resample paired sessions for the critical execution gate]
+    B --> H[Separate diagnostics, event and taxi regressions]
+    H --> I[Replay transcripts outside the tool timer]
+    G --> J[Execution decision]
+    I --> K[Estimated token costs]
+    L[Approved and metered model study] --> M[Usage and time per correct task]
+    M --> N[Live token decision after independent validation]
+    J --> O[Both decisions required for a release claim]
+    N --> O
+```
+
+The [worker](scale/phase6_worker.py) compares scoped compact plans with the same plans dispatched via Streamable HTTP. It checks reply identity and downstream work before attributing an observed difference to transport. The [scorer](scripts/phase6_score.py) keeps diagnostic and historical cells out of the critical intervals. The [pilot](scale/phase6_live.py) validates an exact action before querying read-only data. The optional [Responses adapter](scripts/phase6_responses.py) forwards only qualifying counts from tool results. Its remote input checks add round trips and are included in end-to-end timing.
+
+**Review status** — the [offline study](docs/PHASE_6.md) found lower replay costs on multi-partition workflows and failed the critical execution gate. Live validation and publication remain open.

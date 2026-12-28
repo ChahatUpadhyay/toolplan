@@ -1,5 +1,7 @@
 # Verify the proof of concept
 
+Start with the [Phase 6 scorecard](PHASE_6.md), [reproduction commands](PHASE_6_GUIDE.md) and [raw evidence](../evidence/phase6). All deterministic workflows completed, but the candidate missed the joint performance gate. Token counts are replay estimates. The separate model rehearsal used scripted answers.
+
 The v4 development branch includes [baseline verification](PHASE_0.md), [SDK measurements](PHASE_1.md), [execution limits and fault tests](PHASE_2.md), [routing measurements](PHASE_3.md), [scoped sessions and token costs](PHASE_4.md) and [Phase 5 provider tests](PHASE_5.md). Each report links to captured evidence and reproduction instructions. The original v3 proof follows.
 
 Run from the [repository root](../README.md#quick-start) using the Python 3.12 environment. The first two checks require neither a source dataset nor model credits.

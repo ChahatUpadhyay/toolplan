@@ -6,6 +6,8 @@ Compile an LLM's JSON plan into a checked sequence of Python or MCP tool calls. 
 
 **V4 development branch** · [Phase 0 verification](docs/PHASE_0.md) · [Evaluation protocol](docs/EVALUATION.md) · [Release plan](FINAL_RELEASE_PLAN.md) · [Architecture](Architecture.md)
 
+[Phase 6 validation](docs/PHASE_6.md) completed 33,190 offline workflows. **All seven critical lookup patterns missed at least one release criterion.** The candidate saved 52.0% of replay input tokens against per-part MCP across 81 taxi tasks. Dedicated MCP used fewer tokens still. On the 100M full scan the median was 276 ms for the candidate, 1,014 ms for per-part MCP and 302 ms for dedicated MCP. The singleton was slower than both controls. Live savings remain unverified. [Recompute the scorecard locally](docs/PHASE_6_GUIDE.md) without an API key or large datasets.
+
 [Phase 5](docs/PHASE_5.md) tests high-frequency HTTP, CPython source search, DuckDB taxi trips, SQLite power readings and transaction recovery. Across the original 81 taxi tasks per route, the candidate used 54.9% fewer replay tokens than per-part MCP. A dedicated MCP query used 21.7% fewer than the candidate. At 100M rows the median full fare scan took 269 ms for the candidate, 871 ms for per-part MCP and 272 ms for dedicated MCP. [Reproduce the experiments](docs/ENVIRONMENTS.md). These local checks leave live model usage and billing unmeasured.
 
 [Phase 4](docs/PHASE_4.md) adds [task sessions](docs/SDK.md#task-sessions) for scoped direct calls, compact plans and bounded results. A host can optionally supply a persistent model connection. The offline comparison shows where compact plans save tokens and where paging costs more. Use a dedicated query when the answer is a count over many rows.

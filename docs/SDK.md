@@ -58,6 +58,8 @@ asyncio.run(main())
 
 For a single operation, `await app.call(name, **arguments)` validates literal arguments and returns just the provider value. A string beginning with `$` stays literal. This path bypasses plan compilation and plan-level optimizations. For a workflow, `await app.run(plan)` compiles and executes in one call. Reuse a prepared program for repeated execution of the same plan with the same bindings. Every execution gets fresh read state.
 
+In this checkout, `ReadPolicy("catalog-42", reuse=False)` disables both duplicate elimination and memoization within a run. Bulk dispatch and authorized projections remain available. The default is `reuse=True` for scoped policies. Check `reuseAllowed` in the explanation. Repeated inputs can still change the number of provider requests or the applicable route profile. See the [Phase 6 comparisons](PHASE_6.md#what-batching-reuse-and-mcp-changed).
+
 **Keep model inputs small.** Use `app.catalog(["lookup"])` for the relevant input contract. Send only `result.value` when it fully answers the request. Keep `result.to_dict(trace=True)` for host diagnostics. A complete plan schema helps developers and validators but can outweigh the benefit of a short workflow. A model can only omit the schema if it already understands the chosen interface.
 
 ## Task sessions
