@@ -12,7 +12,20 @@ The proposed first stable release is a Python library and CLI that a developer c
 
 **Joint primary goals** — reduce uncached input tokens per correct task and keep tool execution competitive with an equivalent tuned route. Both must pass the [frozen evaluation protocol](docs/EVALUATION.md). A win on either measure cannot compensate for a loss on the other.
 
-**Next checkpoint** — Keep profiles opt-in. Diagnose singleton response size and the timing gap versus native projections. Freeze a new holdout before testing any changes. Live inference requires separate spending approval and metering. Cross-host measurements and release approval remain open.
+**Recommendation after Phase 6** — Stop the general optimization work here. Keep fixed routing as the default and profiles opt-in. The [current evidence](docs/PHASE_6.md) supports a developer preview with measured tradeoffs. It does not establish the joint performance claim. No Phase 6.5 is required.
+
+### When to stop optimizing
+
+| Goal | How much work is justified? | Stop condition |
+|---|---|---|
+| Share the preview for developers to evaluate | Publish the source, known limits and reproducible comparisons on the development branch. | Stop after verification. Keep the preview label and existing defaults. |
+| Decide whether to recommend the optimizer by default | Reopen only for a concrete user workload or a decision that depends on meeting the [frozen scorecard](docs/EVALUATION.md). Start with a measured problem, such as singleton response size. | Test a bounded change on a fresh holdout. If it misses the gate, retain the fixed path. Do not automatically schedule another round. |
+| Claim fewer uncached input tokens per correct task | Run the separately approved metered pilot, then size an independent comparison that includes failed attempts. | Report the result even when inconclusive. A pilot or tokenizer replay alone cannot establish the claim. |
+| Ship a supported release | Use Phase 7 for installation, upgrades, rollback, support boundaries and owner review. | Publish only after the release checks and explicit approval. Leave unsupported performance claims out of scope. |
+
+At 100M records the candidate's full scan took 276 ms versus 1,014 ms for per-part MCP. On a single partition the dedicated MCP query took 19 ms versus 55 ms for the candidate. These results favor choosing an interface for the workload. The critical lookup gate also failed on all seven patterns. Further optimization is worthwhile when a measured gap affects a user decision, such as a latency budget, the default route or the cost of a common task.
+
+The original Phase 6 criteria stay in force for the joint claim. Pausing work leaves the live evaluation and cross-host validation open. Correctness, access control and uncertain write outcomes remain release blockers regardless of performance.
 
 | Release checkpoint | Phases | Decision |
 |---|---|---|
@@ -189,4 +202,4 @@ These thresholds are frozen for the first evaluation. The [protocol](docs/EVALUA
 - [ ] **Experiment approval** — before paid calls or external infrastructure, present the model, tasks, estimated usage, hard cost ceiling, data sent and stop conditions. Continue offline work if live experiments are deferred.
 - [ ] **Release approval** — review the candidate revision, scorecard, artifact names, distribution channels and rollback instructions before publishing.
 
-**Current status** — Phase 6 offline validation complete on Windows. The execution gate failed and the live token gate remains inconclusive. No paid pilot or release was authorized. The next review needs an execution fix, an independent holdout and live evidence.
+**Current status** — Phase 6 offline validation complete on Windows. The execution gate failed and the live token gate remains inconclusive. No paid pilot or release was authorized. The [stopping rule](#when-to-stop-optimizing) separates sharing the preview from promoting the optimizer or shipping a stable package.

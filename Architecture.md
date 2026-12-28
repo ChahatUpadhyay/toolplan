@@ -6,7 +6,7 @@
 
 Toolplan lets a model or application describe a task once. A host compiles that description into checked operations, runs them through registered tools and returns the requested result. **The model-facing contract controls token use. The execution strategy controls requests, bytes and latency.** Either can change while the other stays fixed.
 
-[System diagram](#1-system-architecture) · [Execution flow](#2-execution-flow) · [Worked examples](#3-two-worked-examples) · [Token evidence](#4-token-evidence) · [Model interface](#5-model-interface) · [Recovery](#6-state-and-recovery) · [Verification](#7-verification-and-release-criteria)
+[System diagram](#1-system-architecture) · [Code map](#code-map) · [ER diagrams](#entity-relationships) · [SDK flow](#sdk-call-flow) · [Worked examples](#3-two-worked-examples) · [Token evidence](#4-token-evidence) · [Model interface](#5-model-interface) · [Recovery](#6-state-and-recovery) · [Verification](#7-verification-and-release-criteria)
 
 ## 1. System architecture
 
@@ -16,48 +16,122 @@ The model is optional. A Python application can submit a plan without invoking a
 
 ```mermaid
 flowchart TB
-    app["Python or CLI"] --> doc["JSON plan"]
-    model["Model"] --> doc
-    model --> facade["Task session and scoped tools"]
-    facade -->|Expand| doc
-    facade -->|Direct| literal["Validate and dispatch one call"]
-    literal --> native
-    literal --> adapter
+    app["Python or CLI"] --> entry
+    model["Optional model"] --> facade["Scoped task session"]
+    facade --> entry
     subgraph host["Trusted application host"]
-        compiler["Compile dependency stages"] --> opt["Optimizer and bounded executor"]
-        reg["Bindings and policies"] --> compiler
-        profiles["Optional frozen profiles"] --> opt
-        opt --> native["Native Python binding"]
-        opt --> adapter["MCP client binding"]
+        entry{"Request type"}
+        entry -->|Plan| compiler["Compile dependency stages"]
+        compiler --> opt["Group reads and select routes"]
+        entry -->|Direct call| literal["Check literal arguments"]
+        literal --> guard["Check permissions and limits"]
+        opt --> guard
+        guard --> native["Native Python binding"]
+        guard --> adapter["MCP client binding"]
     end
-    doc --> compiler
     native --> data["Database, API or local code"]
-    adapter --> server["MCP server"]
-    server --> data
-    data -->|Results via binding| result["Host restores order and selects output"]
-    result --> caller["Caller receives result"]
-    result --> view["Bounded result and optional continuation"]
-    view -->|Tool data| model
+    adapter --> server["MCP server"] --> data
+    data -->|Binding returns data| result["Host checks and shapes results"]
+    result --> caller["SDK value or plan result"]
+    result --> view["Bounded page for task session"]
     classDef primary fill:#143856,stroke:#143856,color:#ffffff
     classDef provider fill:#dcf6ed,stroke:#19816c,color:#164438
-    class compiler,opt primary
+    class compiler,opt,guard primary
     class data,server provider
     style host fill:#edf5fc,stroke:#5686ac,color:#143856
 ```
 
 The **host** chooses the principal, accessible resources, callable names, schemas and interchangeable routes. A plan may contain data and references. It cannot register a function, select an arbitrary server or execute a Python or SQL string on its own. Registered provider code remains trusted and runs without a Toolplan sandbox.
 
-### Component contracts in v3
+### Code map
 
-| Component | Input and responsibility | Output or boundary |
+Start with [`examples/reuse.json`](examples/reuse.json) and follow one invocation down the table. The installable library is under [`toolplan/`](toolplan). The benchmark drivers and their captured evidence live separately.
+
+| Where to look | Entry points | What happens there |
 |---|---|---|
-| [Bindings](toolplan/bindings.py) | Derive input schemas from annotated Python callables or bind approved MCP tools. The host marks read-only operations. | A named callable with an input validator, effect classification and optional bulk operation. Unmarked tools are effectful. |
-| [MCP bridge](toolplan/bridge.py) | Open an SDK session over stdio or Streamable HTTP, follow discovery pages and count requests. | A catalog and live client. The host selects the allowed subset and owns authentication and connection lifetime. |
-| [Compiler](toolplan/runtime.py) | Check plan structure, references, literal arguments, known call counts and cycles. Compile argument lookups and the output expression. | A program of dependency stages. Compilation makes no tool calls. Dynamic values are checked when available. |
-| [Optimizer](toolplan/optimizer.py) | Reuse the compiler, group reads by binding and apply host-declared equivalence rules. | A result value, logical operation counts and per-group route decisions. |
-| [Route selector](toolplan/routing.py) | Compare eligible routes using initial estimates and recent execution times. | One choice per group. It sees timings and workload shape. The executor retains row values. |
-| [Provider](toolplan/source.py) | Implement scalar, bulk or supported filter and projection operations against the data source. | Ordered results with the agreed semantics. A provider decides how to execute the operation. |
-| [Measurement](toolplan/tokens.py) | Serialize a model-facing conversation for replay. [Live inference](scale/inference.py) separately captures CLI usage. | Transcript counts and live usage are distinct measurements. Neither can be inferred from the number of MCP requests. |
+| [CLI entry](toolplan/__main__.py) and [commands](toolplan/cli.py) | `main`, `dispatch`, `_remote` | Parse the command, select the host registry and choose local or MCP execution. |
+| [Python SDK](toolplan/sdk.py) | `Toolplan.register`, `bind`, `register_mcp`, `compile`, `run`, `call` | Install bindings atomically, check the plan version, expose direct calls or prepared plans and translate failures. |
+| [Bindings](toolplan/bindings.py) and [MCP bridge](toolplan/bridge.py) | `Binding`, `native_bindings`, `mcp_bindings`, `connect`, `connect_http` | Attach a validated callable to a name. The host owns the connection, credentials and allowlist. Reads require an explicit declaration. |
+| [Plan schema](toolplan/schemas/plan.json) and [compiler](toolplan/runtime.py) | `Plan`, `Step`, `Output`, `Runtime.compile`, `Program` | Validate static inputs and references. Order dependencies and write barriers into stages. Cache compiled call sites. |
+| [Optimized executor](toolplan/optimizer.py) | `Optimizer.compile`, `OptimizedProgram._execute`, `_dispatch_group`, `_invoke` | Expand stages, group by binding, reuse eligible reads, dispatch chunks and restore positions. |
+| [Routing](toolplan/routing.py) and [profiles](toolplan/profiles.py) | `RouteSelector.select`, `FrozenProfiles` | Choose among eligible routes. Fixed routing is the SDK default. Frozen calibration data is optional. |
+| [Guards](toolplan/guards.py) and [retry handling](toolplan/resilience.py) | `Authorization`, `Limits`, `Run.expand`, `Run.reserve`, `Report` | Check scope and budgets before dispatch, account for attempts, and preserve ambiguous write outcomes. |
+| [Provider example](toolplan/source.py) and [local fixtures](toolplan/fixtures.py) | `record_service`, `inventory_get` | Execute the actual operation. A native callable can still perform network or database I/O. |
+| [Task session](toolplan/session.py), [compact syntax](toolplan/compact.py), [paging](toolplan/pages.py) and [model client](toolplan/model.py) | `ToolSession.run`, `ask`, `Vocabulary.expand`, `PageStore`, `ModelClient` | Resolve task-local tool IDs, bound the visible response and manage conversation state separately from tool connections. |
+| [Replay](toolplan/tokens.py), [study](scale/phase6.py) and [scorer](scripts/phase6_score.py) | `replay`, `run`, `score` | Measure transcripts and execution separately. [Tests](tests) check behavior and [saved evidence](evidence/phase6) supports offline verification. |
+
+### Entity relationships
+
+These ER diagrams describe the in-memory objects and their lifetimes. Toolplan requires no central database. Each line reads both ways. A double bar means exactly one, a circle allows zero, and a fork means many. Only fields useful for tracing one request are shown.
+
+**Plan and registry.** A valid plan contains 1–64 steps and one output. A step ID is unique inside its plan. Each tool name resolves in the host's registry. A reference such as `$first.sku` makes one step depend on another. The compiler also adds dependencies around writes and rejects cycles.
+
+```mermaid
+erDiagram
+    PLAN ||--|{ STEP : contains
+    PLAN ||--|| OUTPUT : specifies
+    STEP ||--o| OUTPUT : supplies
+    STEP }o..o{ STEP : depends_on
+    STEP }o..|| BINDING : resolves_to
+    BINDING ||--o| READ_POLICY : uses
+    PLAN {
+        string version
+        int concurrency
+    }
+    STEP {
+        string id
+        string tool
+        object args
+        expression each
+    }
+    OUTPUT {
+        string source
+        predicate where
+        string select
+    }
+    BINDING {
+        string name
+        bool read_only
+        int bulk_limit
+    }
+    READ_POLICY {
+        string scope
+        bool reuse
+        int limit
+    }
+```
+
+`Output.source` must name a step in the same plan. `Step.tool` names the primary binding. The policy relationship describes one registration in that registry. A read can have a policy that disables reuse while retaining batching or projection. Writes cannot have a read policy.
+
+**Execution and accounting.** The same prepared plan can be run many times. Each invocation gets fresh state, counters and a read memo. A successful SDK execution yields one `Result`. An aborted execution can instead attach a `Report` to a `ToolplanError`. A compilation error can occur before a run exists.
+
+```mermaid
+erDiagram
+    PREPARED_PLAN ||--o{ RUN : starts
+    RUN ||--o| RESULT : succeeds_with
+    RUN ||--o| REPORT : records
+    RESULT ||--o{ DECISION : includes
+    RESULT {
+        object value
+        map operations
+    }
+    DECISION {
+        string tool
+        string route
+        int logical
+        int dispatched
+        int calls
+        int attempts
+    }
+    REPORT {
+        list outcomes
+        list writes
+        int attempts
+        int returned_bytes
+    }
+```
+
+The diagram covers prepared SDK execution. Direct calls bypass the plan. A decision describes **one nonempty group of calls to one binding in one stage**. Many steps can share that group. One mapped step may expand to zero or many positions. A memo hit can complete a group with zero provider calls. A retry can increase the number of attempts without adding a logical operation.
 
 ### Where MCP fits
 
@@ -68,11 +142,43 @@ The **host** chooses the principal, accessible resources, callable names, schema
 | Whole-plan MCP | A server explicitly exposes [`execute_plan`](toolplan/demo.py) and runs the plan with its own bindings. | One plan request, potentially many downstream calls |
 | Dedicated MCP query | A server implements a domain operation such as the [taxi query](scale/harness.py). | One task-specific request with a compact schema |
 
-The CLI's `native` mode uses the new SDK without a reuse policy. The [`v3` mode](toolplan/v3.py) uses the historical optimizer settings. The demo MCP modes use the base runtime on the host or server, over stdio or HTTP. An embedding application can register an equivalent MCP binding as an alternative inside the optimizer. A standard MCP server needs a specific plan tool to accept whole plans.
+The CLI's `native` demo uses the SDK without a reuse policy. The [`v3` demo](toolplan/v3.py) enables scoped reads using the current fixed selector. The Phase 6 benchmark loads the historical selector from [the archived v3 revision](https://github.com/ChahatUpadhyay/toolplan/tree/9007920c0c7320638e9542e2dfecb8a904a1aea9) separately. The demo MCP modes use the base runtime on the host or server, over stdio or HTTP. A server needs an explicit plan tool to accept whole plans.
 
 ## 2. Execution flow
 
-This is the **v3 execution flow**. It runs once for each ready group of operations. Independent read groups may overlap within the configured concurrency limit. A write occupies a stage by itself.
+### SDK call flow
+
+Choose `app.call` for a single known operation, `app.run` for a workflow or `session.run` for a compact task request. The host can also compile once and invoke `prepared.run()` repeatedly. The compiler builds Python call sites and a dependency schedule. It emits no machine code.
+
+```mermaid
+flowchart TD
+    direct["Toolplan.call"] --> validate["Validate literal arguments"]
+    validate --> invoke["Run checks and Binding.call"]
+    invoke --> raw["Return checked value"]
+    full["Toolplan.run"] --> sdk["Toolplan.compile"]
+    compact["ToolSession.run"] --> expand["Vocabulary.expand"]
+    expand --> sdk
+    sdk --> compiler["Optimizer.compile"]
+    compiler --> cache{"Runtime.compile cache hit?"}
+    cache -->|No| stages["Validate and build stages"]
+    cache -->|Yes| wrap["Wrap Program in OptimizedProgram"]
+    stages --> wrap
+    wrap --> prepared["PreparedPlan._execute"]
+    prepared --> exec["OptimizedProgram.run"]
+    exec --> finish["Dispatch stages and build Result"]
+    finish -->|SDK| caller["Result with host report"]
+    finish -->|Session| page["Page with report kept locally"]
+    classDef main fill:#143856,stroke:#143856,color:#ffffff
+    classDef done fill:#dcf6ed,stroke:#19816c,color:#164438
+    class sdk,prepared,exec main
+    class raw,caller,page done
+```
+
+An invalid plan stops before dispatch. Access or budget checks can also stop a later stage. The optimized executor uses the base `Program` for its stages, limits and output expression. It runs its own scheduler. The separate `Program.run` method is the base execution path used by the demo MCP runtime.
+
+### Dispatch within a stage
+
+Independent read groups can overlap within the configured concurrency limit. A write occupies a stage by itself.
 
 ```mermaid
 flowchart TD
@@ -80,8 +186,9 @@ flowchart TD
     resolve -->|Invalid| stop["Stop with error"]
     resolve -->|Valid| group{"Group type?"}
     group -->|Write| effect["Clear memo and write once"]
-    group -->|Ordinary read| scalar["Scalar calls"]
-    group -->|Scoped read| reuse["Deduplicate and check memo"]
+    group -->|No read policy| scalar["Scalar calls"]
+    group -->|Reuse enabled| reuse["Deduplicate and check memo"]
+    group -->|Policy disables reuse| dispatch
     reuse -->|Missing values| dispatch["Choose scalar, batch or pushdown"]
     reuse -->|All found| restore["Restore read positions"]
     dispatch --> restore
@@ -103,8 +210,8 @@ Any validation or dispatch error stops normal progression. In particular, failur
 1. **Compile.** The default limits are 64 KiB of canonical plan JSON, 64 steps, 256 logical calls and concurrency from 1 to 32. The runtime caches up to 32 compiled programs per instance. Keep instances separate by principal. Cached programs contain call sites and plan constants.
 2. **Resolve.** A reference such as `$cart.cart_id` creates a dependency. A mapped read uses `each` and `$item`. Charge every logical position against the budget before removing duplicates. A later dynamic error can occur after an earlier write.
 3. **Decide whether reuse is safe.** The host opts in through `ReadPolicy`. The key combines the binding name, scope and canonical resolved arguments. The scope must identify an interchangeable snapshot and permission context. A label alone cannot enforce access. The memo lasts one run and clears at each write.
-4. **Build eligible routes.** Scalar calls remain available. Bulk reads need a registered binding and at least two missing inputs. A one-item batch tail uses the scalar binding. For pushdown, the final mapped output must select a field, the group must belong to that step, all positions must come from newly requested values and the provider must support the exact expression. Otherwise the host can filter and project locally.
-5. **Select and execute.** V3 favors low request counts on cold routes and uses a rolling median of up to five timings per route. It may explore alternatives. A semaphore bounds concurrent dispatch. Each bulk response must account for every input. Pushdown returns a pair per input indicating whether it matched and the projected value. Rejected positions use `(False, None)`.
+4. **Build eligible routes.** A read policy can restrict routes. Bulk reads need a registered binding and at least two missing inputs. A one-item batch tail requires permission for the scalar binding. For pushdown, the final mapped output must select a field, the group must belong to that step, all positions must come from newly requested values and the provider must support the exact expression. If pushdown is ineligible the host can filter and project locally through another allowed route.
+5. **Select and execute.** Fixed selection minimizes calls. At equal counts it favors scalar for one missing row and pushdown, then batch, then scalar for larger groups. A semaphore bounds concurrent dispatch. Each bulk response must account for every input. Pushdown returns a pair per input indicating whether it matched and the projected value. Rejected positions use `(False, None)`.
 6. **Reconstruct.** Map results back to logical positions before returning the selected values. Preserve order, repeated positions and valid nulls. A group decision distinguishes logical calls, distinct missing inputs and dispatched chunks. Count retries, wire requests and database statements separately.
 
 ### Phase 2 execution checks
@@ -181,6 +288,36 @@ Run the [existing plan](examples/reuse.json) from a configured checkout with `py
 | Output | Filter the `stock` positions by units and select SKU. | Return `[5, 9, 9, 18, 5]`. SKU 21 is excluded. The model need never see the notes. |
 
 This example saves four dispatches through reuse alone. The fixture binds neither a bulk operation nor SQL pushdown. A caller that sends the same final value to the model before and after reuse will see identical result token counts.
+
+To trace the same input through the Python SDK, run this from the repository root. It requires only the core dependencies. The assertions check the stages, the returned values and the physical attempts.
+
+```python
+import asyncio
+import json
+from pathlib import Path
+
+from toolplan import ReadPolicy, Toolplan
+from toolplan.fixtures import inventory_get
+
+doc = json.loads(Path("examples/reuse.json").read_bytes())
+app = Toolplan().register(
+    inventory_get, read_only=True, policy=ReadPolicy("inventory-demo")
+)
+stages = app.explain(doc)["stages"]
+assert [[op["id"] for op in group] for group in stages] == [["first", "stock"], ["same"]]
+
+prepared = app.compile(doc)
+result = asyncio.run(prepared.run())
+assert result.value == [5, 9, 9, 18, 5]
+assert result.operations == {"inventory_get": 8}
+assert [(d.route, d.logical, d.calls) for d in result.decisions] == [
+    ("scalar", 7, 4), ("reuse", 1, 0)
+]
+assert result.report.attempts == 4
+print(result.value)
+```
+
+Change the policy to `ReadPolicy("inventory-demo", reuse=False)` to compare behavior. The output and eight logical operations stay the same. Both groups now dispatch scalar calls, seven followed by one. Adjust the last two assertions accordingly.
 
 ### Counting trips at the data source
 
@@ -387,8 +524,8 @@ Only a confirmed effect allows dependent execution to continue. A paused outcome
 
 | State | Lifetime and isolation |
 |---|---|
-| Compiled program | V3 runtime instance for one binding table and principal. Drop it when bindings or permissions change. |
-| Reusable reads | V3 execution only, within a declared scope and snapshot. Clear before writes and discard at end of run. |
+| Compiled program | Cached per runtime and binding table. A prepared plan retains its original binding snapshot. Discard it when bindings or permissions change. An existing task session rejects a changed registry. |
+| Reusable reads | One execution within a declared scope and snapshot. Clear before writes and discard at the end of the run. |
 | Route measurements | V3 research selectors use bounded rolling histories. Phase 3 serving reads an optional immutable host bundle until expiry. Drift exclusions live in the serving selector instance. |
 | Model history and handles | One conversation per ask. Handles expire within a principal, session and snapshot. Recheck grants at dispatch and page access. Close or reset to release provider history. |
 | Operation record | Provider-owned durable storage. The Phase 5 checkout fixture validates recovery after a runtime restart. Production reconciliation remains host-specific. |
@@ -428,4 +565,4 @@ flowchart TD
 
 The [worker](scale/phase6_worker.py) compares scoped compact plans with the same plans dispatched via Streamable HTTP. It checks reply identity and downstream work before attributing an observed difference to transport. The [scorer](scripts/phase6_score.py) keeps diagnostic and historical cells out of the critical intervals. The [pilot](scale/phase6_live.py) validates an exact action before querying read-only data. The optional [Responses adapter](scripts/phase6_responses.py) forwards only qualifying counts from tool results. Its remote input checks add round trips and are included in end-to-end timing.
 
-**Review status** — the [offline study](docs/PHASE_6.md) found lower replay costs on multi-partition workflows and failed the critical execution gate. Live validation and publication remain open.
+**Review status** — the [offline study](docs/PHASE_6.md) found lower replay costs than per-part MCP on multi-partition workflows and failed the critical execution gate. The [release plan](FINAL_RELEASE_PLAN.md#when-to-stop-optimizing) explains why fixed routing remains the default. Live validation and package publication remain open.
